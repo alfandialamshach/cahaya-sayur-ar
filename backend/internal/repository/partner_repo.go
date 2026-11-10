@@ -48,4 +48,3 @@ func (r *partnerRepo) Update(partner *model.Partner) error {
 func (r *partnerRepo) Delete(id uint) error {
 	return r.db.Delete(&model.Partner{}, id).Error
 }
-

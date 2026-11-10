@@ -47,4 +47,3 @@ func (h *SettingHandler) UpdateStoreSettings(c *gin.Context) {
 		"data":    settings,
 	})
 }
-

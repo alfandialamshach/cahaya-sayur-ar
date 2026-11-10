@@ -20,10 +20,6 @@ import HajatanEstimator from '@/src/components/HajatanEstimator';
 import { useOrderStore } from '@/src/store/orderStore';
 import { submitHajatanOrderToBackend } from '@/src/services/api';
 
-function generateHajatanRequestId(): string {
-  return `HAJATAN-${Math.floor(100000 + Math.random() * 900000)}`;
-}
-
 export default function PesananHajatanPage() {
   const showToast = useToastStore((state) => state.showToast);
   const addHajatanOrder = useOrderStore((state) => state.addHajatanOrder);
@@ -54,9 +50,8 @@ export default function PesananHajatanPage() {
       return null;
     }
 
-    const generatedId = generateHajatanRequestId();
     return {
-      requestId: generatedId,
+      requestId: '', // diisi server setelah pesanan tersimpan
       date: new Date().toLocaleDateString('id-ID', {
         day: 'numeric',
         month: 'long',
@@ -81,19 +76,18 @@ export default function PesananHajatanPage() {
     const data = prepareInvoiceData();
     if (!data) return;
 
-    // Simpan ke PostgreSQL via Go Backend
+    let saved: HajatanInvoiceData;
     try {
-      await submitHajatanOrderToBackend(data);
-      console.log('Pesanan hajatan tersimpan ke PostgreSQL backend:', data.requestId);
+      saved = await submitHajatanOrderToBackend(data);
     } catch (err) {
-      console.warn('Backend offline / gagal sync, fallback simpan lokal:', err);
+      showToast(err instanceof Error ? err.message : 'Pesanan gagal dikirim. Silakan coba lagi.', 'error');
+      return;
     }
 
-    // Set invoice & open modal directly so customer can review the Nota first
-    setCurrentInvoice(data);
-    addHajatanOrder(data);
+    setCurrentInvoice(saved);
+    addHajatanOrder(saved);
     setIsInvoiceOpen(true);
-    showToast(`Nota Request ${data.requestId} berhasil dibuat! Silakan tinjau & kirim ke WhatsApp.`, 'success');
+    showToast(`Nota Request ${saved.requestId} berhasil dibuat! Silakan tinjau & kirim ke WhatsApp.`, 'success');
   };
 
   return (

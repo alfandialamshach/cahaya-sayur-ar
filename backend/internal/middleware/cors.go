@@ -21,4 +21,3 @@ func CORSMiddleware(cfg *config.Config) gin.HandlerFunc {
 
 	return cors.New(corsConfig)
 }
-

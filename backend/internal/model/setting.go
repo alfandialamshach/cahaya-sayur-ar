@@ -15,4 +15,3 @@ type UpdateStoreSettingsRequest struct {
 	ClosedNotice string `json:"closedNotice"`
 	ReopenDate   string `json:"reopenDate"`
 }
-

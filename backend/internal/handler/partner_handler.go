@@ -91,4 +91,3 @@ func (h *PartnerHandler) DeletePartner(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"message": "Mitra berhasil dihapus"})
 }
-

@@ -1,0 +1,216 @@
+package service
+
+import (
+	"context"
+	"errors"
+	"testing"
+	"time"
+
+	"cahaya-sayur-backend/internal/config"
+	"cahaya-sayur-backend/internal/model"
+)
+
+type fakeUserRepo struct {
+	users  []*model.User
+	nextID uint
+}
+
+func (r *fakeUserRepo) find(pred func(*model.User) bool) (*model.User, error) {
+	for _, u := range r.users {
+		if pred(u) {
+			return u, nil
+		}
+	}
+	return nil, errors.New("not found")
+}
+func (r *fakeUserRepo) FindByUsername(v string) (*model.User, error) {
+	return r.find(func(u *model.User) bool { return u.Username == v })
+}
+func (r *fakeUserRepo) FindByID(id uint) (*model.User, error) {
+	return r.find(func(u *model.User) bool { return u.ID == id })
+}
+func (r *fakeUserRepo) FindByGoogleID(v string) (*model.User, error) {
+	return r.find(func(u *model.User) bool { return u.GoogleID != "" && u.GoogleID == v })
+}
+func (r *fakeUserRepo) FindByEmail(v string) (*model.User, error) {
+	return r.find(func(u *model.User) bool { return u.Email == v })
+}
+func (r *fakeUserRepo) FindByPhone(v string) (*model.User, error) {
+	return r.find(func(u *model.User) bool { return u.Phone == v })
+}
+func (r *fakeUserRepo) FindByUsernameOrEmail(v string) (*model.User, error) {
+	return r.find(func(u *model.User) bool { return u.Username == v || u.Email == v })
+}
+func (r *fakeUserRepo) Create(u *model.User) error {
+	r.nextID++
+	u.ID = r.nextID
+	r.users = append(r.users, u)
+	return nil
+}
+func (r *fakeUserRepo) Update(*model.User) error { return nil }
+
+type fakeWA struct{ sent []string }
+
+func (w *fakeWA) SendMessage(_, msg string) (bool, string, error) {
+	w.sent = append(w.sent, msg)
+	return true, "", nil
+}
+func (w *fakeWA) GetWhatsAppWebURL(string, string) string { return "" }
+
+type fakeGoogle struct {
+	id  *GoogleIdentity
+	err error
+}
+
+func (g fakeGoogle) Verify(context.Context, string) (*GoogleIdentity, error) { return g.id, g.err }
+
+const (
+	adminPhone = "6281329990699"
+	adminPIN   = "246810"
+)
+
+func newTestAuth(google GoogleVerifier) (*authService, *fakeUserRepo, *fakeWA, *time.Time) {
+	cfg := &config.Config{
+		JWTSecret:          "0123456789abcdef0123456789abcdef",
+		JWTExpirationHours: 1,
+		AdminDefaultUser:   "admin",
+		AdminOTPPin:        adminPIN,
+		AdminAllowedPhones: []string{adminPhone},
+		WAGatewayURL:       "http://wa.test",
+	}
+	repo := &fakeUserRepo{}
+	wa := &fakeWA{}
+	svc := NewAuthService(repo, cfg, wa, google).(*authService)
+	clock := time.Now()
+	svc.now = func() time.Time { return clock }
+	return svc, repo, wa, &clock
+}
+
+// lastOTP mengambil kode dari store (tes satu paket boleh membaca state internal).
+func lastOTP(s *authService) string { return s.otpStore[adminPhone].code }
+
+func TestAdminOTPHappyPath(t *testing.T) {
+	s, _, wa, _ := newTestAuth(nil)
+	msg, err := s.RequestAdminOTP(model.AdminOTPRequest{Phone: "0813-2999-0699", PIN: adminPIN})
+	if err != nil {
+		t.Fatal(err)
+	}
+	code := lastOTP(s)
+	if len(wa.sent) != 1 || len(code) != 6 {
+		t.Fatalf("OTP harus terkirim via WA, sent=%d code=%q", len(wa.sent), code)
+	}
+	if msg == "" || contains(msg, code) {
+		t.Errorf("pesan respons tidak boleh memuat kode: %q", msg)
+	}
+	res, err := s.VerifyAdminOTP(model.AdminVerifyOTPRequest{Phone: adminPhone, OTPCode: code})
+	if err != nil || res.Token == "" || res.User.Role != "admin" {
+		t.Fatalf("verifikasi harus sukses: %v", err)
+	}
+	if _, err := s.VerifyAdminOTP(model.AdminVerifyOTPRequest{Phone: adminPhone, OTPCode: code}); err == nil {
+		t.Error("OTP tidak boleh bisa dipakai dua kali")
+	}
+}
+
+func contains(s, sub string) bool {
+	for i := 0; i+len(sub) <= len(s); i++ {
+		if s[i:i+len(sub)] == sub {
+			return true
+		}
+	}
+	return false
+}
+
+func TestAdminOTPRejectsBadPinAndUnknownPhone(t *testing.T) {
+	s, _, wa, _ := newTestAuth(nil)
+	if _, err := s.RequestAdminOTP(model.AdminOTPRequest{Phone: adminPhone, PIN: "1234"}); err == nil {
+		t.Error("PIN salah harus ditolak")
+	}
+	if _, err := s.RequestAdminOTP(model.AdminOTPRequest{Phone: "081200000000", PIN: adminPIN}); err == nil {
+		t.Error("nomor di luar daftar harus ditolak")
+	}
+	if _, err := s.RequestAdminOTP(model.AdminOTPRequest{Phone: adminPhone, PIN: "admin123"}); err == nil {
+		t.Error("PIN lama admin123 harus ditolak")
+	}
+	if len(wa.sent) != 0 {
+		t.Error("tidak boleh ada OTP terkirim")
+	}
+}
+
+func TestAdminOTPLockoutAfterWrongCodes(t *testing.T) {
+	s, _, _, clock := newTestAuth(nil)
+	if _, err := s.RequestAdminOTP(model.AdminOTPRequest{Phone: adminPhone, PIN: adminPIN}); err != nil {
+		t.Fatal(err)
+	}
+	code := lastOTP(s)
+	var err error
+	for i := 0; i < otpMaxFails; i++ {
+		_, err = s.VerifyAdminOTP(model.AdminVerifyOTPRequest{Phone: adminPhone, OTPCode: "000000"})
+	}
+	if !errors.Is(err, ErrTooManyAttempts) {
+		t.Fatalf("harus terkunci setelah %d kegagalan, got %v", otpMaxFails, err)
+	}
+	// Kode benar pun ditolak saat terkunci.
+	if _, err := s.VerifyAdminOTP(model.AdminVerifyOTPRequest{Phone: adminPhone, OTPCode: code}); !errors.Is(err, ErrTooManyAttempts) {
+		t.Errorf("harus tetap terkunci, got %v", err)
+	}
+	*clock = clock.Add(otpLockDuration + time.Second)
+	if _, err := s.RequestAdminOTP(model.AdminOTPRequest{Phone: adminPhone, PIN: adminPIN}); err != nil {
+		t.Errorf("setelah kunci habis harus bisa minta OTP lagi: %v", err)
+	}
+}
+
+func TestAdminOTPPinLockout(t *testing.T) {
+	s, _, _, _ := newTestAuth(nil)
+	var err error
+	for i := 0; i < otpMaxFails; i++ {
+		_, err = s.RequestAdminOTP(model.AdminOTPRequest{Phone: adminPhone, PIN: "000000"})
+	}
+	if _, err = s.RequestAdminOTP(model.AdminOTPRequest{Phone: adminPhone, PIN: adminPIN}); !errors.Is(err, ErrTooManyAttempts) {
+		t.Errorf("PIN salah berulang harus mengunci, got %v", err)
+	}
+}
+
+func TestAdminOTPExpiryAndResendCooldown(t *testing.T) {
+	s, _, _, clock := newTestAuth(nil)
+	req := model.AdminOTPRequest{Phone: adminPhone, PIN: adminPIN}
+	if _, err := s.RequestAdminOTP(req); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.RequestAdminOTP(req); err == nil {
+		t.Error("permintaan ulang < 1 menit harus ditolak")
+	}
+	code := lastOTP(s)
+	*clock = clock.Add(otpTTL + time.Second)
+	if _, err := s.VerifyAdminOTP(model.AdminVerifyOTPRequest{Phone: adminPhone, OTPCode: code}); err == nil {
+		t.Error("OTP kedaluwarsa harus ditolak")
+	}
+}
+
+func TestGoogleAuth(t *testing.T) {
+	ident := &GoogleIdentity{Sub: "g-1", Email: "Siti@Example.com", Name: "Siti"}
+	s, repo, _, _ := newTestAuth(fakeGoogle{id: ident})
+
+	res, err := s.GoogleAuth(context.Background(), model.GoogleAuthRequest{IDToken: "x"})
+	if err != nil || res.User.Email != "siti@example.com" || res.User.Role != "customer" {
+		t.Fatalf("akun baru harus dibuat sebagai customer: %v %+v", err, res)
+	}
+	if len(repo.users) != 1 {
+		t.Fatal("harus ada 1 user")
+	}
+	if _, err := s.GoogleAuth(context.Background(), model.GoogleAuthRequest{IDToken: "x"}); err != nil || len(repo.users) != 1 {
+		t.Error("login kedua tidak boleh membuat user baru")
+	}
+
+	s.google = fakeGoogle{err: errors.New("token Google tidak valid")}
+	if _, err := s.GoogleAuth(context.Background(), model.GoogleAuthRequest{IDToken: "palsu"}); err == nil {
+		t.Error("token invalid harus ditolak")
+	}
+}
+
+func TestGoogleAuthCannotTakeOverAdmin(t *testing.T) {
+	s, repo, _, _ := newTestAuth(fakeGoogle{id: &GoogleIdentity{Sub: "g-9", Email: "boss@example.com", Name: "Boss"}})
+	_ = repo.Create(&model.User{Username: "admin", Email: "boss@example.com", Role: "admin"})
+	if _, err := s.GoogleAuth(context.Background(), model.GoogleAuthRequest{IDToken: "x"}); err == nil {
+		t.Error("email milik admin tidak boleh bisa login lewat Google")
+	}
+}

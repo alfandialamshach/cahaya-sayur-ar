@@ -5,9 +5,9 @@ import "time"
 type OrderStatus string
 
 const (
-	StatusPending   OrderStatus = "PENDING"
-	StatusDiproses  OrderStatus = "DIPROSES"
-	StatusSelesai   OrderStatus = "SELESAI"
+	StatusPending    OrderStatus = "PENDING"
+	StatusDiproses   OrderStatus = "DIPROSES"
+	StatusSelesai    OrderStatus = "SELESAI"
 	StatusDibatalkan OrderStatus = "DIBATALKAN"
 )
 
@@ -66,6 +66,28 @@ type HajatanOrder struct {
 }
 
 type UpdateStatusRequest struct {
-	Status OrderStatus `json:"status" binding:"required"`
+	Status OrderStatus `json:"status" binding:"required,oneof=PENDING DIPROSES SELESAI DIBATALKAN"`
 }
 
+// CreateOrderRequest adalah satu-satunya input pembuatan pesanan dari klien.
+// Harga, nama produk, ongkir, diskon, total, status, dan ID dihitung server.
+type CreateOrderRequest struct {
+	FullName       string                   `json:"fullName" binding:"required,max=150"`
+	WhatsApp       string                   `json:"whatsapp" binding:"required,max=50"`
+	Address        string                   `json:"address" binding:"required,max=500"`
+	SubDistrict    string                   `json:"subDistrict" binding:"max=100"`
+	City           string                   `json:"city" binding:"max=100"`
+	DeliveryTime   string                   `json:"deliveryTime" binding:"max=100"`
+	PaymentMethod  string                   `json:"paymentMethod" binding:"max=50"`
+	ShippingZoneID string                   `json:"shippingZoneId" binding:"required,max=50"`
+	PromoCode      string                   `json:"promoCode" binding:"max=50"`
+	Notes          string                   `json:"notes" binding:"max=1000"`
+	Items          []CreateOrderItemRequest `json:"items" binding:"required,min=1,max=100,dive"`
+}
+
+type CreateOrderItemRequest struct {
+	ProductID uint    `json:"productId" binding:"required"`
+	VariantID *string `json:"variantId" binding:"omitempty,max=50"`
+	Quantity  int     `json:"quantity" binding:"required,min=1,max=1000"`
+	Note      string  `json:"note" binding:"max=200"`
+}

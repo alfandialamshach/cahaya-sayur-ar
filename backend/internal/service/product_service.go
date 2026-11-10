@@ -93,4 +93,3 @@ func generateSlug(name string) string {
 	slug = reg.ReplaceAllString(slug, "-")
 	return strings.Trim(slug, "-")
 }
-

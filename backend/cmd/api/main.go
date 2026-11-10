@@ -35,10 +35,10 @@ func main() {
 
 	// 4. Inisialisasi Services
 	waService := service.NewWAService(cfg.WAGatewayURL, cfg.WAGatewayToken)
-	authService := service.NewAuthService(userRepo, cfg, waService)
+	authService := service.NewAuthService(userRepo, cfg, waService, service.NewGoogleVerifier(cfg.GoogleClientID))
 	productService := service.NewProductService(productRepo)
-	orderService := service.NewOrderService(orderRepo, productRepo)
 	promoService := service.NewPromoService(promoRepo)
+	orderService := service.NewOrderService(orderRepo, productRepo, promoService)
 	partnerService := service.NewPartnerService(partnerRepo)
 	settingService := service.NewSettingService(settingRepo)
 	reportService := service.NewReportService(db)
@@ -153,4 +153,3 @@ func main() {
 		log.Fatalf("Server gagal berjalan: %v", err)
 	}
 }
-

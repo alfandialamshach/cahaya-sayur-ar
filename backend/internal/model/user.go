@@ -35,11 +35,9 @@ type LoginResponse struct {
 	User  User   `json:"user"`
 }
 
+// GoogleAuthRequest hanya membawa ID token; identitas diambil dari token yang diverifikasi server.
 type GoogleAuthRequest struct {
-	GoogleID string `json:"googleId" binding:"required"`
-	Email    string `json:"email" binding:"required"`
-	Name     string `json:"name" binding:"required"`
-	Avatar   string `json:"avatar"`
+	IDToken string `json:"idToken" binding:"required"`
 }
 
 type AdminOTPRequest struct {

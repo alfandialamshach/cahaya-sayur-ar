@@ -7,16 +7,16 @@ import (
 )
 
 type CustomerStat struct {
-	FullName     string  `json:"fullName"`
-	WhatsApp     string  `json:"whatsapp"`
-	Address      string  `json:"address"`
-	TotalOrders  int     `json:"totalOrders"`
-	TotalSpent   float64 `json:"totalSpent"`
-	LastOrderAt  string  `json:"lastOrderAt"`
+	FullName    string  `json:"fullName"`
+	WhatsApp    string  `json:"whatsapp"`
+	Address     string  `json:"address"`
+	TotalOrders int     `json:"totalOrders"`
+	TotalSpent  float64 `json:"totalSpent"`
+	LastOrderAt string  `json:"lastOrderAt"`
 }
 
 type OrderRepository interface {
-	CreateOrder(order *model.Order) error
+	CreateOrderWithStock(order *model.Order, deductions []StockDeduction) error
 	FindAllOrders(status string, search string) ([]model.Order, error)
 	FindOrderByID(id string) (*model.Order, error)
 	UpdateOrderStatus(id string, status model.OrderStatus) error
@@ -38,10 +38,6 @@ type orderRepo struct {
 
 func NewOrderRepository(db *gorm.DB) OrderRepository {
 	return &orderRepo{db: db}
-}
-
-func (r *orderRepo) CreateOrder(order *model.Order) error {
-	return r.db.Create(order).Error
 }
 
 func (r *orderRepo) FindAllOrders(status string, search string) ([]model.Order, error) {
@@ -140,3 +136,42 @@ func (r *orderRepo) CountOrders() (int64, error) {
 	return count, err
 }
 
+// StockDeduction adalah pengurangan stok satu baris pesanan.
+type StockDeduction struct {
+	ProductID uint
+	VariantID *string
+	Quantity  int
+	Name      string
+}
+
+// InsufficientStockError dikembalikan saat stok tidak cukup.
+type InsufficientStockError struct{ Name string }
+
+func (e *InsufficientStockError) Error() string {
+	return "stok " + e.Name + " tidak mencukupi"
+}
+
+// CreateOrderWithStock mengurangi stok secara atomik lalu menyimpan pesanan dalam satu transaksi.
+func (r *orderRepo) CreateOrderWithStock(order *model.Order, deductions []StockDeduction) error {
+	return r.db.Transaction(func(tx *gorm.DB) error {
+		for _, d := range deductions {
+			var res *gorm.DB
+			if d.VariantID != nil {
+				res = tx.Model(&model.ProductVariant{}).
+					Where("id = ? AND product_id = ? AND stock >= ?", *d.VariantID, d.ProductID, d.Quantity).
+					UpdateColumn("stock", gorm.Expr("stock - ?", d.Quantity))
+			} else {
+				res = tx.Model(&model.Product{}).
+					Where("id = ? AND stock >= ?", d.ProductID, d.Quantity).
+					UpdateColumn("stock", gorm.Expr("stock - ?", d.Quantity))
+			}
+			if res.Error != nil {
+				return res.Error
+			}
+			if res.RowsAffected == 0 {
+				return &InsufficientStockError{Name: d.Name}
+			}
+		}
+		return tx.Create(order).Error
+	})
+}

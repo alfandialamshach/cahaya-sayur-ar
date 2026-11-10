@@ -7,8 +7,10 @@ import (
 	"log"
 	"net/http"
 	"net/url"
-	"strings"
+
 	"time"
+
+	"cahaya-sayur-backend/internal/phone"
 )
 
 type WAService interface {
@@ -33,7 +35,7 @@ func NewWAService(gatewayURL, gatewayToken string) WAService {
 }
 
 func (s *waService) SendMessage(targetNumber string, message string) (bool, string, error) {
-	cleanNumber := sanitizePhoneNumber(targetNumber)
+	cleanNumber := phone.Normalize(targetNumber)
 	if cleanNumber == "" {
 		return false, "", fmt.Errorf("nomor tujuan WhatsApp tidak valid: %s", targetNumber)
 	}
@@ -82,26 +84,7 @@ func (s *waService) SendMessage(targetNumber string, message string) (bool, stri
 }
 
 func (s *waService) GetWhatsAppWebURL(targetNumber string, message string) string {
-	cleanNumber := sanitizePhoneNumber(targetNumber)
+	cleanNumber := phone.Normalize(targetNumber)
 	encodedText := url.QueryEscape(message)
 	return fmt.Sprintf("https://wa.me/%s?text=%s", cleanNumber, encodedText)
 }
-
-func sanitizePhoneNumber(phone string) string {
-	var sb strings.Builder
-	for _, ch := range phone {
-		if ch >= '0' && ch <= '9' {
-			sb.WriteRune(ch)
-		}
-	}
-
-	num := sb.String()
-	if strings.HasPrefix(num, "0") {
-		num = "62" + num[1:]
-	} else if !strings.HasPrefix(num, "62") && len(num) > 8 {
-		num = "62" + num
-	}
-
-	return num
-}
-

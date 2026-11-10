@@ -26,7 +26,6 @@ export async function verifyAdminSession(): Promise<boolean> {
   if (typeof window === 'undefined') return false;
   const token = sessionStorage.getItem('cahaya_admin_jwt');
   if (!token) {
-    sessionStorage.removeItem('cahaya_admin_auth');
     return false;
   }
   try {
@@ -35,15 +34,14 @@ export async function verifyAdminSession(): Promise<boolean> {
       cache: 'no-store',
     });
     if (!res.ok) {
-      sessionStorage.removeItem('cahaya_admin_auth');
       sessionStorage.removeItem('cahaya_admin_jwt');
       return false;
     }
     const json = await res.json();
     return json.data?.role === 'admin';
   } catch {
-    // Fallback toleran jika backend sedang offline di sandbox lokal
-    return sessionStorage.getItem('cahaya_admin_auth') === 'true';
+    // Backend tidak terjangkau = sesi tidak terverifikasi (tanpa bypass offline).
+    return false;
   }
 }
 
@@ -80,43 +78,68 @@ export async function fetchProductBySlugFromBackend(slug: string): Promise<Produ
 // ==========================================
 // 2. CHECKOUT & ORDERS (PUBLIC)
 // ==========================================
-export async function submitCheckoutOrderToBackend(invoice: InvoiceData): Promise<InvoiceData> {
+export interface CheckoutOrderPayload {
+  fullName: string;
+  whatsapp: string;
+  address: string;
+  subDistrict: string;
+  city: string;
+  deliveryTime: string;
+  paymentMethod: string;
+  shippingZoneId: string;
+  promoCode?: string;
+  notes?: string;
+  items: Array<{ productId: number; variantId?: string; quantity: number; note?: string }>;
+}
+
+/**
+ * Kirim pesanan. Server menghitung harga, ongkir, promo, total, dan nomor pesanan;
+ * hasilnya dikembalikan sebagai InvoiceData.
+ */
+export async function submitCheckoutOrderToBackend(payload: CheckoutOrderPayload): Promise<InvoiceData> {
   const res = await fetch(`${API_BASE_URL}/orders`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      id: invoice.orderId,
-      fullName: invoice.fullName,
-      whatsapp: invoice.whatsapp,
-      address: invoice.address,
-      subDistrict: invoice.subDistrict,
-      city: invoice.city,
-      deliveryTime: invoice.deliveryTime,
-      paymentMethod: invoice.paymentMethod,
-      shippingZoneName: invoice.shippingZoneName,
-      baseShippingFee: invoice.baseShippingFee,
-      freeShippingSubsidy: invoice.freeShippingSubsidy,
-      netShippingFee: invoice.netShippingFee,
-      subtotal: invoice.subtotal,
-      grandTotal: invoice.grandTotal,
-      notes: invoice.notes,
-      items: invoice.items.map((item) => ({
-        name: item.name,
-        unit: item.unit,
-        price: item.price,
-        quantity: item.quantity,
-        subtotal: item.price * item.quantity,
-      })),
-    }),
+    body: JSON.stringify(payload),
   });
 
   if (!res.ok) {
-    const err = await res.json();
+    const err = await res.json().catch(() => ({}));
     throw new Error(err.error || 'Gagal menyimpan pesanan');
   }
 
-  const json = await res.json();
-  return json.data;
+  const { data } = await res.json();
+  return {
+    orderId: data.id,
+    date: new Date(data.createdAt).toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }),
+    fullName: data.fullName,
+    whatsapp: data.whatsapp,
+    address: data.address,
+    subDistrict: data.subDistrict,
+    city: data.city,
+    deliveryTime: data.deliveryTime,
+    paymentMethod: data.paymentMethod,
+    items: (data.items || []).map((i: { name: string; unit: string; price: number; quantity: number }) => ({
+      name: i.name,
+      unit: i.unit,
+      price: i.price,
+      quantity: i.quantity,
+    })),
+    subtotal: data.subtotal,
+    discountAmount: data.promoDiscount || 0,
+    shippingZoneName: data.shippingZoneName,
+    baseShippingFee: data.baseShippingFee,
+    freeShippingSubsidy: data.freeShippingSubsidy,
+    netShippingFee: data.netShippingFee,
+    grandTotal: data.grandTotal,
+    notes: data.notes,
+  };
 }
 
 export async function submitHajatanOrderToBackend(
@@ -126,7 +149,6 @@ export async function submitHajatanOrderToBackend(
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      id: hajatan.requestId,
       fullName: hajatan.fullName,
       whatsapp: hajatan.whatsapp,
       eventType: hajatan.eventType,
@@ -140,12 +162,12 @@ export async function submitHajatanOrderToBackend(
   });
 
   if (!res.ok) {
-    const err = await res.json();
+    const err = await res.json().catch(() => ({}));
     throw new Error(err.error || 'Gagal mengirim pesanan hajatan');
   }
 
   const json = await res.json();
-  return json.data;
+  return { ...hajatan, requestId: json.data.id };
 }
 
 // ==========================================
@@ -211,13 +233,6 @@ export async function fetchStoreSettingsFromBackend(): Promise<{
 // ==========================================
 // 5. AUTH & DASHBOARD (ADMIN & CUSTOMER GOOGLE)
 // ==========================================
-export interface GoogleAuthPayload {
-  googleId: string;
-  email: string;
-  name: string;
-  avatar?: string;
-}
-
 export interface AuthUserResponse {
   token: string;
   user: {
@@ -289,11 +304,11 @@ export async function authLoginCustomer(username: string, password: string): Pro
 /**
  * Login / Buat Akun Cepat Lewat Akun Google untuk Pembeli
  */
-export async function authLoginWithGoogle(payload: GoogleAuthPayload): Promise<AuthUserResponse> {
+export async function authLoginWithGoogle(idToken: string): Promise<AuthUserResponse> {
   const res = await fetch(`${API_BASE_URL}/auth/google`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ idToken }),
   });
 
   if (!res.ok) {
@@ -315,8 +330,6 @@ export async function authLoginWithGoogle(payload: GoogleAuthPayload): Promise<A
 export async function adminRequestPhoneOTP(phone: string, pin: string): Promise<{
   success: boolean;
   message: string;
-  waUrl?: string;
-  devCode?: string;
 }> {
   const res = await fetch(`${API_BASE_URL}/auth/admin/request-otp`, {
     method: 'POST',
@@ -353,26 +366,6 @@ export async function adminVerifyPhoneOTP(phone: string, otpCode: string): Promi
     sessionStorage.setItem('cahaya_admin_jwt', token);
   }
   return json.data;
-}
-
-export async function loginAdminToBackend(username: string, password: string): Promise<string> {
-  const res = await fetch(`${API_BASE_URL}/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password }),
-  });
-
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error || 'Username atau password salah');
-  }
-
-  const json = await res.json();
-  const token = json.data?.token;
-  if (token && typeof window !== 'undefined') {
-    sessionStorage.setItem('cahaya_admin_jwt', token);
-  }
-  return token;
 }
 
 export async function adminFetchOrders(status = '', search = ''): Promise<OrderRecord[]> {
@@ -643,7 +636,6 @@ export const fetchPromos = fetchPromosFromBackend;
 export const validatePromoCode = validatePromoCodeWithBackend;
 export const fetchPartners = fetchPartnersFromBackend;
 export const fetchStoreSettings = fetchStoreSettingsFromBackend;
-export const loginAdmin = loginAdminToBackend;
 export const fetchAdminOrders = adminFetchOrders;
 export const updateAdminOrderStatus = adminUpdateOrderStatus;
 export const deleteAdminOrder = adminDeleteOrder;

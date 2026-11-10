@@ -79,4 +79,3 @@ func (s *MidnightScheduler) ExecuteMidnightReport() {
 		log.Printf("[Scheduler - Sukses] Rekapan harian berhasil terkirim ke WA pemilik (%s): %s", s.ownerNumber, msg)
 	}
 }
-

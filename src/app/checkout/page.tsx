@@ -31,15 +31,12 @@ import {
 
 import { useOrderStore } from '@/src/store/orderStore';
 import { useUserProfileStore } from '@/src/store/userProfileStore';
-import { submitCheckoutOrderToBackend } from '@/src/services/api';
-
-function generateCheckoutOrderId(): string {
-  return `CS-AR-${Math.floor(100000 + Math.random() * 900000)}`;
-}
+import { submitCheckoutOrderToBackend, validatePromoCodeWithBackend } from '@/src/services/api';
 
 function CheckoutContent() {
   const searchParams = useSearchParams();
   const initialZone = searchParams.get('zone') || 'wangon-kota';
+  const promoCode = searchParams.get('promo') || '';
 
   const isHydrated = useHydrated();
   const [loading, setLoading] = useState(false);
@@ -47,7 +44,7 @@ function CheckoutContent() {
   const [orderId, setOrderId] = useState('');
   const [hasAutoFilled, setHasAutoFilled] = useState(false);
 
-  // Order Store & User Profile Store
+  // Riwayat pesanan di perangkat ini (hanya setelah server mengonfirmasi) & User Profile Store
   const addCheckoutOrder = useOrderStore((state) => state.addCheckoutOrder);
   const { profile, saveProfile } = useUserProfileStore();
   const { customer, isAuthenticated: isCustomerLoggedIn } = useCustomerAuthStore();
@@ -83,6 +80,28 @@ function CheckoutContent() {
   const showToast = useToastStore((state) => state.showToast);
   const { isClosed, closedNotice } = useStoreSettings();
 
+  // Pratinjau diskon voucher dari keranjang; angka final tetap dihitung server saat pesanan dibuat.
+  const [discountAmount, setDiscountAmount] = useState(0);
+  useEffect(() => {
+    if (!promoCode || items.length === 0) return;
+    const subtotalNow = items.reduce(
+      (t, i) => t + (i.selectedVariant ? i.selectedVariant.price : i.product.price) * i.quantity,
+      0
+    );
+    validatePromoCodeWithBackend(
+      promoCode,
+      subtotalNow,
+      items.map((i) => ({
+        productId: i.product.id,
+        category: i.product.category,
+        price: i.selectedVariant ? i.selectedVariant.price : i.product.price,
+        quantity: i.quantity,
+      }))
+    )
+      .then((r) => setDiscountAmount(r.isValid ? r.discountAmount : 0))
+      .catch(() => setDiscountAmount(0));
+  }, [promoCode, items]);
+
   // Auto-fill from Google customer profile or saved local profile on mount
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect */
@@ -115,7 +134,7 @@ function CheckoutContent() {
 
   const subtotal = getTotal();
   const shippingCalc = calculateShipping(subtotal, selectedZoneId);
-  const grandTotal = subtotal + shippingCalc.netShippingFee;
+  const grandTotal = Math.max(0, subtotal + shippingCalc.netShippingFee - discountAmount);
 
   const formatRupiah = (amount: number) => {
     return new Intl.NumberFormat('id-ID', {
@@ -135,59 +154,36 @@ function CheckoutContent() {
 
     setLoading(true);
 
-    const generatedId = generateCheckoutOrderId();
-    
-    const invoiceData: InvoiceData = {
-      orderId: generatedId,
-      date: new Date().toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      }),
-      fullName,
-      whatsapp,
-      address,
-      subDistrict,
-      city,
-      deliveryTime: getDeliveryTimeLabel(deliveryTime),
-      paymentMethod: paymentMethod.toUpperCase(),
-      items: items.map((item) => {
-        const price = item.selectedVariant ? item.selectedVariant.price : item.product.price;
-        const name = item.selectedVariant
-          ? `${item.product.name} (${item.selectedVariant.name})${item.note ? ` [Catatan: ${item.note}]` : ''}`
-          : `${item.product.name}${item.note ? ` [Catatan: ${item.note}]` : ''}`;
-        const unit = item.selectedVariant ? item.selectedVariant.name : item.product.unit;
-        return {
-          name,
-          unit,
-          price,
-          quantity: item.quantity,
-        };
-      }),
-      subtotal,
-      shippingZoneName: shippingCalc.zone.name,
-      baseShippingFee: shippingCalc.baseFee,
-      freeShippingSubsidy: shippingCalc.freeShippingSubsidy,
-      netShippingFee: shippingCalc.netShippingFee,
-      grandTotal,
-      notes,
-    };
-
-    // 1. Simpan ke database PostgreSQL via Backend Go
+    let invoiceData: InvoiceData;
     try {
-      await submitCheckoutOrderToBackend(invoiceData);
-      console.log('Order tersimpan ke PostgreSQL backend:', generatedId);
+      // Server menghitung harga, ongkir, voucher, total, stok, dan nomor pesanan.
+      invoiceData = await submitCheckoutOrderToBackend({
+        fullName,
+        whatsapp,
+        address,
+        subDistrict,
+        city,
+        deliveryTime: getDeliveryTimeLabel(deliveryTime),
+        paymentMethod: paymentMethod.toUpperCase(),
+        shippingZoneId: selectedZoneId,
+        promoCode: promoCode || undefined,
+        notes,
+        items: items.map((item) => ({
+          productId: item.product.id,
+          variantId: item.selectedVariant?.id,
+          quantity: item.quantity,
+          note: item.note,
+        })),
+      });
     } catch (err) {
-      console.warn('Backend offline / gagal sync, fallback simpan lokal:', err);
+      setLoading(false);
+      showToast(err instanceof Error ? err.message : 'Pesanan gagal dikirim. Silakan coba lagi.', 'error');
+      return;
     }
 
-    // 2. Simpan user profile untuk future auto-fill
     saveProfile({ fullName, whatsapp, address, subDistrict, city });
 
-    // 3. Simpan state lokal & buka invoice
-    setOrderId(generatedId);
+    setOrderId(invoiceData.orderId);
     setCurrentInvoice(invoiceData);
     addCheckoutOrder(invoiceData);
     setOrderSuccess(true);

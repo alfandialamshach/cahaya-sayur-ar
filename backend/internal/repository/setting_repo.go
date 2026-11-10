@@ -32,4 +32,3 @@ func (r *settingRepo) Update(settings *model.StoreSettings) error {
 	settings.ID = 1
 	return r.db.Save(settings).Error
 }
-

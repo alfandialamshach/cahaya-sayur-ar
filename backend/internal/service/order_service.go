@@ -1,25 +1,35 @@
 package service
 
 import (
+	"crypto/rand"
+	"encoding/base32"
 	"errors"
 	"fmt"
-	"math/rand"
+	"strings"
 	"time"
 
 	"cahaya-sayur-backend/internal/model"
+	"cahaya-sayur-backend/internal/phone"
 	"cahaya-sayur-backend/internal/repository"
 )
 
+// ErrOrderInvalid membungkus kesalahan input pesanan yang aman ditampilkan ke pembeli.
+type ErrOrderInvalid struct{ Msg string }
+
+func (e *ErrOrderInvalid) Error() string { return e.Msg }
+
+func invalid(format string, a ...any) error { return &ErrOrderInvalid{Msg: fmt.Sprintf(format, a...)} }
+
 type OrderService interface {
-	CreateOrder(order *model.Order) (*model.Order, error)
+	CreateOrder(req model.CreateOrderRequest) (*model.Order, error)
 	GetAllOrders(status, search string) ([]model.Order, error)
-	GetOrderByID(id string) (*model.Order, error)
+	TrackOrder(id, whatsapp string) (*model.Order, error)
 	UpdateOrderStatus(id string, status model.OrderStatus) error
 	DeleteOrder(id string) error
 
 	CreateHajatanOrder(hajatan *model.HajatanOrder) (*model.HajatanOrder, error)
 	GetAllHajatanOrders(status, search string) ([]model.HajatanOrder, error)
-	GetHajatanOrderByID(id string) (*model.HajatanOrder, error)
+	TrackHajatanOrder(id, whatsapp string) (*model.HajatanOrder, error)
 	UpdateHajatanOrderStatus(id string, status model.OrderStatus) error
 	DeleteHajatanOrder(id string) error
 
@@ -29,91 +39,133 @@ type OrderService interface {
 type orderService struct {
 	orderRepo repository.OrderRepository
 	prodRepo  repository.ProductRepository
+	promo     PromoService
 }
 
-func NewOrderService(orderRepo repository.OrderRepository, prodRepo repository.ProductRepository) OrderService {
-	return &orderService{
-		orderRepo: orderRepo,
-		prodRepo:  prodRepo,
-	}
+func NewOrderService(orderRepo repository.OrderRepository, prodRepo repository.ProductRepository, promo PromoService) OrderService {
+	return &orderService{orderRepo: orderRepo, prodRepo: prodRepo, promo: promo}
 }
 
-func (s *orderService) CreateOrder(order *model.Order) (*model.Order, error) {
-	if order.FullName == "" || order.WhatsApp == "" || order.Address == "" {
-		return nil, errors.New("nama lengkap, no WhatsApp, dan alamat wajib diisi")
+// newOrderID membuat ID acak (50 bit). shortcut: tabrakan dianggap mustahil, bila terjadi
+// insert gagal (PK) dan pembeli diminta mengulang; upgrade ke retry bila volume besar.
+func newOrderID(prefix string) (string, error) {
+	b := make([]byte, 6)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return prefix + base32.StdEncoding.WithPadding(base32.NoPadding).EncodeToString(b)[:10], nil
+}
+
+// CreateOrder menghitung ulang SEMUA nilai dari database: harga, ongkir, promo, total, stok.
+func (s *orderService) CreateOrder(req model.CreateOrderRequest) (*model.Order, error) {
+	zone, ok := shippingZones[req.ShippingZoneID]
+	if !ok {
+		return nil, invalid("wilayah pengiriman tidak valid")
 	}
 
-	if len(order.Items) == 0 {
-		return nil, errors.New("keranjang belanja tidak boleh kosong")
+	id, err := newOrderID("CS-AR-")
+	if err != nil {
+		return nil, errors.New("gagal membuat nomor pesanan")
 	}
 
-	// Generate Order ID jika belum ada
-	if order.ID == "" {
-		r := rand.New(rand.NewSource(time.Now().UnixNano()))
-		order.ID = fmt.Sprintf("CS-AR-%06d", r.Intn(1000000))
+	order := &model.Order{
+		ID:               id,
+		Type:             "checkout",
+		Status:           model.StatusPending,
+		FullName:         strings.TrimSpace(req.FullName),
+		WhatsApp:         strings.TrimSpace(req.WhatsApp),
+		Address:          strings.TrimSpace(req.Address),
+		SubDistrict:      req.SubDistrict,
+		City:             req.City,
+		DeliveryTime:     req.DeliveryTime,
+		PaymentMethod:    req.PaymentMethod,
+		ShippingZoneName: zone.Name,
+		Notes:            req.Notes,
+		CreatedAt:        time.Now(),
+	}
+	if len(phone.Normalize(order.WhatsApp)) < 9 {
+		return nil, invalid("nomor WhatsApp tidak valid")
 	}
 
-	order.Type = "checkout"
-	order.Status = model.StatusPending
-	order.CreatedAt = time.Now()
-
-	// Hitung ulang subtotal dan validasi harga/jumlah item dari database
-	var calculatedSubtotal float64
-	for i := range order.Items {
-		if order.Items[i].Quantity <= 0 {
-			return nil, errors.New("jumlah item pesanan harus lebih besar dari 0")
+	var (
+		subtotal   float64
+		deductions []repository.StockDeduction
+		promoItems []model.PromoItemRequest
+	)
+	for _, it := range req.Items {
+		prod, err := s.prodRepo.FindByID(it.ProductID)
+		if err != nil || prod == nil {
+			return nil, invalid("produk tidak ditemukan atau sudah tidak dijual")
 		}
-		if order.Items[i].Price < 0 {
-			return nil, errors.New("harga item tidak boleh negatif")
-		}
 
-		// Keamanan: Validasi harga asli produk dari database jika ProductID tersedia
-		if order.Items[i].ProductID != nil {
-			prod, err := s.prodRepo.FindByID(*order.Items[i].ProductID)
-			if err == nil && prod != nil {
-				order.Items[i].Price = prod.Price
-				if order.Items[i].VariantID != nil {
-					for _, v := range prod.Variants {
-						if v.ID == *order.Items[i].VariantID {
-							order.Items[i].Price = v.Price
-							break
-						}
-					}
+		price, name, unit := prod.Price, prod.Name, prod.Unit
+		if it.VariantID != nil {
+			var variant *model.ProductVariant
+			for i := range prod.Variants {
+				if prod.Variants[i].ID == *it.VariantID {
+					variant = &prod.Variants[i]
+					break
 				}
 			}
+			if variant == nil {
+				return nil, invalid("varian %s tidak ditemukan", prod.Name)
+			}
+			price, name, unit = variant.Price, fmt.Sprintf("%s (%s)", prod.Name, variant.Name), variant.Unit
+			if unit == "" {
+				unit = variant.Name
+			}
+		}
+		if note := strings.TrimSpace(it.Note); note != "" {
+			name += " [Catatan: " + note + "]"
 		}
 
-		order.Items[i].OrderID = order.ID
-		order.Items[i].Subtotal = order.Items[i].Price * float64(order.Items[i].Quantity)
-		calculatedSubtotal += order.Items[i].Subtotal
+		line := price * float64(it.Quantity)
+		subtotal += line
+		pid := prod.ID
+		order.Items = append(order.Items, model.OrderItem{
+			OrderID:     order.ID,
+			ProductID:   &pid,
+			VariantID:   it.VariantID,
+			ProductName: name,
+			Unit:        unit,
+			Price:       price,
+			Quantity:    it.Quantity,
+			Subtotal:    line,
+		})
+		deductions = append(deductions, repository.StockDeduction{
+			ProductID: prod.ID, VariantID: it.VariantID, Quantity: it.Quantity, Name: prod.Name,
+		})
+		promoItems = append(promoItems, model.PromoItemRequest{
+			ProductID: prod.ID, Category: prod.Category, Price: price, Quantity: it.Quantity,
+		})
 	}
-	order.Subtotal = calculatedSubtotal
+	order.Subtotal = subtotal
 
-	// Subsidi ongkir (order >= 50.000 dapat subsidi ongkir max 10.000)
-	if order.Subtotal >= 50000 {
-		if order.BaseShippingFee <= 10000 {
-			order.FreeShippingSubsidy = order.BaseShippingFee
-		} else {
-			order.FreeShippingSubsidy = 10000
+	if code := strings.TrimSpace(req.PromoCode); code != "" {
+		res, err := s.promo.ValidatePromo(model.PromoValidateRequest{Code: code, Subtotal: subtotal, Items: promoItems})
+		if err != nil {
+			return nil, errors.New("gagal memeriksa voucher")
 		}
-	} else {
-		order.FreeShippingSubsidy = 0
+		if !res.IsValid {
+			return nil, invalid("%s", res.Message)
+		}
+		order.PromoCode = res.Promo.Code
+		order.PromoDiscount = res.DiscountAmount
 	}
 
-	order.NetShippingFee = order.BaseShippingFee - order.FreeShippingSubsidy
-	if order.NetShippingFee < 0 {
-		order.NetShippingFee = 0
-	}
-
-	order.GrandTotal = order.Subtotal + order.NetShippingFee - order.PromoDiscount
+	order.BaseShippingFee, order.FreeShippingSubsidy, order.NetShippingFee = shippingFor(subtotal, zone.BaseFee)
+	order.GrandTotal = subtotal + order.NetShippingFee - order.PromoDiscount
 	if order.GrandTotal < 0 {
 		order.GrandTotal = 0
 	}
 
-	if err := s.orderRepo.CreateOrder(order); err != nil {
+	if err := s.orderRepo.CreateOrderWithStock(order, deductions); err != nil {
+		var stockErr *repository.InsufficientStockError
+		if errors.As(err, &stockErr) {
+			return nil, invalid("%s", stockErr.Error())
+		}
 		return nil, fmt.Errorf("gagal menyimpan pesanan: %w", err)
 	}
-
 	return order, nil
 }
 
@@ -121,8 +173,18 @@ func (s *orderService) GetAllOrders(status, search string) ([]model.Order, error
 	return s.orderRepo.FindAllOrders(status, search)
 }
 
-func (s *orderService) GetOrderByID(id string) (*model.Order, error) {
-	return s.orderRepo.FindOrderByID(id)
+// TrackOrder hanya mengembalikan pesanan bila nomor WhatsApp cocok dengan pemesan.
+func (s *orderService) TrackOrder(id, whatsapp string) (*model.Order, error) {
+	order, err := s.orderRepo.FindOrderByID(id)
+	if err != nil || order == nil || !samePhone(order.WhatsApp, whatsapp) {
+		return nil, errors.New("pesanan tidak ditemukan")
+	}
+	return order, nil
+}
+
+func samePhone(a, b string) bool {
+	na, nb := phone.Normalize(a), phone.Normalize(b)
+	return na != "" && na == nb
 }
 
 func (s *orderService) UpdateOrderStatus(id string, status model.OrderStatus) error {
@@ -138,11 +200,11 @@ func (s *orderService) CreateHajatanOrder(hajatan *model.HajatanOrder) (*model.H
 		return nil, errors.New("nama, no WhatsApp, alamat, dan rincian pesanan hajatan wajib diisi")
 	}
 
-	if hajatan.ID == "" {
-		r := rand.New(rand.NewSource(time.Now().UnixNano()))
-		hajatan.ID = fmt.Sprintf("HAJATAN-%06d", r.Intn(1000000))
+	id, err := newOrderID("HAJATAN-")
+	if err != nil {
+		return nil, errors.New("gagal membuat nomor pesanan")
 	}
-
+	hajatan.ID = id
 	hajatan.Type = "hajatan"
 	hajatan.Status = model.StatusPending
 	hajatan.CreatedAt = time.Now()
@@ -150,7 +212,6 @@ func (s *orderService) CreateHajatanOrder(hajatan *model.HajatanOrder) (*model.H
 	if err := s.orderRepo.CreateHajatanOrder(hajatan); err != nil {
 		return nil, fmt.Errorf("gagal menyimpan pesanan hajatan: %w", err)
 	}
-
 	return hajatan, nil
 }
 
@@ -158,8 +219,12 @@ func (s *orderService) GetAllHajatanOrders(status, search string) ([]model.Hajat
 	return s.orderRepo.FindAllHajatanOrders(status, search)
 }
 
-func (s *orderService) GetHajatanOrderByID(id string) (*model.HajatanOrder, error) {
-	return s.orderRepo.FindHajatanOrderByID(id)
+func (s *orderService) TrackHajatanOrder(id, whatsapp string) (*model.HajatanOrder, error) {
+	order, err := s.orderRepo.FindHajatanOrderByID(id)
+	if err != nil || order == nil || !samePhone(order.WhatsApp, whatsapp) {
+		return nil, errors.New("pesanan tidak ditemukan")
+	}
+	return order, nil
 }
 
 func (s *orderService) UpdateHajatanOrderStatus(id string, status model.OrderStatus) error {
@@ -173,4 +238,3 @@ func (s *orderService) DeleteHajatanOrder(id string) error {
 func (s *orderService) GetCustomerStats() ([]repository.CustomerStat, error) {
 	return s.orderRepo.GetCustomerStats()
 }
-

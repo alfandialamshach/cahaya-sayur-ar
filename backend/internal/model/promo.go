@@ -37,4 +37,3 @@ type PromoValidateResponse struct {
 	DiscountAmount float64    `json:"discountAmount"`
 	Promo          *PromoCode `json:"promo,omitempty"`
 }
-

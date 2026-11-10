@@ -106,4 +106,3 @@ func (h *PromoHandler) DeletePromo(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"message": "Voucher promo berhasil dihapus"})
 }
-

@@ -119,4 +119,3 @@ func (h *ProductHandler) DeleteProduct(c *gin.Context) {
 		"message": "Produk berhasil dihapus",
 	})
 }
-

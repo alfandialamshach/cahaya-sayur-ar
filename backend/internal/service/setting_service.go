@@ -44,4 +44,3 @@ func (s *settingService) UpdateStoreSettings(req model.UpdateStoreSettingsReques
 
 	return settings, nil
 }
-

@@ -340,7 +340,7 @@ export default function CartPage() {
             </div>
 
             {/* Checkout Button */}
-            <Link href={`/checkout?zone=${selectedZoneId}`} className="block">
+            <Link href={`/checkout?zone=${selectedZoneId}${promoApplied ? `&promo=${encodeURIComponent(appliedPromoName)}` : ''}`} className="block">
               <Button
                 variant="primary"
                 size="lg"

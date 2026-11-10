@@ -163,4 +163,3 @@ func (s *promoService) ToggleActive(id string) error {
 func formatRupiah(amount float64) string {
 	return fmt.Sprintf("%.0f", amount)
 }
-

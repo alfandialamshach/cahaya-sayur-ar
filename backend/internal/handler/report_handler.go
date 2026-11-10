@@ -103,4 +103,3 @@ func (h *ReportHandler) SendReportWA(c *gin.Context) {
 		"whatsAppWebUrl": waWebURL,
 	})
 }
-

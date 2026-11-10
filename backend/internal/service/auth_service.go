@@ -1,9 +1,13 @@
 package service
 
 import (
+	"context"
+	"crypto/rand"
+	"crypto/subtle"
 	"errors"
 	"fmt"
-	"math/rand"
+	"log"
+	"math/big"
 	"net/url"
 	"strings"
 	"sync"
@@ -11,6 +15,7 @@ import (
 
 	"cahaya-sayur-backend/internal/config"
 	"cahaya-sayur-backend/internal/model"
+	"cahaya-sayur-backend/internal/phone"
 	"cahaya-sayur-backend/internal/repository"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -20,31 +25,57 @@ import (
 type AuthService interface {
 	Login(req model.LoginRequest) (*model.LoginResponse, error)
 	Register(req model.RegisterRequest) (*model.AuthResponse, error)
-	GoogleAuth(req model.GoogleAuthRequest) (*model.AuthResponse, error)
-	RequestAdminOTP(req model.AdminOTPRequest) (string, string, string, error)
+	GoogleAuth(ctx context.Context, req model.GoogleAuthRequest) (*model.AuthResponse, error)
+	RequestAdminOTP(req model.AdminOTPRequest) (string, error)
 	VerifyAdminOTP(req model.AdminVerifyOTPRequest) (*model.AuthResponse, error)
 	VerifyToken(tokenString string) (*jwt.MapClaims, error)
 }
 
+const (
+	otpTTL          = 5 * time.Minute
+	otpResendWait   = time.Minute
+	otpMaxFails     = 5
+	otpLockDuration = 15 * time.Minute
+)
+
+var (
+	ErrTooManyAttempts = errors.New("terlalu banyak percobaan. Coba lagi dalam beberapa menit")
+	errAdminInvalid    = errors.New("nomor WhatsApp atau PIN keamanan tidak valid")
+)
+
 type otpItem struct {
 	code      string
 	expiresAt time.Time
+	fails     int
 }
 
 type authService struct {
 	userRepo  repository.UserRepository
 	cfg       *config.Config
 	waService WAService
-	otpMutex  sync.RWMutex
-	otpStore  map[string]otpItem
+	google    GoogleVerifier
+	now       func() time.Time
+
+	// Semua state di bawah dilindungi otpMutex. In-memory: hilang saat restart dan tidak
+	// dibagi antar instance (shortcut: cukup untuk 1 instance backend).
+	otpMutex    sync.Mutex
+	otpStore    map[string]otpItem
+	lockedUntil map[string]time.Time
+	lastRequest map[string]time.Time
+	pinFails    map[string]int
 }
 
-func NewAuthService(userRepo repository.UserRepository, cfg *config.Config, waService WAService) AuthService {
+func NewAuthService(userRepo repository.UserRepository, cfg *config.Config, waService WAService, google GoogleVerifier) AuthService {
 	return &authService{
-		userRepo:  userRepo,
-		cfg:       cfg,
-		waService: waService,
-		otpStore:  make(map[string]otpItem),
+		userRepo:    userRepo,
+		cfg:         cfg,
+		waService:   waService,
+		google:      google,
+		now:         time.Now,
+		otpStore:    make(map[string]otpItem),
+		lockedUntil: make(map[string]time.Time),
+		lastRequest: make(map[string]time.Time),
+		pinFails:    make(map[string]int),
 	}
 }
 
@@ -147,38 +178,42 @@ func (s *authService) Register(req model.RegisterRequest) (*model.AuthResponse, 
 	}, nil
 }
 
-// 3. Google OAuth untuk Pembeli (Login / Bikin Akun Baru Lewat Google)
-func (s *authService) GoogleAuth(req model.GoogleAuthRequest) (*model.AuthResponse, error) {
-	if req.GoogleID == "" || req.Email == "" {
-		return nil, errors.New("data Google login tidak lengkap")
+// 3. Google OAuth untuk Pembeli: identitas hanya dari ID token yang diverifikasi Google.
+func (s *authService) GoogleAuth(ctx context.Context, req model.GoogleAuthRequest) (*model.AuthResponse, error) {
+	id, err := s.google.Verify(ctx, req.IDToken)
+	if err != nil {
+		return nil, err
 	}
+	email := strings.ToLower(strings.TrimSpace(id.Email))
 
-	var user *model.User
-	var err error
-
-	// Cari berdasarkan Google ID terlebih dahulu
-	user, err = s.userRepo.FindByGoogleID(req.GoogleID)
+	user, err := s.userRepo.FindByGoogleID(id.Sub)
 	if err != nil || user == nil {
-		// Jika belum ketemu, cari via email
-		user, err = s.userRepo.FindByEmail(req.Email)
+		user, err = s.userRepo.FindByEmail(email)
+		if err != nil {
+			user = nil
+		}
 	}
 
 	if user != nil {
-		// Update data profil terbaru dari Google
-		user.GoogleID = req.GoogleID
-		user.FullName = req.Name
-		if req.Avatar != "" {
-			user.Avatar = req.Avatar
+		// Akun non-customer (admin) tidak boleh dimasuki lewat Google.
+		if user.Role != "customer" {
+			return nil, errors.New("akun ini tidak dapat masuk lewat Google")
+		}
+		user.GoogleID = id.Sub
+		if id.Name != "" {
+			user.FullName = id.Name
+		}
+		if id.Picture != "" {
+			user.Avatar = id.Picture
 		}
 		_ = s.userRepo.Update(user)
 	} else {
-		// Buat akun baru untuk customer lewat Google
 		newUser := model.User{
-			Username: req.Email,
-			Email:    req.Email,
-			FullName: req.Name,
-			GoogleID: req.GoogleID,
-			Avatar:   req.Avatar,
+			Username: email,
+			Email:    email,
+			FullName: id.Name,
+			GoogleID: id.Sub,
+			Avatar:   id.Picture,
 			Role:     "customer",
 		}
 		if err := s.userRepo.Create(&newUser); err != nil {
@@ -187,7 +222,6 @@ func (s *authService) GoogleAuth(req model.GoogleAuthRequest) (*model.AuthRespon
 		user = &newUser
 	}
 
-	// Generate JWT Token Customer (Aktif 30 Hari)
 	claims := jwt.MapClaims{
 		"sub":      user.ID,
 		"username": user.Username,
@@ -211,82 +245,122 @@ func (s *authService) GoogleAuth(req model.GoogleAuthRequest) (*model.AuthRespon
 	}, nil
 }
 
-// 4. Request OTP Telepon untuk Admin
-func (s *authService) RequestAdminOTP(req model.AdminOTPRequest) (string, string, string, error) {
-	cleanNumber := sanitizePhone(req.Phone)
-	if len(cleanNumber) < 9 {
-		return "", "", "", errors.New("nomor telepon / WhatsApp tidak valid")
-	}
-
-	// Validasi PIN keamanan admin (Default 1234 atau password admin default)
-	pinTrimmed := strings.TrimSpace(req.PIN)
-	if pinTrimmed != "1234" && pinTrimmed != s.cfg.AdminDefaultPass {
-		adminUser, err := s.userRepo.FindByUsername(s.cfg.AdminDefaultUser)
-		if err != nil || adminUser == nil || bcrypt.CompareHashAndPassword([]byte(adminUser.Password), []byte(pinTrimmed)) != nil {
-			return "", "", "", errors.New("PIN keamanan tidak valid. Hubungi pengelola toko.")
+func (s *authService) isAllowedAdminPhone(number string) bool {
+	for _, p := range s.cfg.AdminAllowedPhones {
+		if p == number {
+			return true
 		}
 	}
+	return false
+}
 
-	// Generate kode OTP 6-digit acak
-	rng := rand.New(rand.NewSource(time.Now().UnixNano()))
-	code := fmt.Sprintf("%06d", rng.Intn(900000)+100000)
-
-	// Simpan di in-memory store dengan expiry 5 menit
-	s.otpMutex.Lock()
-	s.otpStore[cleanNumber] = otpItem{
-		code:      code,
-		expiresAt: time.Now().Add(5 * time.Minute),
+// isLocked: pemanggil memegang otpMutex.
+func (s *authService) isLocked(number string) bool {
+	until, ok := s.lockedUntil[number]
+	if !ok {
+		return false
 	}
-	s.otpMutex.Unlock()
+	if s.now().After(until) {
+		delete(s.lockedUntil, number)
+		return false
+	}
+	return true
+}
 
-	// Susun pesan WhatsApp resmi
+// lockNumber: pemanggil memegang otpMutex.
+func (s *authService) lockNumber(number string) {
+	s.lockedUntil[number] = s.now().Add(otpLockDuration)
+	delete(s.otpStore, number)
+	delete(s.pinFails, number)
+}
+
+// 4. Request OTP Telepon untuk Admin. Kode hanya dikirim lewat WhatsApp, tidak dikembalikan ke pemanggil.
+func (s *authService) RequestAdminOTP(req model.AdminOTPRequest) (string, error) {
+	number := phone.Normalize(req.Phone)
+
+	s.otpMutex.Lock()
+	defer s.otpMutex.Unlock()
+
+	if s.isLocked(number) {
+		return "", ErrTooManyAttempts
+	}
+
+	allowed := s.isAllowedAdminPhone(number)
+	pinOK := subtle.ConstantTimeCompare([]byte(strings.TrimSpace(req.PIN)), []byte(s.cfg.AdminOTPPin)) == 1
+	if !allowed || !pinOK {
+		if allowed {
+			s.pinFails[number]++
+			if s.pinFails[number] >= otpMaxFails {
+				s.lockNumber(number)
+			}
+		}
+		return "", errAdminInvalid
+	}
+	delete(s.pinFails, number)
+
+	if last, ok := s.lastRequest[number]; ok && s.now().Sub(last) < otpResendWait {
+		return "", errors.New("tunggu 1 menit sebelum meminta kode baru")
+	}
+
+	n, err := rand.Int(rand.Reader, big.NewInt(900000))
+	if err != nil {
+		return "", errors.New("gagal membuat kode OTP")
+	}
+	code := fmt.Sprintf("%06d", n.Int64()+100000)
+
 	waMessage := fmt.Sprintf(
 		"🔐 *VERIFIKASI LOGIN ADMIN CAHAYA SAYUR AR*\n\n"+
-			"Halo Admin/Petugas!\n"+
-			"Kode OTP Verifikasi Nomor Telepon Anda adalah: *%s*\n\n"+
-			"⏳ Berlaku selama 5 menit.\n"+
-			"⚠️ PENTING: Jangan berikan kode OTP ini kepada siapa pun demi keamanan toko.",
+			"Kode OTP Anda: *%s*\n\n"+
+			"⏳ Berlaku 5 menit.\n"+
+			"⚠️ Jangan berikan kode ini kepada siapa pun.",
 		code,
 	)
 
-	// Kirim via WAService
-	_, _, _ = s.waService.SendMessage(cleanNumber, waMessage)
+	if s.cfg.WAGatewayURL == "" {
+		// Mode pengembangan tanpa gateway: kode hanya muncul di log server, tidak di respons API.
+		log.Printf("[Auth] WA_GATEWAY_URL kosong. OTP admin untuk %s: %s", number, code)
+	} else if ok, _, err := s.waService.SendMessage(number, waMessage); err != nil || !ok {
+		return "", errors.New("gagal mengirim OTP ke WhatsApp. Coba lagi")
+	}
 
-	// Dapatkan direct link WhatsApp Web
-	waUrl := s.waService.GetWhatsAppWebURL(cleanNumber, waMessage)
-	message := fmt.Sprintf("Kode OTP 6-digit berhasil dikirim ke nomor WhatsApp +%s", cleanNumber)
+	s.otpStore[number] = otpItem{code: code, expiresAt: s.now().Add(otpTTL)}
+	s.lastRequest[number] = s.now()
 
-	return message, waUrl, code, nil
+	return "Kode OTP 6-digit dikirim ke WhatsApp Anda", nil
 }
 
 // 5. Verifikasi OTP Telepon Admin
 func (s *authService) VerifyAdminOTP(req model.AdminVerifyOTPRequest) (*model.AuthResponse, error) {
-	cleanNumber := sanitizePhone(req.Phone)
+	number := phone.Normalize(req.Phone)
 	otpTrimmed := strings.TrimSpace(req.OTPCode)
 
-	if otpTrimmed == "" || len(otpTrimmed) < 6 {
-		return nil, errors.New("masukkan 6-digit kode OTP")
-	}
-
 	s.otpMutex.Lock()
-	item, exists := s.otpStore[cleanNumber]
-	if !exists {
+	if s.isLocked(number) {
 		s.otpMutex.Unlock()
-		return nil, errors.New("kode OTP belum diminta atau sudah kedaluwarsa. Silakan minta ulang.")
+		return nil, ErrTooManyAttempts
 	}
-
-	if time.Now().After(item.expiresAt) {
-		delete(s.otpStore, cleanNumber)
+	item, exists := s.otpStore[number]
+	if !exists || !s.isAllowedAdminPhone(number) {
 		s.otpMutex.Unlock()
-		return nil, errors.New("kode OTP sudah kedaluwarsa (lebih dari 5 menit). Minta kode baru.")
+		return nil, errors.New("kode OTP belum diminta atau sudah kedaluwarsa. Silakan minta ulang")
 	}
-
-	if item.code != otpTrimmed {
+	if s.now().After(item.expiresAt) {
+		delete(s.otpStore, number)
 		s.otpMutex.Unlock()
-		return nil, errors.New("kode OTP tidak sesuai. Silakan periksa kembali pesan WhatsApp Anda.")
+		return nil, errors.New("kode OTP sudah kedaluwarsa. Minta kode baru")
 	}
-
-	delete(s.otpStore, cleanNumber)
+	if subtle.ConstantTimeCompare([]byte(item.code), []byte(otpTrimmed)) != 1 {
+		item.fails++
+		if item.fails >= otpMaxFails {
+			s.lockNumber(number)
+			s.otpMutex.Unlock()
+			return nil, ErrTooManyAttempts
+		}
+		s.otpStore[number] = item
+		s.otpMutex.Unlock()
+		return nil, errors.New("kode OTP tidak sesuai")
+	}
+	delete(s.otpStore, number)
 	s.otpMutex.Unlock()
 
 	adminUser, err := s.userRepo.FindByUsername(s.cfg.AdminDefaultUser)
@@ -294,23 +368,22 @@ func (s *authService) VerifyAdminOTP(req model.AdminVerifyOTPRequest) (*model.Au
 		newAdmin := model.User{
 			Username: s.cfg.AdminDefaultUser,
 			FullName: "Admin Cahaya Sayur AR",
-			Phone:    cleanNumber,
+			Phone:    number,
 			Role:     "admin",
 		}
-		_ = s.userRepo.Create(&newAdmin)
+		if err := s.userRepo.Create(&newAdmin); err != nil {
+			return nil, errors.New("gagal menyiapkan akun admin")
+		}
 		adminUser = &newAdmin
-	} else if adminUser.Phone == "" {
-		adminUser.Phone = cleanNumber
-		_ = s.userRepo.Update(adminUser)
 	}
 
 	claims := jwt.MapClaims{
 		"sub":      adminUser.ID,
 		"username": adminUser.Username,
 		"role":     "admin",
-		"phone":    cleanNumber,
-		"exp":      time.Now().Add(time.Hour * time.Duration(s.cfg.JWTExpirationHours)).Unix(),
-		"iat":      time.Now().Unix(),
+		"phone":    number,
+		"exp":      s.now().Add(time.Hour * time.Duration(s.cfg.JWTExpirationHours)).Unix(),
+		"iat":      s.now().Unix(),
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
@@ -322,7 +395,7 @@ func (s *authService) VerifyAdminOTP(req model.AdminVerifyOTPRequest) (*model.Au
 	return &model.AuthResponse{
 		Token:   tokenString,
 		User:    *adminUser,
-		Message: "Verifikasi login nomor telepon berhasil! Selamat bertugas.",
+		Message: "Verifikasi berhasil! Selamat bertugas.",
 	}, nil
 }
 
@@ -345,20 +418,4 @@ func (s *authService) VerifyToken(tokenString string) (*jwt.MapClaims, error) {
 	}
 
 	return &claims, nil
-}
-
-func sanitizePhone(input string) string {
-	var sb strings.Builder
-	for _, ch := range input {
-		if ch >= '0' && ch <= '9' {
-			sb.WriteRune(ch)
-		}
-	}
-	num := sb.String()
-	if strings.HasPrefix(num, "0") {
-		num = "62" + num[1:]
-	} else if !strings.HasPrefix(num, "62") && len(num) > 8 {
-		num = "62" + num
-	}
-	return num
 }

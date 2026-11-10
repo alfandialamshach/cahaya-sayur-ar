@@ -218,4 +218,3 @@ func seedSettings(db *gorm.DB) {
 		log.Println("[Seeder] Status toko berhasil di-seed!")
 	}
 }
-

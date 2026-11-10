@@ -234,4 +234,3 @@ func formatIDR(amount float64) string {
 
 	return fmt.Sprintf("%sRp %s", sign, strings.Join(parts, "."))
 }
-

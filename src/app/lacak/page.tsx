@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { 
@@ -40,145 +40,68 @@ interface TrackedOrder {
   requestDetails?: string;
 }
 
-interface StoredOrderRecord {
-  id?: string;
-  type?: 'checkout' | 'hajatan';
-  status?: 'PENDING' | 'DIPROSES' | 'SELESAI' | 'DIBATALKAN';
-  createdAt?: string;
-  checkoutData?: {
-    fullName?: string;
-    whatsapp?: string;
-    address?: string;
-    deliveryTime?: string;
-    paymentMethod?: string;
-    subtotal?: number;
-    grandTotal?: number;
-    notes?: string;
-    items?: Array<{ name: string; unit: string; price: number; quantity: number; note?: string }>;
-  };
-  hajatanData?: {
-    fullName?: string;
-    whatsapp?: string;
-    address?: string;
-    eventType?: string;
-    eventDate?: string;
-    eventTime?: string;
-    notes?: string;
-    requestDetails?: string;
-  };
-}
-
 function TrackingContent() {
   const searchParams = useSearchParams();
   const initialId = searchParams.get('id') || '';
 
   const [orderIdInput, setOrderIdInput] = useState(initialId);
+  const [whatsappInput, setWhatsappInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState<TrackedOrder | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchOrder = async (idToSearch: string) => {
+  const fetchOrder = async (idToSearch: string, whatsapp: string) => {
     const cleanId = idToSearch.trim().toUpperCase();
-    if (!cleanId) return;
+    if (!cleanId || !whatsapp.trim()) return;
 
     setLoading(true);
     setError(null);
 
     const isHajatan = cleanId.startsWith('HAJATAN');
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1';
-    const endpoint = isHajatan ? `${apiUrl}/orders/hajatan/${cleanId}` : `${apiUrl}/orders/${cleanId}`;
+    const base = isHajatan ? `${apiUrl}/orders/hajatan` : `${apiUrl}/orders`;
+    const endpoint = `${base}/${encodeURIComponent(cleanId)}?whatsapp=${encodeURIComponent(whatsapp.trim())}`;
 
     try {
-      const res = await fetch(endpoint);
-      if (res.ok) {
-        const json = await res.json();
-        const data = json.data;
-        if (data) {
-          setOrder({
-            id: data.id,
-            type: isHajatan ? 'hajatan' : 'checkout',
-            status: data.status,
-            createdAt: new Date(data.createdAt).toLocaleDateString('id-ID', {
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit',
-            }),
-            fullName: data.fullName,
-            whatsapp: data.whatsapp,
-            address: data.address,
-            deliveryTime: data.deliveryTime,
-            paymentMethod: data.paymentMethod,
-            subtotal: data.subtotal,
-            grandTotal: data.grandTotal,
-            notes: data.notes,
-            items: data.items,
-            eventType: data.eventType,
-            eventDate: data.eventDate,
-            eventTime: data.eventTime,
-            requestDetails: data.requestDetails,
-          });
-          setLoading(false);
-          return;
-        }
-      }
-      throw new Error('Pesanan tidak ditemukan di database');
+      const res = await fetch(endpoint, { cache: 'no-store' });
+      if (!res.ok) throw new Error('not found');
+      const { data } = await res.json();
+      setOrder({
+        id: data.id,
+        type: isHajatan ? 'hajatan' : 'checkout',
+        status: data.status,
+        createdAt: new Date(data.createdAt).toLocaleDateString('id-ID', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+        fullName: data.fullName,
+        whatsapp: data.whatsapp,
+        address: data.address,
+        deliveryTime: data.deliveryTime,
+        paymentMethod: data.paymentMethod,
+        subtotal: data.subtotal,
+        grandTotal: data.grandTotal,
+        notes: data.notes,
+        items: data.items,
+        eventType: data.eventType,
+        eventDate: data.eventDate,
+        eventTime: data.eventTime,
+        requestDetails: data.requestDetails,
+      });
     } catch {
-      // Fallback check from localStorage orderStore
-      try {
-        const local = localStorage.getItem('cahaya_admin_orders_store');
-        if (local) {
-          const parsed = JSON.parse(local);
-          const localOrders: StoredOrderRecord[] = parsed.state?.orders || [];
-          const found = localOrders.find((o) => o.id?.toUpperCase() === cleanId);
-          if (found) {
-            setOrder({
-              id: found.id || cleanId,
-              type: found.type || (isHajatan ? 'hajatan' : 'checkout'),
-              status: found.status || 'DIPROSES',
-              createdAt: found.createdAt || 'Hari ini',
-              fullName: found.checkoutData?.fullName || found.hajatanData?.fullName || '',
-              whatsapp: found.checkoutData?.whatsapp || found.hajatanData?.whatsapp || '',
-              address: found.checkoutData?.address || found.hajatanData?.address || '',
-              deliveryTime: found.checkoutData?.deliveryTime,
-              paymentMethod: found.checkoutData?.paymentMethod,
-              subtotal: found.checkoutData?.subtotal,
-              grandTotal: found.checkoutData?.grandTotal,
-              notes: found.checkoutData?.notes || found.hajatanData?.notes,
-              items: found.checkoutData?.items,
-              eventType: found.hajatanData?.eventType,
-              eventDate: found.hajatanData?.eventDate,
-              eventTime: found.hajatanData?.eventTime,
-              requestDetails: found.hajatanData?.requestDetails,
-            });
-            setLoading(false);
-            return;
-          }
-        }
-      } catch (e) {
-        console.error(e);
-      }
-
-      setError(`Pesanan dengan ID "${cleanId}" tidak ditemukan. Pastikan format ID sudah benar (contoh: CS-AR-XXXXXX atau HAJATAN-XXXXXX).`);
+      setError(`Pesanan "${cleanId}" tidak ditemukan atau nomor WhatsApp tidak cocok. Periksa ID (contoh: CS-AR-XXXXXXXXXX) dan nomor yang dipakai saat memesan.`);
       setOrder(null);
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    if (initialId) {
-      const timer = setTimeout(() => {
-        fetchOrder(initialId);
-      }, 0);
-      return () => clearTimeout(timer);
-    }
-  }, [initialId]);
-
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    fetchOrder(orderIdInput);
+    fetchOrder(orderIdInput, whatsappInput);
   };
 
   const formatRupiah = (amount?: number) => {
@@ -239,10 +162,18 @@ function TrackingContent() {
               required
               value={orderIdInput}
               onChange={(e) => setOrderIdInput(e.target.value)}
-              placeholder="Masukkan ID Pesanan (contoh: CS-AR-048710)"
+              placeholder="ID Pesanan (contoh: CS-AR-ABCDE12345)"
               className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-slate-900 font-bold placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white text-base transition-all"
             />
           </div>
+          <input
+            type="tel"
+            required
+            value={whatsappInput}
+            onChange={(e) => setWhatsappInput(e.target.value)}
+            placeholder="No. WhatsApp saat memesan"
+            className="sm:w-64 w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-slate-900 font-bold placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white text-base transition-all"
+          />
           <Button
             type="submit"
             disabled={loading}

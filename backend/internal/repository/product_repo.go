@@ -87,4 +87,3 @@ func (r *productRepo) Count() (int64, error) {
 	err := r.db.Model(&model.Product{}).Count(&count).Error
 	return count, err
 }
-

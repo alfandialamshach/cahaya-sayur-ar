@@ -1,6 +1,8 @@
 package handler
 
 import (
+	"errors"
+	"log"
 	"net/http"
 
 	"cahaya-sayur-backend/internal/model"
@@ -19,15 +21,21 @@ func NewOrderHandler(orderService service.OrderService) *OrderHandler {
 
 // POST /api/v1/orders (Public)
 func (h *OrderHandler) CreateOrder(c *gin.Context) {
-	var order model.Order
-	if err := c.ShouldBindJSON(&order); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Format pesanan tidak valid: " + err.Error()})
+	var req model.CreateOrderRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Format pesanan tidak valid. Periksa kembali data yang diisi."})
 		return
 	}
 
-	created, err := h.orderService.CreateOrder(&order)
+	created, err := h.orderService.CreateOrder(req)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		var invalid *service.ErrOrderInvalid
+		if errors.As(err, &invalid) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": invalid.Error()})
+			return
+		}
+		log.Printf("[Order] gagal membuat pesanan: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menyimpan pesanan. Silakan coba lagi."})
 		return
 	}
 
@@ -37,10 +45,10 @@ func (h *OrderHandler) CreateOrder(c *gin.Context) {
 	})
 }
 
-// GET /api/v1/orders/:id (Public)
+// GET /api/v1/orders/:id?whatsapp=... (Public, wajib nomor WA pemesan)
 func (h *OrderHandler) GetOrderByID(c *gin.Context) {
 	id := c.Param("id")
-	order, err := h.orderService.GetOrderByID(id)
+	order, err := h.orderService.TrackOrder(id, c.Query("whatsapp"))
 	if err != nil || order == nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Pesanan tidak ditemukan"})
 		return
@@ -69,10 +77,10 @@ func (h *OrderHandler) CreateHajatanOrder(c *gin.Context) {
 	})
 }
 
-// GET /api/v1/orders/hajatan/:id (Public)
+// GET /api/v1/orders/hajatan/:id?whatsapp=... (Public, wajib nomor WA pemesan)
 func (h *OrderHandler) GetHajatanOrderByID(c *gin.Context) {
 	id := c.Param("id")
-	hajatan, err := h.orderService.GetHajatanOrderByID(id)
+	hajatan, err := h.orderService.TrackHajatanOrder(id, c.Query("whatsapp"))
 	if err != nil || hajatan == nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Pesanan hajatan tidak ditemukan"})
 		return
@@ -187,4 +195,3 @@ func (h *OrderHandler) GetCustomerCRM(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"data": stats})
 }
-

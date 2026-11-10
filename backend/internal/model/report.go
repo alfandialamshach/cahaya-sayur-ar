@@ -36,4 +36,3 @@ type DeliveryNoticeStat struct {
 	Slot         string `json:"slot"`
 	Payment      string `json:"payment"`
 }
-

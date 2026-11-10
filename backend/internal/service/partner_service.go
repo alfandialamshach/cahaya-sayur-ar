@@ -40,4 +40,3 @@ func (s *partnerService) UpdatePartner(partner *model.Partner) error {
 func (s *partnerService) DeletePartner(id uint) error {
 	return s.repo.Delete(id)
 }
-

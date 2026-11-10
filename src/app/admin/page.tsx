@@ -47,7 +47,8 @@ import {
 import { usePartnerStore, Partner } from '@/src/store/partnerStore';
 import { useCustomerAuthStore } from '@/src/store/customerAuthStore';
 import { 
-  loginAdminToBackend, 
+  adminRequestPhoneOTP,
+  adminVerifyPhoneOTP,
   adminFetchOrders, 
   adminUpdateOrderStatus, 
   adminDeleteOrder,
@@ -61,8 +62,6 @@ import {
   DailySummaryReport
 } from '@/src/services/api';
 
-const ADMIN_PIN = '1234'; // Default PIN
-
 export default function AdminPage() {
   const { customer, logout: logoutCustomer } = useCustomerAuthStore();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -73,8 +72,6 @@ export default function AdminPage() {
   const [otpInput, setOtpInput] = useState('');
   const [otpLoading, setOtpLoading] = useState(false);
   const [otpCountdown, setOtpCountdown] = useState(300);
-  const [devOtpCode, setDevOtpCode] = useState<string | undefined>(undefined);
-  const [waUrl, setWaUrl] = useState<string | undefined>(undefined);
 
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -323,39 +320,18 @@ export default function AdminPage() {
       return;
     }
 
-    if (pinInput.trim() !== ADMIN_PIN && pinInput.trim() !== 'admin123') {
-      setPinError(true);
-      showToast('PIN keamanan tidak valid. Silakan hubungi koordinator toko.', 'error');
-      return;
-    }
-
     setPinError(false);
     setOtpLoading(true);
 
     try {
-      const res = await fetch('/api/admin/otp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'request-otp',
-          identity: identityInput.trim(),
-          pin: pinInput.trim(),
-        }),
-      });
-
-      const json = await res.json();
-      if (json.success) {
-        setLoginStep('otp');
-        setOtpCountdown(300);
-        setDevOtpCode(json.devCode);
-        setWaUrl(json.waUrl);
-        showToast(json.message, 'success');
-      } else {
-        showToast(json.error || 'Gagal meminta OTP', 'error');
-      }
+      const res = await adminRequestPhoneOTP(identityInput.trim(), pinInput.trim());
+      setLoginStep('otp');
+      setOtpCountdown(300);
+      showToast(res.message, 'success');
     } catch (err) {
-      console.error('Failed to request OTP:', err);
-      showToast('Gagal terhubung ke API OTP', 'error');
+      const message = err instanceof Error ? err.message : 'Gagal meminta OTP';
+      setPinError(/PIN/i.test(message));
+      showToast(message, 'error');
     } finally {
       setOtpLoading(false);
     }
@@ -372,30 +348,11 @@ export default function AdminPage() {
     setOtpLoading(true);
 
     try {
-      const res = await fetch('/api/admin/otp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'verify-otp',
-          identity: identityInput.trim(),
-          otpCode: otpInput.trim(),
-        }),
-      });
-
-      const json = await res.json();
-      if (json.success) {
-        setIsAuthenticated(true);
-        sessionStorage.setItem('cahaya_admin_auth', 'true');
-        if (json.token) {
-          sessionStorage.setItem('cahaya_admin_jwt', json.token);
-        }
-        showToast('Verifikasi Nomor Telepon Berhasil! Selamat datang Admin.', 'success');
-      } else {
-        showToast(json.error || 'Kode OTP salah', 'error');
-      }
+      await adminVerifyPhoneOTP(identityInput.trim(), otpInput.trim());
+      setIsAuthenticated(true);
+      showToast('Verifikasi berhasil! Selamat datang Admin.', 'success');
     } catch (err) {
-      console.error('Failed to verify OTP:', err);
-      showToast('Gagal memverifikasi OTP', 'error');
+      showToast(err instanceof Error ? err.message : 'Gagal memverifikasi OTP', 'error');
     } finally {
       setOtpLoading(false);
     }
@@ -426,8 +383,7 @@ export default function AdminPage() {
 
   // Check auth session
   useEffect(() => {
-    const sessionAuth = sessionStorage.getItem('cahaya_admin_auth');
-    if (sessionAuth === 'true') {
+    if (sessionStorage.getItem('cahaya_admin_jwt')) {
       verifyAdminSession().then((isValid) => {
         setIsAuthenticated(isValid);
       });
@@ -438,38 +394,10 @@ export default function AdminPage() {
   const fetchProducts = useCallback(async () => {
     setLoading(true);
     try {
-      // 1. Prioritaskan ambil live dari PostgreSQL via Go Backend
-      try {
-        const backendProducts = await fetchProductsFromBackend();
-        if (backendProducts && backendProducts.length > 0) {
-          setProducts(backendProducts);
-          localStorage.setItem('cahaya_admin_products', JSON.stringify(backendProducts));
-          setLoading(false);
-          return;
-        }
-      } catch {
-        // Fallback jika backend belum jalan
-      }
-
-      const localData = localStorage.getItem('cahaya_admin_products');
-      if (localData) {
-        const parsed = JSON.parse(localData);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setProducts(parsed);
-          setLoading(false);
-          return;
-        }
-      }
-
-      const res = await fetch('/api/products');
-      const json = await res.json();
-      if (json.success && Array.isArray(json.data)) {
-        setProducts(json.data);
-        localStorage.setItem('cahaya_admin_products', JSON.stringify(json.data));
-      }
+      setProducts(await fetchProductsFromBackend());
     } catch (err) {
       console.error('Failed to load products in admin:', err);
-      showToast('Gagal memuat data produk', 'error');
+      showToast('Gagal memuat data produk dari server', 'error');
     } finally {
       setLoading(false);
     }
@@ -482,39 +410,18 @@ export default function AdminPage() {
 
       // Sinkronisasi pesanan dari PostgreSQL Go backend
       adminFetchOrders()
-        .then((backendOrders) => {
-          if (backendOrders && backendOrders.length > 0) {
-            setOrders(backendOrders);
-          }
-        })
-        .catch(() => {
-          loginAdminToBackend('admin', 'admin123')
-            .then(() => adminFetchOrders())
-            .then((backendOrders) => {
-              if (backendOrders && backendOrders.length > 0) {
-                setOrders(backendOrders);
-              }
-            })
-            .catch(() => {
-              // Mode offline: pesanan menggunakan data lokal
-            });
-        });
+        .then((backendOrders) => setOrders(backendOrders || []))
+        .catch(() => showToast('Gagal memuat pesanan dari server', 'error'));
     }
-  }, [isAuthenticated, fetchProducts, setOrders]);
+  }, [isAuthenticated, fetchProducts, setOrders, showToast]);
 
   const handleLogout = () => {
     setIsAuthenticated(false);
-    sessionStorage.removeItem('cahaya_admin_auth');
     sessionStorage.removeItem('cahaya_admin_jwt');
     setPinInput('');
     setOtpInput('');
     setLoginStep('credentials');
     showToast('Berhasil keluar dari Admin Panel', 'info');
-  };
-
-  const updateLocalStorage = (newProducts: Product[]) => {
-    setProducts(newProducts);
-    localStorage.setItem('cahaya_admin_products', JSON.stringify(newProducts));
   };
 
   // Open Modal for Create or Edit
@@ -586,37 +493,19 @@ export default function AdminPage() {
     try {
       if (editingProduct) {
         const fullPayload: Product = { ...editingProduct, ...(payload as Product) };
-        
-        // Simpan ke PostgreSQL Backend
         await adminUpdateProduct(editingProduct.id, fullPayload);
-        
-        const updatedList = products.map((p) => (p.id === editingProduct.id ? fullPayload : p));
-        updateLocalStorage(updatedList);
+        setProducts(products.map((p) => (p.id === editingProduct.id ? fullPayload : p)));
         showToast(`Produk "${payload.name}" berhasil diperbarui ke database!`, 'success');
       } else {
-        // Simpan ke PostgreSQL Backend
         const created = await adminCreateProduct(payload);
-        const newProduct = created || { ...(payload as Product), id: Date.now() };
-        
-        const updatedList = [newProduct, ...products];
-        updateLocalStorage(updatedList);
+        if (!created) throw new Error('Server tidak mengembalikan produk baru');
+        setProducts([created, ...products]);
         showToast(`Produk baru "${payload.name}" berhasil ditambahkan ke database!`, 'success');
       }
       setIsModalOpen(false);
     } catch (err) {
       console.error('Failed saving product:', err);
-      if (editingProduct) {
-        const fullPayload: Product = { ...editingProduct, ...(payload as Product) };
-        const updatedList = products.map((p) => (p.id === editingProduct.id ? fullPayload : p));
-        updateLocalStorage(updatedList);
-        showToast(`Produk "${payload.name}" diperbarui di memori lokal!`, 'success');
-      } else {
-        const newProd: Product = { ...(payload as Product), id: Date.now() };
-        const updatedList = [newProd, ...products];
-        updateLocalStorage(updatedList);
-        showToast(`Produk baru ditambahkan di memori lokal!`, 'success');
-      }
-      setIsModalOpen(false);
+      showToast('Gagal menyimpan produk ke server. Perubahan tidak disimpan.', 'error');
     }
   };
 
@@ -625,14 +514,15 @@ export default function AdminPage() {
     if (!confirm(`Apakah Anda yakin ingin menghapus produk "${name}"?`)) return;
 
     try {
-      // Hapus dari PostgreSQL Backend
       await adminDeleteProduct(id);
     } catch (err) {
       console.error('Failed to delete via API:', err);
+      showToast('Gagal menghapus produk di server.', 'error');
+      return;
     }
 
     const updated = products.filter((p) => p.id !== id);
-    updateLocalStorage(updated);
+    setProducts(updated);
     showToast(`Produk "${name}" berhasil dihapus`, 'info');
   };
 
@@ -885,25 +775,6 @@ export default function AdminPage() {
                 <div className="text-xs text-emerald-300 font-medium">Kode OTP dikirimkan ke Nomor HP / WA:</div>
                 <div className="text-sm font-bold text-white font-mono">{identityInput}</div>
               </div>
-
-              {waUrl && (
-                <a
-                  href={waUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
-                >
-                  <PhoneCall className="w-4 h-4" />
-                  <span>📱 Terima / Buka Kode OTP di WhatsApp</span>
-                </a>
-              )}
-
-              {process.env.NODE_ENV === 'development' && devOtpCode && (
-                <div className="bg-amber-950/80 border border-amber-700/80 rounded-xl p-3 text-center text-xs text-amber-200 space-y-1">
-                  <div className="font-bold uppercase tracking-wider text-[10px] text-amber-400">Mode Pengujian Lokal (Dev):</div>
-                  <div className="font-mono text-2xl font-black text-amber-300 tracking-widest select-all">{devOtpCode}</div>
-                </div>
-              )}
 
               <div>
                 <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2 text-center">

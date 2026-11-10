@@ -67,4 +67,3 @@ func (r *promoRepo) ToggleActive(id string) error {
 	}
 	return r.db.Model(&promo).Update("is_active", !promo.IsActive).Error
 }
-

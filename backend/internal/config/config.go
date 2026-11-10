@@ -1,80 +1,120 @@
 package config
 
 import (
+	"fmt"
 	"log"
 	"os"
 	"strconv"
 	"strings"
 
+	"cahaya-sayur-backend/internal/phone"
+
 	"github.com/joho/godotenv"
 )
 
+const minJWTSecretLen = 32
+
 type Config struct {
-	Port                string
-	DBHost              string
-	DBPort              string
-	DBUser              string
-	DBPassword          string
-	DBName              string
-	DBSSLMode           string
-	JWTSecret           string
-	JWTExpirationHours  int
-	CORSAllowedOrigins  []string
-	AdminDefaultUser    string
-	AdminDefaultPass    string
-	OwnerWANumber       string
-	WAGatewayURL        string
-	WAGatewayToken      string
+	Port               string
+	DBHost             string
+	DBPort             string
+	DBUser             string
+	DBPassword         string
+	DBName             string
+	DBSSLMode          string
+	JWTSecret          string
+	JWTExpirationHours int
+	CORSAllowedOrigins []string
+	AdminDefaultUser   string
+	AdminDefaultPass   string
+	AdminOTPPin        string
+	AdminAllowedPhones []string
+	GoogleClientID     string
+	OwnerWANumber      string
+	WAGatewayURL       string
+	WAGatewayToken     string
 }
 
+// LoadConfig membaca env. Secret wajib diisi; server berhenti bila kosong/lemah.
 func LoadConfig() *Config {
 	_ = godotenv.Load()
 
-	port := getEnv("PORT", "8080")
-	dbHost := getEnv("DB_HOST", "localhost")
-	dbPort := getEnv("DB_PORT", "5432")
-	dbUser := getEnv("DB_USER", "cahaya_admin")
-	dbPass := getEnv("DB_PASSWORD", "cahayasegar2026")
-	dbName := getEnv("DB_NAME", "cahaya_sayur_db")
-	dbSSL := getEnv("DB_SSLMODE", "disable")
+	cfg, err := fromEnv()
+	if err != nil {
+		log.Fatalf("[Config] Konfigurasi tidak valid: %v", err)
+	}
 
-	jwtSecret := getEnv("JWT_SECRET", "cahaya-sayur-secret-key-super-aman-2026")
+	log.Printf("[Config] Server config loaded. DB Target: %s@%s:%s/%s", cfg.DBUser, cfg.DBHost, cfg.DBPort, cfg.DBName)
+	return cfg
+}
+
+func fromEnv() (*Config, error) {
 	jwtExpHours, err := strconv.Atoi(getEnv("JWT_EXPIRATION_HOURS", "72"))
 	if err != nil {
 		jwtExpHours = 72
 	}
 
-	corsRaw := getEnv("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
-	corsOrigins := strings.Split(corsRaw, ",")
-	for i := range corsOrigins {
-		corsOrigins[i] = strings.TrimSpace(corsOrigins[i])
-	}
-
-	adminUser := getEnv("ADMIN_DEFAULT_USERNAME", "admin")
-	adminPass := getEnv("ADMIN_DEFAULT_PASSWORD", "admin123")
-	ownerWA := getEnv("OWNER_WA_NUMBER", "0813-2999-0699")
-	waGatewayURL := getEnv("WA_GATEWAY_URL", "")
-	waGatewayToken := getEnv("WA_GATEWAY_TOKEN", "")
-
-	log.Printf("[Config] Server config loaded. DB Target: %s@%s:%s/%s | Owner WA: %s", dbUser, dbHost, dbPort, dbName, ownerWA)
-
-	return &Config{
-		Port:               port,
-		DBHost:             dbHost,
-		DBPort:             dbPort,
-		DBUser:             dbUser,
-		DBPassword:         dbPass,
-		DBName:             dbName,
-		DBSSLMode:          dbSSL,
-		JWTSecret:          jwtSecret,
+	cfg := &Config{
+		Port:               getEnv("PORT", "8080"),
+		DBHost:             getEnv("DB_HOST", "localhost"),
+		DBPort:             getEnv("DB_PORT", "5432"),
+		DBUser:             getEnv("DB_USER", ""),
+		DBPassword:         getEnv("DB_PASSWORD", ""),
+		DBName:             getEnv("DB_NAME", ""),
+		DBSSLMode:          getEnv("DB_SSLMODE", "disable"),
+		JWTSecret:          getEnv("JWT_SECRET", ""),
 		JWTExpirationHours: jwtExpHours,
-		CORSAllowedOrigins: corsOrigins,
-		AdminDefaultUser:   adminUser,
-		AdminDefaultPass:   adminPass,
-		OwnerWANumber:      ownerWA,
-		WAGatewayURL:       waGatewayURL,
-		WAGatewayToken:     waGatewayToken,
+		CORSAllowedOrigins: splitCSV(getEnv("CORS_ALLOWED_ORIGINS", "")),
+		AdminDefaultUser:   getEnv("ADMIN_DEFAULT_USERNAME", "admin"),
+		AdminDefaultPass:   getEnv("ADMIN_DEFAULT_PASSWORD", ""),
+		AdminOTPPin:        getEnv("ADMIN_OTP_PIN", ""),
+		GoogleClientID:     getEnv("GOOGLE_CLIENT_ID", ""),
+		OwnerWANumber:      getEnv("OWNER_WA_NUMBER", ""),
+		WAGatewayURL:       getEnv("WA_GATEWAY_URL", ""),
+		WAGatewayToken:     getEnv("WA_GATEWAY_TOKEN", ""),
 	}
+
+	for _, p := range splitCSV(getEnv("ADMIN_ALLOWED_PHONES", "")) {
+		if n := phone.Normalize(p); n != "" {
+			cfg.AdminAllowedPhones = append(cfg.AdminAllowedPhones, n)
+		}
+	}
+
+	var missing []string
+	for name, val := range map[string]string{
+		"DB_USER":                cfg.DBUser,
+		"DB_PASSWORD":            cfg.DBPassword,
+		"DB_NAME":                cfg.DBName,
+		"ADMIN_DEFAULT_PASSWORD": cfg.AdminDefaultPass,
+		"ADMIN_OTP_PIN":          cfg.AdminOTPPin,
+	} {
+		if val == "" {
+			missing = append(missing, name)
+		}
+	}
+	if len(cfg.CORSAllowedOrigins) == 0 {
+		missing = append(missing, "CORS_ALLOWED_ORIGINS")
+	}
+	if len(cfg.AdminAllowedPhones) == 0 {
+		missing = append(missing, "ADMIN_ALLOWED_PHONES")
+	}
+	if len(missing) > 0 {
+		return nil, fmt.Errorf("env wajib belum diisi: %s", strings.Join(missing, ", "))
+	}
+	if len(cfg.JWTSecret) < minJWTSecretLen {
+		return nil, fmt.Errorf("JWT_SECRET wajib diisi minimal %d karakter acak", minJWTSecretLen)
+	}
+	return cfg, nil
+}
+
+func splitCSV(raw string) []string {
+	var out []string
+	for _, s := range strings.Split(raw, ",") {
+		if s = strings.TrimSpace(s); s != "" {
+			out = append(out, s)
+		}
+	}
+	return out
 }
 
 func getEnv(key, defaultVal string) string {
@@ -83,4 +123,3 @@ func getEnv(key, defaultVal string) string {
 	}
 	return defaultVal
 }
-
