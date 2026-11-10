@@ -52,15 +52,15 @@ type HajatanOrder struct {
 	ID             string      `gorm:"primaryKey;size:50" json:"id"`
 	Type           string      `gorm:"size:20;default:'hajatan'" json:"type"`
 	Status         OrderStatus `gorm:"size:20;default:'PENDING';index" json:"status"`
-	FullName       string      `gorm:"size:150;not null" json:"fullName"`
-	WhatsApp       string      `gorm:"size:50;not null;index" json:"whatsapp"`
-	EventType      string      `gorm:"size:100;not null" json:"eventType"`
-	EventDate      string      `gorm:"size:50;not null" json:"eventDate"`
-	EventTime      string      `gorm:"size:50" json:"eventTime"`
-	Budget         string      `gorm:"size:100" json:"budget"`
-	Address        string      `gorm:"type:text;not null" json:"address"`
-	RequestDetails string      `gorm:"type:text;not null" json:"requestDetails"`
-	Notes          string      `gorm:"type:text" json:"notes"`
+	FullName       string      `gorm:"size:150;not null" json:"fullName" binding:"max=150"`
+	WhatsApp       string      `gorm:"size:50;not null;index" json:"whatsapp" binding:"max=50"`
+	EventType      string      `gorm:"size:100;not null" json:"eventType" binding:"max=100"`
+	EventDate      string      `gorm:"size:50;not null" json:"eventDate" binding:"max=50"`
+	EventTime      string      `gorm:"size:50" json:"eventTime" binding:"max=50"`
+	Budget         string      `gorm:"size:100" json:"budget" binding:"max=100"`
+	Address        string      `gorm:"type:text;not null" json:"address" binding:"max=500"`
+	RequestDetails string      `gorm:"type:text;not null" json:"requestDetails" binding:"max=4000"`
+	Notes          string      `gorm:"type:text" json:"notes" binding:"max=1000"`
 	CreatedAt      time.Time   `json:"createdAt"`
 	UpdatedAt      time.Time   `json:"updatedAt"`
 }

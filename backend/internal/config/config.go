@@ -30,6 +30,7 @@ type Config struct {
 	AdminOTPPin        string
 	AdminAllowedPhones []string
 	GoogleClientID     string
+	TrustedProxies     []string
 	OwnerWANumber      string
 	WAGatewayURL       string
 	WAGatewayToken     string
@@ -69,9 +70,11 @@ func fromEnv() (*Config, error) {
 		AdminDefaultPass:   getEnv("ADMIN_DEFAULT_PASSWORD", ""),
 		AdminOTPPin:        getEnv("ADMIN_OTP_PIN", ""),
 		GoogleClientID:     getEnv("GOOGLE_CLIENT_ID", ""),
-		OwnerWANumber:      getEnv("OWNER_WA_NUMBER", ""),
-		WAGatewayURL:       getEnv("WA_GATEWAY_URL", ""),
-		WAGatewayToken:     getEnv("WA_GATEWAY_TOKEN", ""),
+		// Hanya proxy dari jaringan privat/Docker yang dipercaya untuk X-Forwarded-For (anti spoof IP).
+		TrustedProxies: splitCSV(getEnv("TRUSTED_PROXIES", "127.0.0.1,::1,172.16.0.0/12,10.0.0.0/8,192.168.0.0/16")),
+		OwnerWANumber:  getEnv("OWNER_WA_NUMBER", ""),
+		WAGatewayURL:   getEnv("WA_GATEWAY_URL", ""),
+		WAGatewayToken: getEnv("WA_GATEWAY_TOKEN", ""),
 	}
 
 	for _, p := range splitCSV(getEnv("ADMIN_ALLOWED_PHONES", "")) {

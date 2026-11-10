@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"net/http"
+	"time"
 
 	"cahaya-sayur-backend/internal/config"
 	"cahaya-sayur-backend/internal/database"
@@ -58,9 +59,13 @@ func main() {
 
 	// 6. Router Setup
 	r := gin.Default()
+	if err := r.SetTrustedProxies(cfg.TrustedProxies); err != nil {
+		log.Fatalf("TRUSTED_PROXIES tidak valid: %v", err)
+	}
 
 	// Global Middleware
 	r.Use(middleware.CORSMiddleware(cfg))
+	r.Use(middleware.MaxBody(1 << 20)) // 1 MB
 
 	// Health Check
 	r.GET("/health", func(c *gin.Context) {
@@ -73,21 +78,24 @@ func main() {
 	apiV1 := r.Group("/api/v1")
 	{
 		// === AUTH ===
-		apiV1.POST("/auth/login", authHandler.Login)
-		apiV1.POST("/auth/register", authHandler.Register)
-		apiV1.POST("/auth/google", authHandler.GoogleLogin)
-		apiV1.POST("/auth/admin/request-otp", authHandler.AdminRequestOTP)
-		apiV1.POST("/auth/admin/verify-otp", authHandler.AdminVerifyOTP)
+		authLimit := middleware.RateLimit(10, time.Minute) // per IP
+		apiV1.POST("/auth/login", authLimit, authHandler.Login)
+		apiV1.POST("/auth/register", authLimit, authHandler.Register)
+		apiV1.POST("/auth/google", authLimit, authHandler.GoogleLogin)
+		apiV1.POST("/auth/admin/request-otp", authLimit, authHandler.AdminRequestOTP)
+		apiV1.POST("/auth/admin/verify-otp", authLimit, authHandler.AdminVerifyOTP)
 
 		// === PRODUK (PUBLIC) ===
 		apiV1.GET("/products", productHandler.GetAllProducts)
 		apiV1.GET("/products/:slug", productHandler.GetProductBySlugOrID)
 
 		// === ORDERS (PUBLIC) ===
-		apiV1.POST("/orders", orderHandler.CreateOrder)
-		apiV1.GET("/orders/:id", orderHandler.GetOrderByID)
-		apiV1.POST("/orders/hajatan", orderHandler.CreateHajatanOrder)
-		apiV1.GET("/orders/hajatan/:id", orderHandler.GetHajatanOrderByID)
+		orderWriteLimit := middleware.RateLimit(20, 10*time.Minute) // per IP
+		trackLimit := middleware.RateLimit(30, time.Minute)         // cegah tebak ID + nomor WA
+		apiV1.POST("/orders", orderWriteLimit, orderHandler.CreateOrder)
+		apiV1.GET("/orders/:id", trackLimit, orderHandler.GetOrderByID)
+		apiV1.POST("/orders/hajatan", orderWriteLimit, orderHandler.CreateHajatanOrder)
+		apiV1.GET("/orders/hajatan/:id", trackLimit, orderHandler.GetHajatanOrderByID)
 
 		// === PROMOS (PUBLIC) ===
 		apiV1.GET("/promos", promoHandler.GetAllPromos)

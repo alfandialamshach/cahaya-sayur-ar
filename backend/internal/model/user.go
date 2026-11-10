@@ -24,10 +24,10 @@ type LoginRequest struct {
 }
 
 type RegisterRequest struct {
-	FullName string `json:"fullName" binding:"required"`
-	Email    string `json:"email" binding:"required"`
-	Password string `json:"password" binding:"required"`
-	Phone    string `json:"phone"`
+	FullName string `json:"fullName" binding:"required,max=150"`
+	Email    string `json:"email" binding:"required,max=150"`
+	Password string `json:"password" binding:"required,min=8,max=72"` // bcrypt memotong di 72 byte
+	Phone    string `json:"phone" binding:"max=50"`
 }
 
 type LoginResponse struct {

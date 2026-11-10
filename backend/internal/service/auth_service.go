@@ -36,6 +36,8 @@ const (
 	otpResendWait   = time.Minute
 	otpMaxFails     = 5
 	otpLockDuration = 15 * time.Minute
+
+	customerTokenHours = 24 * 7 // sesi pembeli 7 hari
 )
 
 var (
@@ -93,7 +95,7 @@ func (s *authService) Login(req model.LoginRequest) (*model.LoginResponse, error
 
 	expHours := s.cfg.JWTExpirationHours
 	if user.Role == "customer" {
-		expHours = 24 * 30 // 30 hari untuk pembeli
+		expHours = customerTokenHours
 	}
 
 	claims := jwt.MapClaims{
@@ -124,8 +126,8 @@ func (s *authService) Register(req model.RegisterRequest) (*model.AuthResponse, 
 	if emailTrimmed == "" || !strings.Contains(emailTrimmed, "@") {
 		return nil, errors.New("format alamat email tidak valid")
 	}
-	if len(req.Password) < 6 {
-		return nil, errors.New("kata sandi minimal 6 karakter")
+	if len(req.Password) < 8 {
+		return nil, errors.New("kata sandi minimal 8 karakter")
 	}
 
 	// Cek apakah email sudah terdaftar
@@ -161,7 +163,7 @@ func (s *authService) Register(req model.RegisterRequest) (*model.AuthResponse, 
 		"email":    newUser.Email,
 		"name":     newUser.FullName,
 		"role":     newUser.Role,
-		"exp":      time.Now().Add(time.Hour * 24 * 30).Unix(),
+		"exp":      time.Now().Add(time.Hour * customerTokenHours).Unix(),
 		"iat":      time.Now().Unix(),
 	}
 
@@ -228,7 +230,7 @@ func (s *authService) GoogleAuth(ctx context.Context, req model.GoogleAuthReques
 		"email":    user.Email,
 		"name":     user.FullName,
 		"role":     user.Role,
-		"exp":      time.Now().Add(time.Hour * 24 * 30).Unix(),
+		"exp":      time.Now().Add(time.Hour * customerTokenHours).Unix(),
 		"iat":      time.Now().Unix(),
 	}
 
