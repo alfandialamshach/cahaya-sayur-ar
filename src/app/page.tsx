@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { CATEGORIES, ADVANTAGES } from '@/src/data/products';
+import { CATEGORIES, ADVANTAGES } from '@/src/data/constants';
 import { getProducts } from '@/src/services/productService';
 import ProductGrid from '@/src/components/ProductGrid';
 import CategoryCard from '@/src/components/CategoryCard';

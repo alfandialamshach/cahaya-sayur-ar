@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useCustomerAuthStore } from '@/src/store/customerAuthStore';
@@ -25,10 +25,27 @@ import {
 export default function PesananSayaPage() {
   const isHydrated = useHydrated();
   const { customer, isAuthenticated } = useCustomerAuthStore();
-  const { orders } = useOrderStore();
+  const { orders, updateOrderStatus } = useOrderStore();
   const [isGoogleModalOpen, setIsGoogleModalOpen] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceData | null>(null);
   const [isInvoiceOpen, setIsInvoiceOpen] = useState(false);
+
+  // Segarkan status pesanan yang belum final dari server (nomor WA pemesan jadi kunci akses).
+  useEffect(() => {
+    if (!isHydrated) return;
+    const api = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1';
+    orders
+      .filter((o) => o.checkoutData && o.status !== 'SELESAI' && o.status !== 'DIBATALKAN')
+      .forEach((o) => {
+        const wa = encodeURIComponent(o.checkoutData!.whatsapp);
+        fetch(`${api}/orders/${encodeURIComponent(o.id)}?whatsapp=${wa}`, { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((j) => {
+            if (j?.data?.status && j.data.status !== o.status) updateOrderStatus(o.id, j.data.status);
+          })
+          .catch(() => {});
+      });
+  }, [isHydrated, orders, updateOrderStatus]);
 
   if (!isHydrated) {
     return (

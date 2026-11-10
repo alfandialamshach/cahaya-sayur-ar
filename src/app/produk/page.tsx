@@ -2,7 +2,8 @@
 
 import { useState, useMemo, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { PRODUCTS, CATEGORIES } from '@/src/data/products';
+import { CATEGORIES } from '@/src/data/constants';
+import { fetchProductsFromBackend } from '@/src/services/api';
 import { Product, CategorySlug, SortOption } from '@/src/types/product';
 import { useFavoriteStore } from '@/src/store/favorites';
 import ProductGrid from '@/src/components/ProductGrid';
@@ -11,34 +12,15 @@ import { ArrowUpDown, Heart } from 'lucide-react';
 
 function ProductCatalogContent() {
   const searchParams = useSearchParams();
-  const [productsList, setProductsList] = useState<Product[]>(PRODUCTS);
-  
+  const [productsList, setProductsList] = useState<Product[]>([]);
+  const [loadError, setLoadError] = useState(false);
+
   useEffect(() => {
-    // Coba ambil dari Backend Go / PostgreSQL terlebih dahulu
-    fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1'}/products`, {
-      signal: AbortSignal.timeout(2000),
-    })
-      .then((res) => res.json())
-      .then((resData) => {
-        if (Array.isArray(resData.data) && resData.data.length > 0) {
-          setProductsList(resData.data);
-          return;
-        }
-        throw new Error('Fallback to local API');
-      })
-      .catch(() => {
-        // Fallback ke Next.js internal API
-        fetch('/api/products')
-          .then((res) => res.json())
-          .then((resData) => {
-            if (resData.success && Array.isArray(resData.data) && resData.data.length > 0) {
-              setProductsList(resData.data);
-            }
-          })
-          .catch((err) => console.error('Failed to fetch dynamic products:', err));
-      });
+    fetchProductsFromBackend()
+      .then(setProductsList)
+      .catch(() => setLoadError(true));
   }, []);
-  
+
   const initialSearch = searchParams.get('search') || '';
   const initialCat = (searchParams.get('category') as CategorySlug) || 'semua';
   const showFavoriteOnly = searchParams.get('favorite') === 'true';
@@ -145,7 +127,7 @@ function ProductCatalogContent() {
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
-              Semua Produk ({PRODUCTS.length})
+              Semua Produk ({productsList.length})
             </button>
             {CATEGORIES.map((cat) => {
               const isSelected = selectedCategory === cat.slug;
@@ -206,7 +188,9 @@ function ProductCatalogContent() {
       <ProductGrid
         products={filteredProducts}
         emptyMessage={
-          favOnly
+          loadError
+            ? 'Produk belum dapat dimuat dari server. Silakan muat ulang halaman beberapa saat lagi.'
+            : favOnly
             ? 'Belum ada produk favorit. Klik ikon hati pada produk untuk meyakinkan produk kesukaan Anda!'
             : 'Tidak ada produk yang sesuai dengan kriteria pencarian atau filter Anda.'
         }

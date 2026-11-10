@@ -14,22 +14,16 @@ export interface OrderRecord {
 
 interface OrderStoreState {
   orders: OrderRecord[];
-  setOrders: (orders: OrderRecord[]) => void;
   addCheckoutOrder: (invoice: InvoiceData) => void;
   addHajatanOrder: (hajatan: HajatanInvoiceData) => void;
   updateOrderStatus: (id: string, status: OrderRecord['status']) => void;
-  deleteOrder: (id: string) => void;
-  clearAllOrders: () => void;
 }
 
+// Riwayat pesanan milik pembeli di perangkat ini (hanya pesanan yang sudah dikonfirmasi server).
 export const useOrderStore = create<OrderStoreState>()(
   persist(
     (set, get) => ({
       orders: [],
-
-      setOrders: (orders: OrderRecord[]) => {
-        set({ orders });
-      },
 
       addCheckoutOrder: (invoice: InvoiceData) => {
         const newRecord: OrderRecord = {
@@ -63,16 +57,9 @@ export const useOrderStore = create<OrderStoreState>()(
         set({ orders: updated });
       },
 
-      deleteOrder: (id: string) => {
-        set({ orders: get().orders.filter((order) => order.id !== id) });
-      },
-
-      clearAllOrders: () => {
-        set({ orders: [] });
-      },
     }),
     {
-      name: 'cahaya_admin_orders_store',
+      name: 'cahaya_order_history',
       storage: createJSONStorage(() => localStorage),
     }
   )

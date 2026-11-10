@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { CATEGORIES } from '@/src/data/products';
+import { CATEGORIES } from '@/src/data/constants';
 import { getProducts } from '@/src/services/productService';
 import ProductGrid from '@/src/components/ProductGrid';
 import { Metadata } from 'next';

@@ -4,10 +4,10 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Product, CategorySlug } from '@/src/types/product';
-import { CATEGORIES } from '@/src/data/products';
+import { CATEGORIES } from '@/src/data/constants';
 import { useToastStore } from '@/src/store/toast';
 import { useStoreSettings } from '@/src/store/storeSettings';
-import { useOrderStore, OrderRecord } from '@/src/store/orderStore';
+import type { OrderRecord } from '@/src/store/orderStore';
 import { usePromoStore, PromoCode } from '@/src/store/promoStore';
 import { useHydrated } from '@/src/hooks/useHydrated';
 import InvoiceModal, { InvoiceData } from '@/src/components/InvoiceModal';
@@ -64,6 +64,7 @@ import {
 
 export default function AdminPage() {
   const { customer, logout: logoutCustomer } = useCustomerAuthStore();
+  const showToast = useToastStore((state) => state.showToast);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loginStep, setLoginStep] = useState<'credentials' | 'otp'>('credentials');
   const [identityInput, setIdentityInput] = useState('');
@@ -252,27 +253,29 @@ export default function AdminPage() {
     setIsPromoModalOpen(false);
   };
 
-  // Order Store State
-  const { orders, setOrders, updateOrderStatus, deleteOrder } = useOrderStore();
+  // Pesanan dimuat dari server dan hanya disimpan di memori halaman (tidak di browser).
+  const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [orderSearch, setOrderSearch] = useState('');
   const [orderTypeFilter, setOrderTypeFilter] = useState<'semua' | 'checkout' | 'hajatan'>('semua');
   const [orderStatusFilter, setOrderStatusFilter] = useState<string>('semua');
 
   const handleUpdateOrderStatus = async (id: string, type: 'checkout' | 'hajatan', status: OrderRecord['status']) => {
-    updateOrderStatus(id, status);
     try {
       await adminUpdateOrderStatus(id, type, status);
+      setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
     } catch (err) {
-      console.warn('Gagal sync status order ke PostgreSQL backend:', err);
+      console.warn('Gagal mengubah status pesanan:', err);
+      showToast('Gagal mengubah status pesanan di server.', 'error');
     }
   };
 
   const handleDeleteOrder = async (id: string, type: 'checkout' | 'hajatan') => {
-    deleteOrder(id);
     try {
       await adminDeleteOrder(id, type);
+      setOrders((prev) => prev.filter((o) => o.id !== id));
     } catch (err) {
-      console.warn('Gagal sync delete order ke PostgreSQL backend:', err);
+      console.warn('Gagal menghapus pesanan:', err);
+      showToast('Gagal menghapus pesanan di server.', 'error');
     }
   };
 
@@ -284,7 +287,6 @@ export default function AdminPage() {
   const { isClosed, closedNotice, setStoreStatus } = useStoreSettings();
   const [storeClosedState, setStoreClosedState] = useState(isClosed);
   const [closedNoticeInput, setClosedNoticeInput] = useState(closedNotice);
-  const showToast = useToastStore((state) => state.showToast);
 
   const [prevIsClosed, setPrevIsClosed] = useState(isClosed);
   if (prevIsClosed !== isClosed) {
