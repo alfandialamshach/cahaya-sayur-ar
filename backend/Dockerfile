@@ -31,8 +31,10 @@ RUN apk --no-cache add ca-certificates tzdata
 ENV TZ=Asia/Jakarta
 
 # Salin binary executable dan data seeder dari builder
-COPY --from=builder /app/server .
-COPY --from=builder /app/seed_data ./seed_data
+RUN addgroup -S app && adduser -S app -G app
+COPY --from=builder --chown=app:app /app/server .
+COPY --from=builder --chown=app:app /app/seed_data ./seed_data
+USER app
 
 # Port default REST API
 EXPOSE 8080

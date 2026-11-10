@@ -1,6 +1,7 @@
 import { Product } from '@/src/types/product';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1';
+// Server-side memakai alamat internal Docker bila ada (API_INTERNAL_URL), bukan URL publik.
+const API_URL = process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1';
 
 /**
  * Ambil produk dari backend Go (sumber data tunggal). Mengembalikan [] bila backend

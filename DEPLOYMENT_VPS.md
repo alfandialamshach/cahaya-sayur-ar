@@ -61,26 +61,25 @@ git clone <URL_REPOSITORY_ANDA> cahaya-sayur-ar
 cd cahaya-sayur-ar
 
 # 3. Siapkan file environment produksi (.env)
-cp .env.local .env
+cp .env.example .env
+nano .env   # ganti SEMUA nilai placeholder
 ```
 
-Contoh isi `.env` di VPS:
-```env
-# Database Credentials
-DB_USER=cahaya_admin
-DB_PASSWORD=GantiPasswordKuatAnda2026!
-DB_NAME=cahaya_sayur_db
+Semua variabel di `.env.example` wajib diisi kecuali yang bertanda opsional. `docker compose` akan
+gagal dengan pesan jelas bila ada secret yang kosong, dan backend menolak start bila
+`JWT_SECRET` kurang dari 32 karakter. Buat secret acak dengan:
 
-# Security & App Keys
-JWT_SECRET=GantiSecretKeyAcakPanjangMinimal32Karakter!
-CORS_ALLOWED_ORIGINS=https://cahayasayur.com,https://www.cahayasayur.com
-ADMIN_DEFAULT_USERNAME=admin
-ADMIN_DEFAULT_PASSWORD=GantiPasswordAdmin2026!
-OWNER_WHATSAPP=081329990699
-
-# Public API URL (Arahkan ke domain/subdomain publik dengan HTTPS)
-NEXT_PUBLIC_API_URL=https://cahayasayur.com/api/v1
+```bash
+openssl rand -hex 32   # untuk JWT_SECRET
 ```
+
+Penting:
+- `ADMIN_OTP_PIN` dan `ADMIN_ALLOWED_PHONES` mengatur siapa yang bisa login admin (PIN + OTP WhatsApp).
+- Isi `WA_GATEWAY_URL` agar OTP admin terkirim lewat WhatsApp. Bila kosong, OTP hanya tercetak di
+  log backend (hanya untuk pengembangan).
+- `NEXT_PUBLIC_API_URL` di-inline ke aplikasi saat build. Ubah nilainya berarti harus build ulang
+  (`docker compose -f docker-compose.prod.yml up -d --build`).
+- Port 3000 dan 8080 hanya di-bind ke `127.0.0.1`; akses publik hanya lewat Nginx (bagian 5).
 
 ---
 
@@ -182,3 +181,26 @@ docker compose -f docker-compose.prod.yml up -d --build
 ```
 Aplikasi akan diperbarui secara otomatis tanpa kehilangan data pesanan atau database PostgreSQL.
 
+---
+
+## 8. Backup Database PostgreSQL
+
+```bash
+# Backup harian (jalankan dari cron)
+docker exec cahaya_sayur_postgres pg_dump -U "$DB_USER" "$DB_NAME" | gzip > ~/backup/cahaya_$(date +%F).sql.gz
+
+# Restore
+gunzip -c ~/backup/cahaya_YYYY-MM-DD.sql.gz | docker exec -i cahaya_sayur_postgres psql -U "$DB_USER" "$DB_NAME"
+```
+
+Simpan salinan backup di luar VPS.
+
+---
+
+## 9. Rotasi Secret
+
+- **JWT_SECRET**: ganti di `.env`, lalu `docker compose -f docker-compose.prod.yml up -d backend`.
+  Semua sesi login (admin dan pembeli) otomatis keluar.
+- **ADMIN_OTP_PIN / ADMIN_ALLOWED_PHONES**: ubah di `.env`, restart backend.
+- **DB_PASSWORD**: ubah password di Postgres (`ALTER USER ... PASSWORD '...'`) *dan* di `.env`,
+  lalu restart backend.

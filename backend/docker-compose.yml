@@ -1,18 +1,20 @@
+# Hanya untuk pengembangan lokal. Isi backend/.env (lihat .env.example); compose gagal bila secret kosong.
+# Postgres hanya di-bind ke 127.0.0.1.
 services:
   postgres:
     image: postgres:16-alpine
     container_name: cahaya_sayur_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${DB_USER:-cahaya_admin}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-cahayasegar2026}
-      POSTGRES_DB: ${DB_NAME:-cahaya_sayur_db}
+      POSTGRES_USER: ${DB_USER:?isi DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?isi DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME:?isi DB_NAME}
     ports:
-      - "${DB_PORT:-5432}:5432"
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-cahaya_admin} -d ${DB_NAME:-cahaya_sayur_db}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -24,19 +26,22 @@ services:
     container_name: cahaya_sayur_backend
     restart: unless-stopped
     environment:
-      - PORT=8080
-      - DB_HOST=postgres
-      - DB_PORT=5432
-      - DB_USER=${DB_USER:-cahaya_admin}
-      - DB_PASSWORD=${DB_PASSWORD:-cahayasegar2026}
-      - DB_NAME=${DB_NAME:-cahaya_sayur_db}
-      - DB_SSLMODE=disable
-      - JWT_SECRET=${JWT_SECRET:-cahaya-sayur-secret-key-super-aman-2026}
-      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
-      - ADMIN_DEFAULT_USERNAME=${ADMIN_DEFAULT_USERNAME:-admin}
-      - ADMIN_DEFAULT_PASSWORD=${ADMIN_DEFAULT_PASSWORD:-admin123}
+      PORT: "8080"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${DB_USER:?isi DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD:?isi DB_PASSWORD}
+      DB_NAME: ${DB_NAME:?isi DB_NAME}
+      DB_SSLMODE: disable
+      JWT_SECRET: ${JWT_SECRET:?isi JWT_SECRET (min 32 karakter acak)}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?isi CORS_ALLOWED_ORIGINS}
+      ADMIN_DEFAULT_USERNAME: ${ADMIN_DEFAULT_USERNAME:-admin}
+      ADMIN_DEFAULT_PASSWORD: ${ADMIN_DEFAULT_PASSWORD:?isi ADMIN_DEFAULT_PASSWORD}
+      ADMIN_OTP_PIN: ${ADMIN_OTP_PIN:?isi ADMIN_OTP_PIN}
+      ADMIN_ALLOWED_PHONES: ${ADMIN_ALLOWED_PHONES:?isi ADMIN_ALLOWED_PHONES}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     ports:
-      - "${PORT:-8080}:8080"
+      - "127.0.0.1:${PORT:-8080}:8080"
     depends_on:
       postgres:
         condition: service_healthy
