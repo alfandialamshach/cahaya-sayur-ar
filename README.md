@@ -26,25 +26,35 @@ Aplikasi web e-commerce fresh produce dan kebutuhan pokok lokal untuk wilayah **
 
 ## 🚀 Cara Menjalankan Project
 
-### 1. Jalankan Backend & PostgreSQL (Docker Compose)
-Pastikan **Docker Desktop** aktif, lalu jalankan:
+### 1. Siapkan environment backend
+Semua secret wajib diisi; server menolak start bila kosong atau lemah (tidak ada nilai default).
 
 ```bash
 cd backend
+cp .env.example .env     # lalu ganti semua nilai (JWT_SECRET min 32 karakter, ADMIN_OTP_PIN, ADMIN_ALLOWED_PHONES, dst.)
 docker compose up -d --build
 ```
-* **PostgreSQL:** `localhost:5432` (User: `cahaya_admin`, Database: `cahaya_sayur_db`)
+* **PostgreSQL:** `127.0.0.1:5432`
 * **Backend REST API:** `http://localhost:8080`
-* **Admin Default:** Username: `admin`, Password: `admin123`
+* **Login admin:** nomor WhatsApp di `ADMIN_ALLOWED_PHONES` + `ADMIN_OTP_PIN`, lalu kode OTP.
+  Tanpa `WA_GATEWAY_URL`, OTP hanya tercetak di log backend (khusus pengembangan).
 
 ### 2. Jalankan Frontend Next.js
 Buka terminal baru di root direktori project:
 
 ```bash
+echo NEXT_PUBLIC_API_URL=http://localhost:8080/api/v1 > .env.local
 npm install
 npm run dev
 ```
 Buka browser di **`http://localhost:3000`**.
+
+### 3. Test & Lint
+```bash
+npm test && npx tsc --noEmit && npx eslint     # frontend
+cd backend && go vet ./... && go test ./...    # backend
+```
+CI (GitHub Actions) menjalankan semuanya di `.github/workflows/ci.yml`.
 
 ---
 
@@ -78,7 +88,8 @@ cahaya-sayur-ar/
 │   ├── store/                    # Zustand client state
 │   └── types/                    # TypeScript interfaces
 │
-├── .env.local                    # Konfigurasi frontend (NEXT_PUBLIC_API_URL)
+├── .env.example                  # Template env produksi (docker-compose.prod.yml)
+├── .env.local                    # Env frontend lokal (NEXT_PUBLIC_API_URL, tidak di-commit)
 └── README.md
 ```
 
@@ -90,7 +101,7 @@ cahaya-sayur-ar/
 3. **Voucher Promo Dinamis:** Kode kupon dengan diskon toko, per kategori, maupun per produk spesifik.
 4. **Pesanan Borongan Hajatan:** Form khusus pemesanan sayur partai besar untuk pernikahan/acara syukuran dengan kalkulator otomatis & cetak invoice.
 5. **Autentikasi & RBAC (Role-Based Access Control):**
-   * **Akun Pembeli (Customer):** Standar Web Login & Register + 1-Click Google Sign-In/Up. Riwayat pesanan privat di `/pesanan-saya`.
+   * **Akun Pembeli (Customer):** Standar Web Login & Register + Google Sign-In (ID token diverifikasi server; butuh `GOOGLE_CLIENT_ID`). Riwayat pesanan privat di `/pesanan-saya`.
    * **Akun Admin (2FA WhatsApp):** Portal internal khusus dengan verifikasi Nomor Telepon + PIN & OTP WhatsApp 6-digit.
    * **Perlindungan Akses:** Endpoint backend `/api/v1/admin/*` diproteksi ketat dengan `RequireRole("admin")` (memblokir akun pembeli dengan HTTP 403 Forbidden).
 6. **Sinkronisasi WhatsApp Otomatis:**

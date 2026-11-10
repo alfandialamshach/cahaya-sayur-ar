@@ -52,16 +52,20 @@ docker compose down
 
 ---
 
-## 🔑 Kredensial Default
+## 🔑 Konfigurasi & Kredensial
 
-* **Admin Username:** `admin`
-* **Admin Password:** `admin123`
-* **PostgreSQL:**
-  * Host: `localhost` (atau `postgres` dalam docker network)
-  * Port: `5432`
-  * User: `cahaya_admin`
-  * Password: `cahayasegar2026`
-  * Database: `cahaya_sayur_db`
+Tidak ada kredensial default. Salin `.env.example` ke `.env` dan isi semua nilai; backend berhenti
+dengan pesan jelas bila ada yang kosong atau `JWT_SECRET` < 32 karakter. Variabel penting:
+
+| Variabel | Fungsi |
+|---|---|
+| `JWT_SECRET` | Kunci tanda tangan JWT (min 32 karakter acak) |
+| `ADMIN_DEFAULT_PASSWORD` | Password akun admin saat seeding pertama |
+| `ADMIN_OTP_PIN`, `ADMIN_ALLOWED_PHONES` | PIN + daftar nomor WA yang boleh login admin (OTP dikirim via WhatsApp) |
+| `GOOGLE_CLIENT_ID` | Client ID untuk verifikasi login Google pembeli (opsional) |
+| `WA_GATEWAY_URL`, `WA_GATEWAY_TOKEN` | Gateway pengirim WhatsApp; kosong = OTP hanya di log server (dev) |
+| `CORS_ALLOWED_ORIGINS` | Origin frontend yang diizinkan |
+| `TRUSTED_PROXIES` | Proxy tepercaya untuk `X-Forwarded-For` (default: jaringan privat) |
 
 ---
 
@@ -71,13 +75,16 @@ docker compose down
 | Method | Endpoint | Deskripsi |
 |---|---|---|
 | `GET` | `/health` | Health check server |
-| `POST` | `/api/v1/auth/login` | Login admin (mendapatkan JWT token) |
+| `POST` | `/api/v1/auth/login` | Login pembeli (email/HP + password) |
+| `POST` | `/api/v1/auth/google` | Login pembeli lewat Google (`idToken`) |
+| `POST` | `/api/v1/auth/admin/request-otp` | Minta OTP admin (nomor + PIN; OTP dikirim via WhatsApp) |
+| `POST` | `/api/v1/auth/admin/verify-otp` | Verifikasi OTP admin, mendapatkan JWT |
 | `GET` | `/api/v1/products` | Ambil semua produk (filter: `search`, `category`, `sort`) |
 | `GET` | `/api/v1/products/:slug` | Ambil detail produk by slug atau ID |
-| `POST` | `/api/v1/orders` | Checkout pesanan baru (dihitung & disimpan ke PostgreSQL) |
-| `GET` | `/api/v1/orders/:id` | Ambil invoice pesanan by Order ID |
+| `POST` | `/api/v1/orders` | Checkout: kirim `productId`/`variantId`/`quantity`/`promoCode`/`shippingZoneId`; server menghitung harga, ongkir, promo, total, dan mengurangi stok |
+| `GET` | `/api/v1/orders/:id?whatsapp=` | Lacak pesanan (wajib nomor WhatsApp pemesan) |
 | `POST` | `/api/v1/orders/hajatan` | Form pesanan hajatan/acara borongan |
-| `GET` | `/api/v1/orders/hajatan/:id` | Ambil nota pesanan hajatan by ID |
+| `GET` | `/api/v1/orders/hajatan/:id?whatsapp=` | Lacak pesanan hajatan (wajib nomor WhatsApp pemesan) |
 | `GET` | `/api/v1/promos` | Ambil daftar voucher promo aktif |
 | `POST` | `/api/v1/promos/validate` | Validasi & kalkulasi diskon voucher promo |
 | `GET` | `/api/v1/partners` | Ambil daftar mitra usaha / pemasok |
