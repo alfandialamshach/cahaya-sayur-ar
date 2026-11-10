@@ -52,6 +52,7 @@ export interface CartItem {
   product: Product;
   selectedVariant?: ProductVariant;
   quantity: number;
+  note?: string;
 }
 
 export type SortOption = 'rekomendasi' | 'harga-terendah' | 'harga-tertinggi' | 'terbaru';

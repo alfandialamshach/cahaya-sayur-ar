@@ -15,8 +15,14 @@ import {
 import { useToastStore } from '@/src/store/toast';
 import Button from '@/src/components/Button';
 import HajatanInvoiceModal, { HajatanInvoiceData } from '@/src/components/HajatanInvoiceModal';
+import HajatanEstimator from '@/src/components/HajatanEstimator';
 
 import { useOrderStore } from '@/src/store/orderStore';
+import { submitHajatanOrderToBackend } from '@/src/services/api';
+
+function generateHajatanRequestId(): string {
+  return `HAJATAN-${Math.floor(100000 + Math.random() * 900000)}`;
+}
 
 export default function PesananHajatanPage() {
   const showToast = useToastStore((state) => state.showToast);
@@ -36,13 +42,19 @@ export default function PesananHajatanPage() {
   const [isInvoiceOpen, setIsInvoiceOpen] = useState(false);
   const [currentInvoice, setCurrentInvoice] = useState<HajatanInvoiceData | null>(null);
 
+  const handleApplyEstimator = (estimatedBudget: string, detailedList: string) => {
+    setBudget(estimatedBudget);
+    setRequestDetails(detailedList);
+    showToast('Estimasi kebutuhan & budget berhasil dimasukkan ke formulir!', 'success');
+  };
+
   const prepareInvoiceData = (): HajatanInvoiceData | null => {
     if (!fullName || !whatsapp || !eventDate || !requestDetails) {
       showToast('Mohon lengkapi Nama, WhatsApp, Tanggal Acara, dan Detail Request Sayur!', 'warning');
       return null;
     }
 
-    const generatedId = `HAJATAN-${Math.floor(100000 + Math.random() * 900000)}`;
+    const generatedId = generateHajatanRequestId();
     return {
       requestId: generatedId,
       date: new Date().toLocaleDateString('id-ID', {
@@ -64,10 +76,18 @@ export default function PesananHajatanPage() {
     };
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const data = prepareInvoiceData();
     if (!data) return;
+
+    // Simpan ke PostgreSQL via Go Backend
+    try {
+      await submitHajatanOrderToBackend(data);
+      console.log('Pesanan hajatan tersimpan ke PostgreSQL backend:', data.requestId);
+    } catch (err) {
+      console.warn('Backend offline / gagal sync, fallback simpan lokal:', err);
+    }
 
     // Set invoice & open modal directly so customer can review the Nota first
     setCurrentInvoice(data);
@@ -124,6 +144,9 @@ export default function PesananHajatanPage() {
           </div>
         </div>
       </div>
+
+      {/* Smart Hajatan Bulk-Order Estimator */}
+      <HajatanEstimator onApply={handleApplyEstimator} />
 
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">

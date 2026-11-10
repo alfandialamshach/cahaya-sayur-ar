@@ -1,0 +1,9 @@
+.git
+.env
+.env.local
+server
+*.exe
+uploads/
+tmp/
+.DS_Store
+

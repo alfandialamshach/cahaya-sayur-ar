@@ -172,10 +172,12 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
 
             {/* Rating & Stock */}
             <div className="flex items-center gap-4 text-xs text-slate-600 border-b border-slate-100 pb-4">
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
                 <span className="font-extrabold text-sm">{product.rating}</span>
-                <span className="text-slate-400">({product.reviewsCount} Ulasan)</span>
+                <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded text-[11px]">
+                  Kualitas Terjamin 100% Segar
+                </span>
               </div>
               <div className="h-4 w-px bg-slate-200" />
               {product.stock <= 0 ? (

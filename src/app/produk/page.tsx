@@ -14,14 +14,29 @@ function ProductCatalogContent() {
   const [productsList, setProductsList] = useState<Product[]>(PRODUCTS);
   
   useEffect(() => {
-    fetch('/api/products')
+    // Coba ambil dari Backend Go / PostgreSQL terlebih dahulu
+    fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1'}/products`, {
+      signal: AbortSignal.timeout(2000),
+    })
       .then((res) => res.json())
       .then((resData) => {
-        if (resData.success && Array.isArray(resData.data) && resData.data.length > 0) {
+        if (Array.isArray(resData.data) && resData.data.length > 0) {
           setProductsList(resData.data);
+          return;
         }
+        throw new Error('Fallback to local API');
       })
-      .catch((err) => console.error('Failed to fetch dynamic products:', err));
+      .catch(() => {
+        // Fallback ke Next.js internal API
+        fetch('/api/products')
+          .then((res) => res.json())
+          .then((resData) => {
+            if (resData.success && Array.isArray(resData.data) && resData.data.length > 0) {
+              setProductsList(resData.data);
+            }
+          })
+          .catch((err) => console.error('Failed to fetch dynamic products:', err));
+      });
   }, []);
   
   const initialSearch = searchParams.get('search') || '';

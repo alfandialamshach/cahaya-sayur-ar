@@ -37,17 +37,37 @@ import {
   ShoppingBag,
   Eye,
   Users,
-  Handshake
+  Handshake,
+  Send,
+  MessageSquare,
+  Copy,
+  Clock
 } from 'lucide-react';
 
 import { usePartnerStore, Partner } from '@/src/store/partnerStore';
+import { useCustomerAuthStore } from '@/src/store/customerAuthStore';
+import { 
+  loginAdminToBackend, 
+  adminFetchOrders, 
+  adminUpdateOrderStatus, 
+  adminDeleteOrder,
+  fetchProductsFromBackend,
+  adminCreateProduct,
+  adminUpdateProduct,
+  adminDeleteProduct,
+  adminFetchDailySummary,
+  adminSendDailySummaryWA,
+  verifyAdminSession,
+  DailySummaryReport
+} from '@/src/services/api';
 
 const ADMIN_PIN = '1234'; // Default PIN
 
 export default function AdminPage() {
+  const { customer, logout: logoutCustomer } = useCustomerAuthStore();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loginStep, setLoginStep] = useState<'credentials' | 'otp'>('credentials');
-  const [identityInput, setIdentityInput] = useState('0813-2999-0699');
+  const [identityInput, setIdentityInput] = useState('');
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState(false);
   const [otpInput, setOtpInput] = useState('');
@@ -59,9 +79,51 @@ export default function AdminPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Tab State: 'products' | 'orders' | 'promos' | 'customers' | 'partners'
-  const [activeTab, setActiveTab] = useState<'products' | 'orders' | 'promos' | 'customers' | 'partners'>('products');
+  // Tab State: 'products' | 'orders' | 'promos' | 'customers' | 'partners' | 'reports'
+  const [activeTab, setActiveTab] = useState<'products' | 'orders' | 'promos' | 'customers' | 'partners' | 'reports'>('products');
   const [customerSearch, setCustomerSearch] = useState('');
+
+  // Daily Report & WhatsApp State
+  const [dailyReport, setDailyReport] = useState<DailySummaryReport | null>(null);
+  const [reportLoading, setReportLoading] = useState(false);
+  const [ownerWhatsappInput, setOwnerWhatsappInput] = useState('0813-2999-0699');
+  const [sendingWA, setSendingWA] = useState(false);
+
+  const loadDailyReport = useCallback(async (phone?: string) => {
+    setReportLoading(true);
+    try {
+      const data = await adminFetchDailySummary(phone || ownerWhatsappInput);
+      if (data) {
+        setDailyReport(data);
+      }
+    } catch (e) {
+      console.error('Failed to load daily report:', e);
+    } finally {
+      setReportLoading(false);
+    }
+  }, [ownerWhatsappInput]);
+
+  const handleSendReportWA = async () => {
+    setSendingWA(true);
+    try {
+      const res = await adminSendDailySummaryWA(ownerWhatsappInput, dailyReport?.summary.formattedWaMessage);
+      if (res.success) {
+        showToast(res.message || 'Laporan berhasil dikirim ke WhatsApp pemilik!', 'success');
+      } else {
+        showToast(res.message || 'Gunakan tautan WhatsApp Web di samping.', 'info');
+      }
+    } catch {
+      showToast('Gagal menghubungi server untuk pengiriman WA.', 'warning');
+    } finally {
+      setSendingWA(false);
+    }
+  };
+
+  const handleCopyReportText = () => {
+    if (!dailyReport?.messageFormatted) return;
+    navigator.clipboard.writeText(dailyReport.messageFormatted);
+    showToast('Teks laporan berhasil disalin ke clipboard!', 'success');
+  };
 
   // Partner Store State
   const { partners, addPartner, updatePartner, deletePartner } = usePartnerStore();
@@ -194,10 +256,28 @@ export default function AdminPage() {
   };
 
   // Order Store State
-  const { orders, updateOrderStatus, deleteOrder } = useOrderStore();
+  const { orders, setOrders, updateOrderStatus, deleteOrder } = useOrderStore();
   const [orderSearch, setOrderSearch] = useState('');
   const [orderTypeFilter, setOrderTypeFilter] = useState<'semua' | 'checkout' | 'hajatan'>('semua');
   const [orderStatusFilter, setOrderStatusFilter] = useState<string>('semua');
+
+  const handleUpdateOrderStatus = async (id: string, type: 'checkout' | 'hajatan', status: OrderRecord['status']) => {
+    updateOrderStatus(id, status);
+    try {
+      await adminUpdateOrderStatus(id, type, status);
+    } catch (err) {
+      console.warn('Gagal sync status order ke PostgreSQL backend:', err);
+    }
+  };
+
+  const handleDeleteOrder = async (id: string, type: 'checkout' | 'hajatan') => {
+    deleteOrder(id);
+    try {
+      await adminDeleteOrder(id, type);
+    } catch (err) {
+      console.warn('Gagal sync delete order ke PostgreSQL backend:', err);
+    }
+  };
 
   // Modals for viewing invoices in Admin
   const [selectedCheckoutInvoice, setSelectedCheckoutInvoice] = useState<InvoiceData | null>(null);
@@ -245,7 +325,7 @@ export default function AdminPage() {
 
     if (pinInput.trim() !== ADMIN_PIN && pinInput.trim() !== 'admin123') {
       setPinError(true);
-      showToast('PIN Admin salah! Coba 1234', 'error');
+      showToast('PIN keamanan tidak valid. Silakan hubungi koordinator toko.', 'error');
       return;
     }
 
@@ -258,7 +338,8 @@ export default function AdminPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'request-otp',
-          identity: identityInput,
+          identity: identityInput.trim(),
+          pin: pinInput.trim(),
         }),
       });
 
@@ -296,7 +377,7 @@ export default function AdminPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'verify-otp',
-          identity: identityInput,
+          identity: identityInput.trim(),
           otpCode: otpInput.trim(),
         }),
       });
@@ -305,7 +386,10 @@ export default function AdminPage() {
       if (json.success) {
         setIsAuthenticated(true);
         sessionStorage.setItem('cahaya_admin_auth', 'true');
-        showToast('Login Admin Berhasil!', 'success');
+        if (json.token) {
+          sessionStorage.setItem('cahaya_admin_jwt', json.token);
+        }
+        showToast('Verifikasi Nomor Telepon Berhasil! Selamat datang Admin.', 'success');
       } else {
         showToast(json.error || 'Kode OTP salah', 'error');
       }
@@ -344,8 +428,9 @@ export default function AdminPage() {
   useEffect(() => {
     const sessionAuth = sessionStorage.getItem('cahaya_admin_auth');
     if (sessionAuth === 'true') {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setIsAuthenticated(true);
+      verifyAdminSession().then((isValid) => {
+        setIsAuthenticated(isValid);
+      });
     }
   }, []);
 
@@ -353,6 +438,19 @@ export default function AdminPage() {
   const fetchProducts = useCallback(async () => {
     setLoading(true);
     try {
+      // 1. Prioritaskan ambil live dari PostgreSQL via Go Backend
+      try {
+        const backendProducts = await fetchProductsFromBackend();
+        if (backendProducts && backendProducts.length > 0) {
+          setProducts(backendProducts);
+          localStorage.setItem('cahaya_admin_products', JSON.stringify(backendProducts));
+          setLoading(false);
+          return;
+        }
+      } catch {
+        // Fallback jika backend belum jalan
+      }
+
       const localData = localStorage.getItem('cahaya_admin_products');
       if (localData) {
         const parsed = JSON.parse(localData);
@@ -381,13 +479,36 @@ export default function AdminPage() {
     if (isAuthenticated) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       fetchProducts();
+
+      // Sinkronisasi pesanan dari PostgreSQL Go backend
+      adminFetchOrders()
+        .then((backendOrders) => {
+          if (backendOrders && backendOrders.length > 0) {
+            setOrders(backendOrders);
+          }
+        })
+        .catch(() => {
+          loginAdminToBackend('admin', 'admin123')
+            .then(() => adminFetchOrders())
+            .then((backendOrders) => {
+              if (backendOrders && backendOrders.length > 0) {
+                setOrders(backendOrders);
+              }
+            })
+            .catch(() => {
+              // Mode offline: pesanan menggunakan data lokal
+            });
+        });
     }
-  }, [isAuthenticated, fetchProducts]);
+  }, [isAuthenticated, fetchProducts, setOrders]);
 
   const handleLogout = () => {
     setIsAuthenticated(false);
     sessionStorage.removeItem('cahaya_admin_auth');
+    sessionStorage.removeItem('cahaya_admin_jwt');
     setPinInput('');
+    setOtpInput('');
+    setLoginStep('credentials');
     showToast('Berhasil keluar dari Admin Panel', 'info');
   };
 
@@ -465,25 +586,21 @@ export default function AdminPage() {
     try {
       if (editingProduct) {
         const fullPayload: Product = { ...editingProduct, ...(payload as Product) };
-        const res = await fetch('/api/products', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(fullPayload),
-        });
-        const json = await res.json();
-        const updatedList = json.allProducts || products.map((p) => (p.id === editingProduct.id ? fullPayload : p));
+        
+        // Simpan ke PostgreSQL Backend
+        await adminUpdateProduct(editingProduct.id, fullPayload);
+        
+        const updatedList = products.map((p) => (p.id === editingProduct.id ? fullPayload : p));
         updateLocalStorage(updatedList);
-        showToast(`Produk "${payload.name}" berhasil diperbarui!`, 'success');
+        showToast(`Produk "${payload.name}" berhasil diperbarui ke database!`, 'success');
       } else {
-        const res = await fetch('/api/products', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        const json = await res.json();
-        const updatedList = json.allProducts || [json.data, ...products];
+        // Simpan ke PostgreSQL Backend
+        const created = await adminCreateProduct(payload);
+        const newProduct = created || { ...(payload as Product), id: Date.now() };
+        
+        const updatedList = [newProduct, ...products];
         updateLocalStorage(updatedList);
-        showToast(`Produk baru "${payload.name}" berhasil ditambahkan!`, 'success');
+        showToast(`Produk baru "${payload.name}" berhasil ditambahkan ke database!`, 'success');
       }
       setIsModalOpen(false);
     } catch (err) {
@@ -508,7 +625,8 @@ export default function AdminPage() {
     if (!confirm(`Apakah Anda yakin ingin menghapus produk "${name}"?`)) return;
 
     try {
-      await fetch(`/api/products?id=${id}`, { method: 'DELETE' });
+      // Hapus dari PostgreSQL Backend
+      await adminDeleteProduct(id);
     } catch (err) {
       console.error('Failed to delete via API:', err);
     }
@@ -677,6 +795,40 @@ export default function AdminPage() {
             </p>
           </div>
 
+          {customer && (
+            <div className="bg-amber-950/60 border border-amber-800/80 rounded-2xl p-4 text-xs text-amber-200 space-y-2.5">
+              <div className="flex items-center gap-2 font-bold text-amber-300">
+                <Users className="w-4 h-4 shrink-0 text-amber-400" />
+                <span>Sesi Akun Pembeli Aktif</span>
+                <span className="ml-auto px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                  Role: Customer
+                </span>
+              </div>
+              <p className="leading-relaxed">
+                Anda saat ini masuk sebagai <strong>{customer.fullName}</strong> ({customer.email || customer.phone || 'Akun Pembeli'}).
+              </p>
+              <p className="text-[11px] text-amber-300/80">
+                Halaman ini adalah <strong>Area Khusus Pengelola &amp; Admin Toko</strong>. Untuk mengelola produk dan pesanan, silakan verifikasi dengan Nomor HP &amp; PIN Pengelola Toko.
+              </p>
+              <div className="pt-1 flex items-center justify-between gap-2 border-t border-amber-800/50">
+                <Link
+                  href="/"
+                  className="inline-flex items-center gap-1.5 text-emerald-400 font-bold hover:underline"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Kembali Belanja</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => logoutCustomer()}
+                  className="text-amber-400/80 hover:text-amber-300 underline font-medium text-[11px] cursor-pointer"
+                >
+                  Keluar Akun Pembeli
+                </button>
+              </div>
+            </div>
+          )}
+
           {loginStep === 'credentials' ? (
             /* STEP 1: PHONE/WA & PIN INPUT */
             <form onSubmit={handleRequestOtp} className="space-y-4 pt-2">
@@ -690,7 +842,7 @@ export default function AdminPage() {
                     required
                     value={identityInput}
                     onChange={(e) => setIdentityInput(e.target.value)}
-                    placeholder="Contoh: 0813-2999-0699"
+                    placeholder="Masukkan Nomor HP / WhatsApp Terdaftar"
                     className="w-full bg-slate-900 border border-slate-700 text-white rounded-xl pl-10 pr-4 py-3 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                   <PhoneCall className="w-4 h-4 text-emerald-400 absolute left-3.5 top-3.5" />
@@ -707,14 +859,14 @@ export default function AdminPage() {
                     required
                     value={pinInput}
                     onChange={(e) => setPinInput(e.target.value)}
-                    placeholder="Masukkan PIN (Default: 1234)"
+                    placeholder="Masukkan PIN Keamanan Petugas"
                     className={`w-full bg-slate-900 border text-white text-center text-lg tracking-widest font-mono rounded-xl px-4 py-3 focus:outline-none focus:ring-2 ${
                       pinError ? 'border-rose-500 focus:ring-rose-500' : 'border-slate-700 focus:ring-emerald-500'
                     }`}
                   />
                   <Lock className="w-5 h-5 text-slate-500 absolute left-3 top-3.5" />
                 </div>
-                {pinError && <p className="text-rose-400 text-xs mt-1 font-semibold text-center">PIN salah. Silakan coba 1234</p>}
+                {pinError && <p className="text-rose-400 text-xs mt-1 font-semibold text-center">PIN keamanan tidak valid. Silakan hubungi koordinator toko.</p>}
               </div>
 
               <button
@@ -746,9 +898,9 @@ export default function AdminPage() {
                 </a>
               )}
 
-              {devOtpCode && (
+              {process.env.NODE_ENV === 'development' && devOtpCode && (
                 <div className="bg-amber-950/80 border border-amber-700/80 rounded-xl p-3 text-center text-xs text-amber-200 space-y-1">
-                  <div className="font-bold uppercase tracking-wider text-[10px] text-amber-400">⚡ Kode OTP Verifikasi 6-Digit:</div>
+                  <div className="font-bold uppercase tracking-wider text-[10px] text-amber-400">Mode Pengujian Lokal (Dev):</div>
                   <div className="font-mono text-2xl font-black text-amber-300 tracking-widest select-all">{devOtpCode}</div>
                 </div>
               )}
@@ -827,6 +979,10 @@ export default function AdminPage() {
           </div>
 
           <div className="flex items-center gap-3">
+            <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
+              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <span>Hak Akses: <strong className="text-white">Administrator Toko</strong></span>
+            </div>
             <Link
               href="/"
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold text-slate-200 transition-colors"
@@ -996,6 +1152,21 @@ export default function AdminPage() {
           >
             <Handshake className="w-4 h-4" />
             <span>Kelola Mitra Kami ({partners.length})</span>
+          </button>
+
+          <button
+            onClick={() => {
+              setActiveTab('reports');
+              loadDailyReport();
+            }}
+            className={`px-5 py-3 rounded-2xl text-xs font-extrabold flex items-center gap-2.5 transition-all cursor-pointer ${
+              activeTab === 'reports'
+                ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 scale-105'
+                : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
+            }`}
+          >
+            <MessageSquare className="w-4 h-4 text-emerald-400" />
+            <span>Rekap WA &amp; Tutup Buku (00:00)</span>
           </button>
         </div>
 
@@ -1315,7 +1486,7 @@ export default function AdminPage() {
                             <td className="py-3 px-4 text-center">
                               <select
                                 value={ord.status}
-                                onChange={(e) => updateOrderStatus(ord.id, e.target.value as 'PENDING' | 'DIPROSES' | 'SELESAI' | 'DIBATALKAN')}
+                                onChange={(e) => handleUpdateOrderStatus(ord.id, ord.type, e.target.value as 'PENDING' | 'DIPROSES' | 'SELESAI' | 'DIBATALKAN')}
                                 className={`px-2.5 py-1 rounded-xl text-xs font-black uppercase border cursor-pointer ${
                                   ord.status === 'SELESAI'
                                     ? 'bg-emerald-950 text-emerald-300 border-emerald-700'
@@ -1359,7 +1530,7 @@ export default function AdminPage() {
                                 <button
                                   onClick={() => {
                                     if (confirm(`Hapus data pesanan ${ord.id}?`)) {
-                                      deleteOrder(ord.id);
+                                      handleDeleteOrder(ord.id, ord.type);
                                       showToast(`Pesanan ${ord.id} dihapus.`, 'info');
                                     }
                                   }}
@@ -1856,6 +2027,160 @@ export default function AdminPage() {
                 </div>
               ))}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 6: LAPORAN REKAP TUTUP BUKU & WHATSAPP */}
+      {activeTab === 'reports' && (
+        <div className="space-y-6">
+          <div className="bg-slate-800/90 border border-slate-700/80 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+            
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-700 pb-5">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-emerald-400 bg-emerald-950 px-3 py-1 rounded-full border border-emerald-800 mb-2">
+                  <Clock className="w-3.5 h-3.5" />
+                  <span>Otomatisasi Tutup Buku Jam 12 Malam (00:00 WIB)</span>
+                </div>
+                <h2 className="text-xl font-black text-white flex items-center gap-2">
+                  <MessageSquare className="w-6 h-6 text-emerald-400" />
+                  <span>Laporan Rekapitulasi WhatsApp &amp; Tutup Buku</span>
+                </h2>
+                <p className="text-xs text-slate-400 mt-1">
+                  Server Go di Docker otomatis mengirimkan rekapitulasi penjualan harian ke WhatsApp pemilik setiap tengah malam tanpa biaya langganan.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => loadDailyReport()}
+                  disabled={reportLoading}
+                  className="px-4 py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RefreshCw className={`w-4 h-4 ${reportLoading ? 'animate-spin' : ''}`} />
+                  <span>Perbarui Data</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Metrics Overview Grid */}
+            {dailyReport && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div className="bg-slate-900/80 p-4 rounded-2xl border border-slate-700 space-y-1">
+                  <div className="text-[11px] text-slate-400 font-bold uppercase">Omset Hari Ini</div>
+                  <div className="text-xl sm:text-2xl font-black text-amber-300">
+                    {formatRupiah(dailyReport.summary.totalRevenue)}
+                  </div>
+                  <div className="text-[10px] text-emerald-400 font-medium">
+                    {dailyReport.summary.date}
+                  </div>
+                </div>
+
+                <div className="bg-slate-900/80 p-4 rounded-2xl border border-slate-700 space-y-1">
+                  <div className="text-[11px] text-slate-400 font-bold uppercase">Total Pesanan</div>
+                  <div className="text-xl sm:text-2xl font-black text-white">
+                    {dailyReport.summary.totalOrders + dailyReport.summary.totalHajatan} Transaksi
+                  </div>
+                  <div className="text-[10px] text-slate-400">
+                    {dailyReport.summary.totalOrders} Eceran &bull; {dailyReport.summary.totalHajatan} Hajatan
+                  </div>
+                </div>
+
+                <div className="bg-slate-900/80 p-4 rounded-2xl border border-slate-700 space-y-1">
+                  <div className="text-[11px] text-slate-400 font-bold uppercase">Metode Pembayaran</div>
+                  <div className="text-xs text-slate-200 font-semibold space-y-0.5 pt-1">
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">QRIS/Transfer:</span>
+                      <span className="text-emerald-400 font-bold">{formatRupiah(dailyReport.summary.digitalPayment)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">COD (Tunai):</span>
+                      <span className="text-amber-400 font-bold">{formatRupiah(dailyReport.summary.cashPayment)}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-slate-900/80 p-4 rounded-2xl border border-slate-700 space-y-1">
+                  <div className="text-[11px] text-slate-400 font-bold uppercase">Status Jadwal Besok</div>
+                  <div className="text-base font-black text-emerald-400">
+                    {dailyReport.summary.tomorrowDeliveries?.length || 0} Antaran Subuh
+                  </div>
+                  <div className="text-[10px] text-rose-400">
+                    {dailyReport.summary.lowStockProducts?.length || 0} Komoditas Stok Menipis
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Target Phone Input & Action Controls */}
+            <div className="bg-slate-900/90 rounded-2xl p-5 border border-slate-700 space-y-4">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="space-y-1 flex-1">
+                  <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5 uppercase tracking-wide">
+                    <PhoneCall className="w-4 h-4 text-emerald-400" />
+                    <span>Nomor WhatsApp Pemilik Toko Penerima Rekap:</span>
+                  </label>
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="text"
+                      value={ownerWhatsappInput}
+                      onChange={(e) => setOwnerWhatsappInput(e.target.value)}
+                      placeholder="Contoh: 0813-2999-0699"
+                      className="max-w-xs w-full bg-slate-950 border border-slate-700 text-white rounded-xl px-4 py-2.5 text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                    <span className="text-[11px] text-slate-400">
+                      Tersimpan untuk jadwal 00:00 WIB
+                    </span>
+                  </div>
+                </div>
+
+                {/* Actions */}
+                <div className="flex items-center gap-2 flex-wrap">
+                  <button
+                    onClick={handleSendReportWA}
+                    disabled={sendingWA}
+                    className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl shadow-lg transition-all flex items-center gap-2 cursor-pointer disabled:bg-slate-700"
+                  >
+                    <Send className="w-4 h-4" />
+                    <span>{sendingWA ? 'Mengirim...' : 'Kirim via Server (Auto)'}</span>
+                  </button>
+
+                  {dailyReport?.whatsAppWebUrl && (
+                    <a
+                      href={dailyReport.whatsAppWebUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-black rounded-xl shadow-lg transition-all flex items-center gap-2 cursor-pointer"
+                    >
+                      <PhoneCall className="w-4 h-4" />
+                      <span>Buka &amp; Kirim di WhatsApp Web / HP (1-Klik)</span>
+                    </a>
+                  )}
+
+                  <button
+                    onClick={handleCopyReportText}
+                    className="px-3.5 py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Copy className="w-4 h-4" />
+                    <span>Salin Teks</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* WhatsApp Preview Card */}
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-slate-400 uppercase tracking-wide flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                <span>Pratinjau Pesan WhatsApp Otomatis:</span>
+              </label>
+
+              <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 font-mono text-xs leading-relaxed text-emerald-300 whitespace-pre-wrap max-h-96 overflow-y-auto selection:bg-emerald-800">
+                {dailyReport?.messageFormatted || 'Memuat pratinjau rekapitulasi harian...'}
+              </div>
+            </div>
+
           </div>
         </div>
       )}

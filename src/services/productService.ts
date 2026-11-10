@@ -158,13 +158,33 @@ function mapRowsToProducts(rows: Record<string, string>[]): Product[] {
   });
 }
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1';
+
 /**
  * Fetches products dynamically. Priority order:
- * 1. Google Sheets CSV (if URL set)
- * 2. src/data/products.json file
- * 3. src/data/products.ts TypeScript fallback
+ * 1. Go Backend & PostgreSQL (if running)
+ * 2. Google Sheets CSV (if URL set)
+ * 3. src/data/products.json file
+ * 4. src/data/products.ts TypeScript fallback
  */
 export async function getProducts(): Promise<Product[]> {
+  // 1. Prioritas Utama: Go Backend & PostgreSQL
+  try {
+    const res = await fetch(`${API_URL}/products`, {
+      next: { revalidate: 10 },
+      signal: AbortSignal.timeout(2000), // Timeout 2 detik agar tidak memperlambat jika backend belum aktif
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (Array.isArray(json.data) && json.data.length > 0) {
+        return json.data as Product[];
+      }
+    }
+  } catch {
+    // Backend offline / connecting, fallback ke opsi berikutnya
+  }
+
+  // 2. Google Sheets CSV (jika disetel)
   if (GOOGLE_SHEETS_CSV_URL) {
     try {
       const res = await fetch(GOOGLE_SHEETS_CSV_URL, {
@@ -183,13 +203,13 @@ export async function getProducts(): Promise<Product[]> {
     }
   }
 
-  // Use products.json if available
+  // 3. File local products.json
   const localJson = getLocalJsonProducts();
   if (localJson && localJson.length > 0) {
     return localJson;
   }
 
-  // Fallback to static TypeScript products
+  // 4. Fallback statis
   return PRODUCTS;
 }
 

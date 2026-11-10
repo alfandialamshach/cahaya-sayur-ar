@@ -8,6 +8,7 @@ interface CartState {
   removeItem: (productId: number, variantId?: string) => void;
   increaseQuantity: (productId: number, variantId?: string) => void;
   decreaseQuantity: (productId: number, variantId?: string) => void;
+  updateItemNote: (productId: number, variantId: string | undefined, note: string) => void;
   clearCart: () => void;
   getTotal: () => number;
   getItemCount: () => number;
@@ -72,6 +73,16 @@ export const useCartStore = create<CartState>()(
           });
           set({ items: updatedItems });
         }
+      },
+
+      updateItemNote: (productId: number, variantId: string | undefined, note: string) => {
+        const updatedItems = get().items.map((item) => {
+          if (item.product.id === productId && item.selectedVariant?.id === variantId) {
+            return { ...item, note };
+          }
+          return item;
+        });
+        set({ items: updatedItems });
       },
 
       clearCart: () => {

@@ -164,13 +164,15 @@ export default function ProductCard({ product }: ProductCardProps) {
             </div>
           )}
 
-          {/* Rating */}
-          <div className="flex items-center gap-1 mt-2 text-xs text-slate-600">
+          {/* Quality & Freshness Indicator */}
+          <div className="flex items-center gap-1.5 mt-2 text-xs text-slate-600">
             <div className="flex items-center text-amber-400">
               <Star className="w-3.5 h-3.5 fill-amber-400" />
             </div>
-            <span className="font-semibold">{product.rating}</span>
-            <span className="text-slate-400">({product.reviewsCount})</span>
+            <span className="font-bold text-slate-800">{product.rating}</span>
+            <span className="text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded">
+              Segar Terjamin
+            </span>
           </div>
         </div>
 

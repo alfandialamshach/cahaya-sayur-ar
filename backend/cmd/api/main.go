@@ -1,0 +1,156 @@
+package main
+
+import (
+	"log"
+	"net/http"
+
+	"cahaya-sayur-backend/internal/config"
+	"cahaya-sayur-backend/internal/database"
+	"cahaya-sayur-backend/internal/handler"
+	"cahaya-sayur-backend/internal/middleware"
+	"cahaya-sayur-backend/internal/repository"
+	"cahaya-sayur-backend/internal/scheduler"
+	"cahaya-sayur-backend/internal/service"
+
+	"github.com/gin-gonic/gin"
+)
+
+func main() {
+	// 1. Muat konfigurasi
+	cfg := config.LoadConfig()
+
+	// 2. Hubungkan ke PostgreSQL & auto-migrate & auto-seed
+	db, err := database.InitDB(cfg)
+	if err != nil {
+		log.Fatalf("Fatal: %v", err)
+	}
+
+	// 3. Inisialisasi Repositories
+	userRepo := repository.NewUserRepository(db)
+	productRepo := repository.NewProductRepository(db)
+	orderRepo := repository.NewOrderRepository(db)
+	promoRepo := repository.NewPromoRepository(db)
+	partnerRepo := repository.NewPartnerRepository(db)
+	settingRepo := repository.NewSettingRepository(db)
+
+	// 4. Inisialisasi Services
+	waService := service.NewWAService(cfg.WAGatewayURL, cfg.WAGatewayToken)
+	authService := service.NewAuthService(userRepo, cfg, waService)
+	productService := service.NewProductService(productRepo)
+	orderService := service.NewOrderService(orderRepo, productRepo)
+	promoService := service.NewPromoService(promoRepo)
+	partnerService := service.NewPartnerService(partnerRepo)
+	settingService := service.NewSettingService(settingRepo)
+	reportService := service.NewReportService(db)
+
+	// Inisialisasi & Jalankan Midnight Scheduler (Jam 12 Malam Tutup Buku)
+	midnightScheduler := scheduler.NewMidnightScheduler(reportService, waService, cfg.OwnerWANumber)
+	midnightScheduler.Start()
+
+	// 5. Inisialisasi Handlers
+	authHandler := handler.NewAuthHandler(authService)
+	productHandler := handler.NewProductHandler(productService)
+	orderHandler := handler.NewOrderHandler(orderService)
+	promoHandler := handler.NewPromoHandler(promoService)
+	partnerHandler := handler.NewPartnerHandler(partnerService)
+	settingHandler := handler.NewSettingHandler(settingService)
+	reportHandler := handler.NewReportHandler(reportService, waService, cfg.OwnerWANumber)
+
+	// 6. Router Setup
+	r := gin.Default()
+
+	// Global Middleware
+	r.Use(middleware.CORSMiddleware(cfg))
+
+	// Health Check
+	r.GET("/health", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{
+			"status":  "healthy",
+			"service": "Cahaya Sayur Backend API (Go)",
+		})
+	})
+
+	apiV1 := r.Group("/api/v1")
+	{
+		// === AUTH ===
+		apiV1.POST("/auth/login", authHandler.Login)
+		apiV1.POST("/auth/register", authHandler.Register)
+		apiV1.POST("/auth/google", authHandler.GoogleLogin)
+		apiV1.POST("/auth/admin/request-otp", authHandler.AdminRequestOTP)
+		apiV1.POST("/auth/admin/verify-otp", authHandler.AdminVerifyOTP)
+
+		// === PRODUK (PUBLIC) ===
+		apiV1.GET("/products", productHandler.GetAllProducts)
+		apiV1.GET("/products/:slug", productHandler.GetProductBySlugOrID)
+
+		// === ORDERS (PUBLIC) ===
+		apiV1.POST("/orders", orderHandler.CreateOrder)
+		apiV1.GET("/orders/:id", orderHandler.GetOrderByID)
+		apiV1.POST("/orders/hajatan", orderHandler.CreateHajatanOrder)
+		apiV1.GET("/orders/hajatan/:id", orderHandler.GetHajatanOrderByID)
+
+		// === PROMOS (PUBLIC) ===
+		apiV1.GET("/promos", promoHandler.GetAllPromos)
+		apiV1.POST("/promos/validate", promoHandler.ValidatePromo)
+
+		// === MITRA / PARTNERS (PUBLIC) ===
+		apiV1.GET("/partners", partnerHandler.GetAllPartners)
+
+		// === STATUS TOKO (PUBLIC) ===
+		apiV1.GET("/settings/store", settingHandler.GetStoreSettings)
+
+		// ==========================================
+		// === ADMIN ROUTES (PROTECTED DENGAN JWT & HAK AKSES ROLE ADMIN) ===
+		// ==========================================
+		admin := apiV1.Group("/admin")
+		admin.Use(middleware.AuthMiddleware(cfg), middleware.RequireRole("admin"))
+		{
+			// Auth Profile
+			admin.GET("/auth/me", authHandler.GetMe)
+
+			// Produk Management
+			admin.POST("/products", productHandler.CreateProduct)
+			admin.PUT("/products/:id", productHandler.UpdateProduct)
+			admin.DELETE("/products/:id", productHandler.DeleteProduct)
+
+			// Order Management
+			admin.GET("/orders", orderHandler.GetAllOrders)
+			admin.PATCH("/orders/:id/status", orderHandler.UpdateOrderStatus)
+			admin.DELETE("/orders/:id", orderHandler.DeleteOrder)
+
+			// Hajatan Management
+			admin.GET("/orders/hajatan", orderHandler.GetAllHajatanOrders)
+			admin.PATCH("/orders/hajatan/:id/status", orderHandler.UpdateHajatanOrderStatus)
+			admin.DELETE("/orders/hajatan/:id", orderHandler.DeleteHajatanOrder)
+
+			// CRM Customers
+			admin.GET("/customers", orderHandler.GetCustomerCRM)
+
+			// Promo Management
+			admin.POST("/promos", promoHandler.CreatePromo)
+			admin.PUT("/promos/:id", promoHandler.UpdatePromo)
+			admin.PATCH("/promos/:id/toggle", promoHandler.ToggleActive)
+			admin.DELETE("/promos/:id", promoHandler.DeletePromo)
+
+			// Partner Management
+			admin.POST("/partners", partnerHandler.CreatePartner)
+			admin.PUT("/partners/:id", partnerHandler.UpdatePartner)
+			admin.DELETE("/partners/:id", partnerHandler.DeletePartner)
+
+			// Toko Settings
+			admin.PUT("/settings/store", settingHandler.UpdateStoreSettings)
+
+			// Laporan Harian & WhatsApp Tutup Buku (Otomatis & Manual)
+			admin.GET("/reports/daily-summary", reportHandler.GetDailySummary)
+			admin.POST("/reports/send-wa", reportHandler.SendReportWA)
+		}
+	}
+
+	// 7. Jalankan Server
+	port := cfg.Port
+	log.Printf("[Cahaya Sayur Backend] Server berjalan di http://localhost:%s", port)
+	if err := r.Run(":" + port); err != nil {
+		log.Fatalf("Server gagal berjalan: %v", err)
+	}
+}
+

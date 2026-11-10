@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cahaya_sayur_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-cahaya_admin}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-cahayasegar2026}
+      POSTGRES_DB: ${DB_NAME:-cahaya_sayur_db}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-cahaya_admin} -d ${DB_NAME:-cahaya_sayur_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cahaya_sayur_backend
+    restart: unless-stopped
+    environment:
+      - PORT=8080
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_USER=${DB_USER:-cahaya_admin}
+      - DB_PASSWORD=${DB_PASSWORD:-cahayasegar2026}
+      - DB_NAME=${DB_NAME:-cahaya_sayur_db}
+      - DB_SSLMODE=disable
+      - JWT_SECRET=${JWT_SECRET:-cahaya-sayur-secret-key-super-aman-2026}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      - ADMIN_DEFAULT_USERNAME=${ADMIN_DEFAULT_USERNAME:-admin}
+      - ADMIN_DEFAULT_PASSWORD=${ADMIN_DEFAULT_PASSWORD:-admin123}
+    ports:
+      - "${PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

@@ -15,7 +15,7 @@
     "isNew": false,
     "rating": 4.9,
     "reviewsCount": 128,
-    "origin": "Lembang, Bandung"
+    "origin": "Petani Kalipetung, Wangon"
   },
   {
     "id": 2,
@@ -33,7 +33,7 @@
     "isNew": false,
     "rating": 4.8,
     "reviewsCount": 94,
-    "origin": "Bogor, Jawa Barat"
+    "origin": "Petani Klapagading, Wangon"
   },
   {
     "id": 3,
@@ -51,13 +51,13 @@
     "isNew": true,
     "rating": 4.7,
     "reviewsCount": 42,
-    "origin": "Cipanas, Cianjur"
+    "origin": "Lereng Gunung Slamet, Banyumas"
   },
   {
     "id": 4,
-    "name": "Wortel Manis Brastagi",
+    "name": "Wortel Manis Segar",
     "slug": "wortel-manis-brastagi",
-    "description": "Wortel oranye segar asli Brastagi dengan rasa manis alami. Sangat cocok untuk jus sehat, sup, atau camilan wortel kukus.",
+    "description": "Wortel oranye segar pilihan dengan rasa manis alami. Sangat cocok untuk jus sehat, sup, atau camilan wortel kukus.",
     "price": 12000,
     "originalPrice": 15000,
     "category": "sayuran",
@@ -69,7 +69,7 @@
     "isNew": false,
     "rating": 4.9,
     "reviewsCount": 156,
-    "origin": "Brastagi, Sumatera Utara"
+    "origin": "Dataran Tinggi Dieng, Jateng"
   },
   {
     "id": 5,
@@ -87,7 +87,7 @@
     "isNew": false,
     "rating": 4.8,
     "reviewsCount": 88,
-    "origin": "Garut, Jawa Barat"
+    "origin": "Petani Sumbang, Banyumas"
   },
   {
     "id": 6,
@@ -105,7 +105,7 @@
     "isNew": false,
     "rating": 4.9,
     "reviewsCount": 210,
-    "origin": "Dieng, Jawa Tengah"
+    "origin": "Dataran Tinggi Dieng, Jateng"
   },
   {
     "id": 7,
@@ -123,7 +123,7 @@
     "isNew": false,
     "rating": 4.8,
     "reviewsCount": 175,
-    "origin": "Magelang, Jawa Tengah"
+    "origin": "Petani Wangon & Jatilawang"
   },
   {
     "id": 8,
@@ -141,7 +141,7 @@
     "isNew": true,
     "rating": 4.9,
     "reviewsCount": 130,
-    "origin": "Banyuwangi, Jawa Timur"
+    "origin": "Petani Banyumas"
   },
   {
     "id": 9,
@@ -163,9 +163,9 @@
   },
   {
     "id": 10,
-    "name": "Bawang Putih Honan Bersih",
+    "name": "Bawang Putih Kating Pilihan",
     "slug": "bawang-putih-honan-bersih",
-    "description": "Bawang putih honan kating padat dan bersih. Memberikan cita rasa gurih khas pada masakan Indonesia maupun tumisan oriental.",
+    "description": "Bawang putih kating padat dan bersih. Memberikan cita rasa gurih khas pada masakan Indonesia maupun tumisan.",
     "price": 17000,
     "originalPrice": 20000,
     "category": "bumbu-dapur",
@@ -177,7 +177,7 @@
     "isNew": false,
     "rating": 4.8,
     "reviewsCount": 195,
-    "origin": "Impor Pilihan"
+    "origin": "Kating Pilihan Super"
   },
   {
     "id": 14,
@@ -195,7 +195,7 @@
     "isNew": true,
     "rating": 5.0,
     "reviewsCount": 168,
-    "origin": "Cahaya Sayur Kitchen"
+    "origin": "Dapur Segar Cahaya Sayur AR Wangon"
   },
   {
     "id": 15,
@@ -213,7 +213,7 @@
     "isNew": false,
     "rating": 4.9,
     "reviewsCount": 142,
-    "origin": "Cahaya Sayur Kitchen"
+    "origin": "Dapur Segar Cahaya Sayur AR Wangon"
   },
   {
     "id": 16,
@@ -231,6 +231,6 @@
     "isNew": false,
     "rating": 5.0,
     "reviewsCount": 412,
-    "origin": "Cianjur, Jawa Barat"
+    "origin": "Lumbung Beras Banyumas"
   }
 ]

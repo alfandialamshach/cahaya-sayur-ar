@@ -56,7 +56,7 @@ export const PRODUCTS: Product[] = [
     isNew: false,
     rating: 4.9,
     reviewsCount: 128,
-    origin: 'Lembang, Bandung',
+    origin: 'Petani Kalipetung, Wangon',
     variants: [
       { id: '1-250g', name: '250 gram', price: 6500, originalPrice: 8000, unit: '250g' },
       { id: '1-500g', name: '500 gram', price: 12000, originalPrice: 15000, unit: '500g' },
@@ -80,7 +80,7 @@ export const PRODUCTS: Product[] = [
     isNew: false,
     rating: 4.8,
     reviewsCount: 94,
-    origin: 'Bogor, Jawa Barat',
+    origin: 'Petani Klapagading, Wangon',
     nutrition: { calories: '19 kcal / 100g', vitamin: 'Vitamin A & Kalsium', shelfLife: '2-3 Hari di Kulkas' }
   },
   {
@@ -99,7 +99,7 @@ export const PRODUCTS: Product[] = [
     isNew: true,
     rating: 4.7,
     reviewsCount: 42,
-    origin: 'Cipanas, Cianjur',
+    origin: 'Lereng Gunung Slamet, Banyumas',
     nutrition: { calories: '13 kcal / 100g', vitamin: 'Kaya Antioksidan & Vitamin C', shelfLife: '3-5 Hari di Kulkas' }
   },
   {
@@ -118,7 +118,7 @@ export const PRODUCTS: Product[] = [
     isNew: false,
     rating: 4.9,
     reviewsCount: 156,
-    origin: 'Brastagi, Sumatera Utara',
+    origin: 'Dataran Tinggi Dieng, Jateng',
     variants: [
       { id: '4-250g', name: '250 gram', price: 6500, originalPrice: 8000, unit: '250g' },
       { id: '4-500g', name: '500 gram', price: 12000, originalPrice: 15000, unit: '500g' },
@@ -142,7 +142,7 @@ export const PRODUCTS: Product[] = [
     isNew: false,
     rating: 4.8,
     reviewsCount: 88,
-    origin: 'Garut, Jawa Barat',
+    origin: 'Petani Sumbang, Banyumas',
     nutrition: { calories: '18 kcal / 100g', vitamin: 'Likopen & Vitamin C', shelfLife: '5-7 Hari' }
   },
   {
@@ -161,7 +161,7 @@ export const PRODUCTS: Product[] = [
     isNew: false,
     rating: 4.9,
     reviewsCount: 210,
-    origin: 'Dieng, Jawa Tengah',
+    origin: 'Dataran Tinggi Dieng, Jateng',
     variants: [
       { id: '6-500g', name: '500 gram', price: 9500, originalPrice: 11000, unit: '500g' },
       { id: '6-1kg', name: '1 kg', price: 18000, originalPrice: 21000, unit: '1kg' },
@@ -185,7 +185,7 @@ export const PRODUCTS: Product[] = [
     isNew: false,
     rating: 4.8,
     reviewsCount: 175,
-    origin: 'Magelang, Jawa Tengah',
+    origin: 'Petani Wangon & Jatilawang',
     variants: [
       { id: '7-100g', name: '100 gram', price: 6000, originalPrice: 7500, unit: '100g' },
       { id: '7-250g', name: '250 gram', price: 14000, originalPrice: 17000, unit: '250g' },
@@ -210,7 +210,7 @@ export const PRODUCTS: Product[] = [
     isNew: true,
     rating: 4.9,
     reviewsCount: 130,
-    origin: 'Banyuwangi, Jawa Timur',
+    origin: 'Petani Banyumas',
     variants: [
       { id: '8-100g', name: '100 gram', price: 7000, originalPrice: 8500, unit: '100g' },
       { id: '8-250g', name: '250 gram', price: 16000, originalPrice: 19000, unit: '250g' },
@@ -259,7 +259,7 @@ export const PRODUCTS: Product[] = [
     isNew: false,
     rating: 4.8,
     reviewsCount: 195,
-    origin: 'Impor Pilihan',
+    origin: 'Kating Pilihan Super',
     nutrition: { calories: '149 kcal / 100g', vitamin: 'Antibakteri & Alisin', shelfLife: '1 Bulan Suhu Ruang' }
   },
   {
@@ -278,7 +278,7 @@ export const PRODUCTS: Product[] = [
     isNew: true,
     rating: 5.0,
     reviewsCount: 168,
-    origin: 'Cahaya Sayur Kitchen',
+    origin: 'Dapur Segar Cahaya Sayur AR Wangon',
     nutrition: { calories: 'Praktis & Sehat', vitamin: 'Lengkap Serat & Gizi Sayur', shelfLife: '2-3 Hari di Kulkas' }
   },
   {
@@ -297,7 +297,7 @@ export const PRODUCTS: Product[] = [
     isNew: false,
     rating: 4.9,
     reviewsCount: 142,
-    origin: 'Cahaya Sayur Kitchen',
+    origin: 'Dapur Segar Cahaya Sayur AR Wangon',
     nutrition: { calories: 'Segar Gurih Alami', vitamin: 'Kaya Mineral & Antioksidan', shelfLife: '2-3 Hari di Kulkas' }
   },
   {
@@ -316,7 +316,7 @@ export const PRODUCTS: Product[] = [
     isNew: false,
     rating: 5.0,
     reviewsCount: 412,
-    origin: 'Cianjur, Jawa Barat',
+    origin: 'Lumbung Beras Banyumas',
     variants: [
       { id: '16-1kg', name: '1 kg', price: 16500, originalPrice: 18000, unit: '1kg' },
       { id: '16-5kg', name: '5 kg', price: 78000, originalPrice: 85000, unit: '5kg' },

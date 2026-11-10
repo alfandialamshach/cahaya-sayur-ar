@@ -1,0 +1,70 @@
+package repository
+
+import (
+	"cahaya-sayur-backend/internal/model"
+
+	"gorm.io/gorm"
+)
+
+type PromoRepository interface {
+	FindAll() ([]model.PromoCode, error)
+	FindByCode(code string) (*model.PromoCode, error)
+	FindByID(id string) (*model.PromoCode, error)
+	Create(promo *model.PromoCode) error
+	Update(promo *model.PromoCode) error
+	Delete(id string) error
+	ToggleActive(id string) error
+}
+
+type promoRepo struct {
+	db *gorm.DB
+}
+
+func NewPromoRepository(db *gorm.DB) PromoRepository {
+	return &promoRepo{db: db}
+}
+
+func (r *promoRepo) FindAll() ([]model.PromoCode, error) {
+	var promos []model.PromoCode
+	err := r.db.Order("created_at DESC").Find(&promos).Error
+	return promos, err
+}
+
+func (r *promoRepo) FindByCode(code string) (*model.PromoCode, error) {
+	var promo model.PromoCode
+	err := r.db.Where("LOWER(code) = LOWER(?)", code).First(&promo).Error
+	if err != nil {
+		return nil, err
+	}
+	return &promo, nil
+}
+
+func (r *promoRepo) FindByID(id string) (*model.PromoCode, error) {
+	var promo model.PromoCode
+	err := r.db.Where("id = ?", id).First(&promo).Error
+	if err != nil {
+		return nil, err
+	}
+	return &promo, nil
+}
+
+func (r *promoRepo) Create(promo *model.PromoCode) error {
+	return r.db.Create(promo).Error
+}
+
+func (r *promoRepo) Update(promo *model.PromoCode) error {
+	return r.db.Save(promo).Error
+}
+
+func (r *promoRepo) Delete(id string) error {
+	return r.db.Where("id = ?", id).Delete(&model.PromoCode{}).Error
+}
+
+func (r *promoRepo) ToggleActive(id string) error {
+	var promo model.PromoCode
+	if err := r.db.Where("id = ?", id).First(&promo).Error; err != nil {
+		return err
+	}
+	return r.db.Model(&promo).Update("is_active", !promo.IsActive).Error
+}
+

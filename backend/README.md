@@ -1,0 +1,108 @@
+# Cahaya Sayur AR - Backend Go (Golang) & PostgreSQL
+
+Backend service berbasis **Golang** dan **PostgreSQL** untuk platform e-commerce sayuran & kebutuhan pokok **Cahaya Sayur AR** (Wangon, Banyumas).
+
+---
+
+## 🚀 Fitur Utama
+- **Framework:** Gin Web Framework (high performance).
+- **Database & ORM:** PostgreSQL 16 + GORM dengan auto-migration tabel otomatis.
+- **Auto Seeder:** Otomatis mengisi admin default, kategori, produk dari `products.json`, promo default, mitra, dan pengaturan toko saat pertama kali dijalankan.
+- **Autentikasi Aman:** Password hashing menggunakan `bcrypt` dan otorisasi admin berbasis `JWT (JSON Web Token)`.
+- **Manajemen Transaksi Terpusat:** Sinkronisasi order checkout & pesanan hajatan secara real-time.
+- **Docker Ready:** Dilengkapi `Dockerfile` & `docker-compose.yml` untuk deployment PostgreSQL dan Backend Go dalam 1 klik.
+
+---
+
+## ⚙️ Cara Menjalankan
+
+### Cara 1: Menggunakan Docker Compose (Paling Mudah)
+Pastikan Docker Desktop aktif di komputer Anda, lalu buka terminal di folder `backend/`:
+
+```bash
+cd backend
+docker compose up -d --build
+```
+
+Layanan yang akan aktif:
+1. **PostgreSQL 16:** `localhost:5432` (User: `cahaya_admin`, DB: `cahaya_sayur_db`)
+2. **Backend API (Go):** `http://localhost:8080`
+
+Untuk mematikan container:
+```bash
+docker compose down
+```
+
+---
+
+### Cara 2: Menjalankan Go Secara Lokal (Jika Go Terpasang di OS)
+1. Jalankan PostgreSQL (bisa via Docker container PostgreSQL saja):
+   ```bash
+   docker compose up -d postgres
+   ```
+2. Salin environment file:
+   ```bash
+   copy .env.example .env
+   ```
+3. Unduh dependencies & jalankan server:
+   ```bash
+   go mod tidy
+   go run cmd/api/main.go
+   ```
+
+---
+
+## 🔑 Kredensial Default
+
+* **Admin Username:** `admin`
+* **Admin Password:** `admin123`
+* **PostgreSQL:**
+  * Host: `localhost` (atau `postgres` dalam docker network)
+  * Port: `5432`
+  * User: `cahaya_admin`
+  * Password: `cahayasegar2026`
+  * Database: `cahaya_sayur_db`
+
+---
+
+## 📡 Daftar Endpoint REST API
+
+### 1. Publik (Client/Frontend)
+| Method | Endpoint | Deskripsi |
+|---|---|---|
+| `GET` | `/health` | Health check server |
+| `POST` | `/api/v1/auth/login` | Login admin (mendapatkan JWT token) |
+| `GET` | `/api/v1/products` | Ambil semua produk (filter: `search`, `category`, `sort`) |
+| `GET` | `/api/v1/products/:slug` | Ambil detail produk by slug atau ID |
+| `POST` | `/api/v1/orders` | Checkout pesanan baru (dihitung & disimpan ke PostgreSQL) |
+| `GET` | `/api/v1/orders/:id` | Ambil invoice pesanan by Order ID |
+| `POST` | `/api/v1/orders/hajatan` | Form pesanan hajatan/acara borongan |
+| `GET` | `/api/v1/orders/hajatan/:id` | Ambil nota pesanan hajatan by ID |
+| `GET` | `/api/v1/promos` | Ambil daftar voucher promo aktif |
+| `POST` | `/api/v1/promos/validate` | Validasi & kalkulasi diskon voucher promo |
+| `GET` | `/api/v1/partners` | Ambil daftar mitra usaha / pemasok |
+| `GET` | `/api/v1/settings/store` | Ambil status buka/tutup toko & pengumuman libur |
+
+### 2. Admin (Wajib Header `Authorization: Bearer <token>`)
+| Method | Endpoint | Deskripsi |
+|---|---|---|
+| `GET` | `/api/v1/admin/auth/me` | Cek profil token admin |
+| `POST` | `/api/v1/admin/products` | Tambah produk baru |
+| `PUT` | `/api/v1/admin/products/:id` | Update data produk & stok |
+| `DELETE` | `/api/v1/admin/products/:id` | Hapus produk |
+| `GET` | `/api/v1/admin/orders` | Ambil semua order (filter: `status`, `search`) |
+| `PATCH` | `/api/v1/admin/orders/:id/status` | Ubah status order (`PENDING`, `DIPROSES`, `SELESAI`, `DIBATALKAN`) |
+| `DELETE` | `/api/v1/admin/orders/:id` | Hapus order |
+| `GET` | `/api/v1/admin/orders/hajatan` | Ambil daftar pesanan hajatan |
+| `PATCH` | `/api/v1/admin/orders/hajatan/:id/status` | Update status pesanan hajatan |
+| `DELETE` | `/api/v1/admin/orders/hajatan/:id` | Hapus pesanan hajatan |
+| `GET` | `/api/v1/admin/customers` | Agregasi data pelanggan CRM (total belanja & frekuensi order) |
+| `POST` | `/api/v1/admin/promos` | Buat voucher promo baru |
+| `PUT` | `/api/v1/admin/promos/:id` | Update voucher promo |
+| `PATCH` | `/api/v1/admin/promos/:id/toggle` | Aktifkan/nonaktifkan voucher promo |
+| `DELETE` | `/api/v1/admin/promos/:id` | Hapus voucher promo |
+| `POST` | `/api/v1/admin/partners` | Tambah mitra baru |
+| `PUT` | `/api/v1/admin/partners/:id` | Update mitra |
+| `DELETE` | `/api/v1/admin/partners/:id` | Hapus mitra |
+| `PUT` | `/api/v1/admin/settings/store` | Atur status buka/tutup toko & pesan libur |
+

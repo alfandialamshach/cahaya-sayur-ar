@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { MapPin, Phone, Clock, ShieldCheck, Truck, Heart, Navigation, ExternalLink, Handshake } from 'lucide-react';
+import { MapPin, Phone, Clock, ShieldCheck, Truck, Heart, Navigation, ExternalLink, Handshake, Search } from 'lucide-react';
 
 export default function Footer() {
   const searchPlace = 'Cahaya Sayur AR, Kalipetung, Klapagading, Wangon, Banyumas';
@@ -42,6 +42,21 @@ export default function Footer() {
                   <span>Setiap Hari: 05:00 - 20:00 WIB</span>
                 </li>
               </ul>
+            </div>
+
+            {/* Navigasi Cepat */}
+            <div className="pt-2">
+              <p className="text-xs uppercase tracking-wider text-slate-400 font-bold mb-2">Navigasi Utama</p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-400">
+                <Link href="/" className="hover:text-emerald-400 transition-colors">Beranda</Link>
+                <Link href="/produk" className="hover:text-emerald-400 transition-colors">Katalog Sayur</Link>
+                <Link href="/pesanan-hajatan" className="hover:text-emerald-400 transition-colors">Paket Hajatan</Link>
+                <Link href="/lacak" className="hover:text-emerald-400 transition-colors text-emerald-400 font-semibold inline-flex items-center gap-1">
+                  <Search className="w-3.5 h-3.5" /> Lacak Pesanan
+                </Link>
+                <Link href="/tentang" className="hover:text-emerald-400 transition-colors">Tentang Kami</Link>
+                <Link href="/admin/login" className="hover:text-slate-300 transition-colors text-slate-500">Portal Petugas</Link>
+              </div>
             </div>
 
             <div className="flex items-center gap-3 pt-1 flex-wrap">

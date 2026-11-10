@@ -17,7 +17,7 @@ export default function CartItem({ item }: CartItemProps) {
   const [imgError, setImgError] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
-  const { increaseQuantity, decreaseQuantity, removeItem } = useCartStore();
+  const { increaseQuantity, decreaseQuantity, removeItem, updateItemNote } = useCartStore();
   const showToast = useToastStore((state) => state.showToast);
 
   const { product, selectedVariant, quantity } = item;
@@ -74,6 +74,15 @@ export default function CartItem({ item }: CartItemProps) {
           </Link>
           <div className="text-xs text-slate-500 font-medium">
             Harga Satuan: <span className="font-semibold text-slate-700">{formatRupiah(price)}</span> / {selectedVariant ? selectedVariant.name : product.unit}
+          </div>
+          <div className="pt-1.5">
+            <input
+              type="text"
+              placeholder="Catatan request sayur (misal: minta yg masih muda / daun segar)..."
+              value={item.note || ''}
+              onChange={(e) => updateItemNote(product.id, variantId, e.target.value)}
+              className="w-full text-xs px-2.5 py-1 bg-slate-50/80 hover:bg-slate-50 border border-slate-200/80 focus:border-emerald-500 rounded-lg text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:bg-white transition-all"
+            />
           </div>
         </div>
       </div>
