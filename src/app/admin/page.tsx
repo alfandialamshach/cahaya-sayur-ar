@@ -488,8 +488,8 @@ export default function AdminPage() {
       origin: formData.origin.trim() || 'Lokal',
       featured: formData.featured,
       isNew: formData.isNew,
-      rating: editingProduct ? editingProduct.rating : 5.0,
-      reviewsCount: editingProduct ? editingProduct.reviewsCount : 1,
+      rating: editingProduct ? editingProduct.rating : 0,
+      reviewsCount: editingProduct ? editingProduct.reviewsCount : 0,
     };
 
     try {

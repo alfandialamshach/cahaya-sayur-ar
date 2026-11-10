@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { fetchProductsFromBackend } from '@/src/services/api';
 import Link from 'next/link';
 import { useCartStore } from '@/src/store/cart';
 import { useToastStore } from '@/src/store/toast';
@@ -32,7 +33,15 @@ export default function CartPage() {
   const [appliedPromoName, setAppliedPromoName] = useState('');
   const [selectedZoneId, setSelectedZoneId] = useState('wangon-kota');
 
-  const { items, clearCart, getTotal, getItemCount } = useCartStore();
+  const { items, clearCart, getTotal, getItemCount, refreshFromServer } = useCartStore();
+
+  // Samakan harga & ketersediaan keranjang dengan server (abaikan bila daftar kosong/gagal).
+  useEffect(() => {
+    if (!isHydrated) return;
+    fetchProductsFromBackend()
+      .then((products) => products.length > 0 && refreshFromServer(products))
+      .catch(() => {});
+  }, [isHydrated, refreshFromServer]);
   const showToast = useToastStore((state) => state.showToast);
   const validatePromoCode = usePromoStore((state) => state.validatePromoCode);
   const promos = usePromoStore((state) => state.promos);

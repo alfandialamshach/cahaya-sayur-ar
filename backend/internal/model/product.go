@@ -16,7 +16,7 @@ type Product struct {
 	Stock         int              `gorm:"default:0" json:"stock"`
 	Featured      bool             `gorm:"default:false;index" json:"featured"`
 	IsNew         bool             `gorm:"default:false" json:"isNew"`
-	Rating        float64          `gorm:"default:5.0" json:"rating"`
+	Rating        float64          `gorm:"default:0" json:"rating"`
 	ReviewsCount  int              `gorm:"default:0" json:"reviewsCount"`
 	Origin        string           `gorm:"size:100" json:"origin"`
 	Variants      []ProductVariant `gorm:"foreignKey:ProductID;constraint:OnDelete:CASCADE" json:"variants,omitempty"`

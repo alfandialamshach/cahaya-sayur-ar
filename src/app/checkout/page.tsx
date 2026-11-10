@@ -31,7 +31,7 @@ import {
 
 import { useOrderStore } from '@/src/store/orderStore';
 import { useUserProfileStore } from '@/src/store/userProfileStore';
-import { submitCheckoutOrderToBackend, validatePromoCodeWithBackend } from '@/src/services/api';
+import { fetchProductsFromBackend, submitCheckoutOrderToBackend, validatePromoCodeWithBackend } from '@/src/services/api';
 
 function CheckoutContent() {
   const searchParams = useSearchParams();
@@ -76,7 +76,15 @@ function CheckoutContent() {
     }
   };
 
-  const { items, clearCart, getTotal, getItemCount } = useCartStore();
+  const { items, clearCart, getTotal, getItemCount, refreshFromServer } = useCartStore();
+
+  // Samakan harga & ketersediaan keranjang dengan server (abaikan bila daftar kosong/gagal).
+  useEffect(() => {
+    if (!isHydrated) return;
+    fetchProductsFromBackend()
+      .then((products) => products.length > 0 && refreshFromServer(products))
+      .catch(() => {});
+  }, [isHydrated, refreshFromServer]);
   const showToast = useToastStore((state) => state.showToast);
   const { isClosed, closedNotice } = useStoreSettings();
 

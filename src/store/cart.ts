@@ -10,6 +10,7 @@ interface CartState {
   decreaseQuantity: (productId: number, variantId?: string) => void;
   updateItemNote: (productId: number, variantId: string | undefined, note: string) => void;
   clearCart: () => void;
+  refreshFromServer: (products: Product[]) => void;
   getTotal: () => number;
   getItemCount: () => number;
 }
@@ -87,6 +88,20 @@ export const useCartStore = create<CartState>()(
 
       clearCart: () => {
         set({ items: [] });
+      },
+
+      // Samakan harga/nama/stok keranjang dengan data server; buang produk yang sudah tidak dijual.
+      refreshFromServer: (products: Product[]) => {
+        const byId = new Map(products.map((p) => [p.id, p]));
+        set({
+          items: get().items.flatMap((item) => {
+            const fresh = byId.get(item.product.id);
+            if (!fresh) return [];
+            if (!item.selectedVariant) return [{ ...item, product: fresh }];
+            const variant = fresh.variants?.find((v) => v.id === item.selectedVariant!.id);
+            return variant ? [{ ...item, product: fresh, selectedVariant: variant }] : [];
+          }),
+        });
       },
 
       getTotal: () => {
