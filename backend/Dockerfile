@@ -1,10 +1,10 @@
 # ==============================================================================
-# Multi-stage Dockerfile untuk Backend Cahaya Sayur AR (Golang 1.23 + Alpine)
+# Multi-stage Dockerfile untuk Backend Cahaya Sayur AR (Golang 1.27 + Alpine)
 # Sesuai standar industri: binary statis berukuran kecil, cepat, dan aman.
 # ==============================================================================
 
 # --- Stage 1: Build & Compilation ---
-FROM golang:1.23-alpine AS builder
+FROM golang:1.27-alpine AS builder
 
 WORKDIR /app
 
@@ -22,7 +22,7 @@ RUN go mod download || go mod tidy
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-w -s" -o /app/server ./cmd/api
 
 # --- Stage 2: Runtime Production Image ---
-FROM alpine:3.19
+FROM alpine:3.23
 
 WORKDIR /app
 
