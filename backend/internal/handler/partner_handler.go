@@ -22,7 +22,7 @@ func NewPartnerHandler(partnerService service.PartnerService) *PartnerHandler {
 func (h *PartnerHandler) GetAllPartners(c *gin.Context) {
 	partners, err := h.partnerService.GetAllPartners()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mengambil daftar mitra: " + err.Error()})
+		internalError(c, "Gagal mengambil daftar mitra", err)
 		return
 	}
 
@@ -33,7 +33,7 @@ func (h *PartnerHandler) GetAllPartners(c *gin.Context) {
 func (h *PartnerHandler) CreatePartner(c *gin.Context) {
 	var partner model.Partner
 	if err := c.ShouldBindJSON(&partner); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Format data mitra tidak valid: " + err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Format data mitra tidak valid"})
 		return
 	}
 
@@ -59,7 +59,7 @@ func (h *PartnerHandler) UpdatePartner(c *gin.Context) {
 
 	var partner model.Partner
 	if err := c.ShouldBindJSON(&partner); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Format data mitra tidak valid: " + err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Format data mitra tidak valid"})
 		return
 	}
 
@@ -85,7 +85,7 @@ func (h *PartnerHandler) DeletePartner(c *gin.Context) {
 	}
 
 	if err := h.partnerService.DeletePartner(uint(id)); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus mitra: " + err.Error()})
+		internalError(c, "Gagal menghapus mitra", err)
 		return
 	}
 

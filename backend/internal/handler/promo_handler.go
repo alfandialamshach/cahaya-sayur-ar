@@ -21,7 +21,7 @@ func NewPromoHandler(promoService service.PromoService) *PromoHandler {
 func (h *PromoHandler) GetAllPromos(c *gin.Context) {
 	promos, err := h.promoService.GetAllPromos()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mengambil daftar voucher: " + err.Error()})
+		internalError(c, "Gagal mengambil daftar voucher", err)
 		return
 	}
 
@@ -38,7 +38,7 @@ func (h *PromoHandler) ValidatePromo(c *gin.Context) {
 
 	res, err := h.promoService.ValidatePromo(req)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		internalError(c, "Gagal memvalidasi promo", err)
 		return
 	}
 
@@ -49,7 +49,7 @@ func (h *PromoHandler) ValidatePromo(c *gin.Context) {
 func (h *PromoHandler) CreatePromo(c *gin.Context) {
 	var promo model.PromoCode
 	if err := c.ShouldBindJSON(&promo); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Format promo tidak valid: " + err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Format promo tidak valid"})
 		return
 	}
 
@@ -69,7 +69,7 @@ func (h *PromoHandler) UpdatePromo(c *gin.Context) {
 	id := c.Param("id")
 	var promo model.PromoCode
 	if err := c.ShouldBindJSON(&promo); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Format promo tidak valid: " + err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Format promo tidak valid"})
 		return
 	}
 
@@ -89,7 +89,7 @@ func (h *PromoHandler) UpdatePromo(c *gin.Context) {
 func (h *PromoHandler) ToggleActive(c *gin.Context) {
 	id := c.Param("id")
 	if err := h.promoService.ToggleActive(id); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mengubah status promo: " + err.Error()})
+		internalError(c, "Gagal mengubah status promo", err)
 		return
 	}
 
@@ -100,7 +100,7 @@ func (h *PromoHandler) ToggleActive(c *gin.Context) {
 func (h *PromoHandler) DeletePromo(c *gin.Context) {
 	id := c.Param("id")
 	if err := h.promoService.DeletePromo(id); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus promo: " + err.Error()})
+		internalError(c, "Gagal menghapus promo", err)
 		return
 	}
 

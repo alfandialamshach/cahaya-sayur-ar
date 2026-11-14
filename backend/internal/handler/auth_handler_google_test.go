@@ -75,7 +75,7 @@ func newGoogleRouter(google service.GoogleVerifier) (*gin.Engine, *memUserRepo) 
 	gin.SetMode(gin.TestMode)
 	cfg := &config.Config{JWTSecret: "0123456789abcdef0123456789abcdef", JWTExpirationHours: 1}
 	repo := &memUserRepo{}
-	h := NewAuthHandler(service.NewAuthService(repo, cfg, stubWA{}, google))
+	h := NewAuthHandler(service.NewAuthService(repo, cfg, stubWA{}, google), cfg)
 
 	r := gin.New()
 	r.POST("/api/v1/auth/google", h.GoogleLogin)
@@ -106,7 +106,19 @@ func TestGoogleLoginFlowCreatesCustomerAndIssuesSessionToken(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
 		t.Fatal(err)
 	}
-	if body.Data.Token == "" || body.Data.User.Email != "siti@example.com" || body.Data.User.Role != "customer" || body.Data.User.GoogleID != "g-1" {
+	if body.Data.Token != "" || w.Body.String() != "" && bytes.Contains(w.Body.Bytes(), []byte(`"token"`)) {
+		t.Fatal("token tidak boleh ada di body respons")
+	}
+	var session *http.Cookie
+	for _, ck := range w.Result().Cookies() {
+		if ck.Name == middleware.SessionCookie {
+			session = ck
+		}
+	}
+	if session == nil || !session.HttpOnly || session.Value == "" || session.SameSite != http.SameSiteLaxMode {
+		t.Fatalf("cookie sesi HttpOnly harus diset: %+v", session)
+	}
+	if body.Data.User.Email != "siti@example.com" || body.Data.User.Role != "customer" || body.Data.User.GoogleID != "g-1" {
 		t.Fatalf("respons tidak sesuai: %+v", body.Data)
 	}
 	if len(repo.users) != 1 {
@@ -120,7 +132,7 @@ func TestGoogleLoginFlowCreatesCustomerAndIssuesSessionToken(t *testing.T) {
 
 	// Token pembeli sah, tetapi tidak boleh masuk rute admin.
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/admin/ping", nil)
-	req.Header.Set("Authorization", "Bearer "+body.Data.Token)
+	req.AddCookie(session)
 	rec := httptest.NewRecorder()
 	r.ServeHTTP(rec, req)
 	if rec.Code != http.StatusForbidden {

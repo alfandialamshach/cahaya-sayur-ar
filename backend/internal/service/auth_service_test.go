@@ -8,6 +8,8 @@ import (
 
 	"cahaya-sayur-backend/internal/config"
 	"cahaya-sayur-backend/internal/model"
+
+	"golang.org/x/crypto/bcrypt"
 )
 
 type fakeUserRepo struct {
@@ -247,5 +249,35 @@ func TestGoogleAuthTokenClaims(t *testing.T) {
 	}
 	if (*claims)["role"] != "customer" || (*claims)["email"] != "a@example.com" {
 		t.Errorf("klaim salah: %v", *claims)
+	}
+}
+
+func TestPasswordLoginCannotIssueAdminToken(t *testing.T) {
+	s, repo, _, _ := newTestAuth(nil)
+	hash, _ := bcrypt.GenerateFromPassword([]byte("rahasia-admin-123"), bcrypt.MinCost)
+	_ = repo.Create(&model.User{Username: "admin", Password: string(hash), Role: "admin"})
+	_ = repo.Create(&model.User{Username: "budi@example.com", Email: "budi@example.com", Password: string(hash), Role: "customer"})
+
+	if _, err := s.Login(model.LoginRequest{Username: "admin", Password: "rahasia-admin-123"}); err == nil {
+		t.Fatal("admin tidak boleh login hanya dengan password")
+	}
+	if res, err := s.Login(model.LoginRequest{Username: "budi@example.com", Password: "rahasia-admin-123"}); err != nil || res.Token == "" {
+		t.Fatalf("customer harus tetap bisa login: %v", err)
+	}
+}
+
+func TestAdminOTPRequiresGatewayOutsideDev(t *testing.T) {
+	s, _, _, _ := newTestAuth(nil)
+	s.cfg.WAGatewayURL = ""
+	if _, err := s.RequestAdminOTP(model.AdminOTPRequest{Phone: adminPhone, PIN: adminPIN}); err == nil {
+		t.Fatal("tanpa gateway di production, OTP tidak boleh dibuat")
+	}
+	if len(s.otpStore) != 0 {
+		t.Error("OTP tidak boleh tersimpan bila gagal terkirim")
+	}
+	s.cfg.AppEnv = "development"
+	s.lastRequest = map[string]time.Time{}
+	if _, err := s.RequestAdminOTP(model.AdminOTPRequest{Phone: adminPhone, PIN: adminPIN}); err != nil {
+		t.Fatalf("mode development boleh tanpa gateway: %v", err)
 	}
 }

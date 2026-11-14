@@ -29,6 +29,8 @@ services:
     restart: unless-stopped
     environment:
       GIN_MODE: release
+      APP_ENV: production
+      SENTRY_DSN: ${SENTRY_DSN:-}
       PORT: "8080"
       DB_HOST: postgres
       DB_PORT: "5432"

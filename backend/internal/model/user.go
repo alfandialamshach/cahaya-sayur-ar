@@ -31,7 +31,7 @@ type RegisterRequest struct {
 }
 
 type LoginResponse struct {
-	Token string `json:"token"`
+	Token string `json:"-"` // dikirim lewat cookie HttpOnly, bukan body
 	User  User   `json:"user"`
 }
 
@@ -51,7 +51,7 @@ type AdminVerifyOTPRequest struct {
 }
 
 type AuthResponse struct {
-	Token   string `json:"token"`
+	Token   string `json:"-"` // dikirim lewat cookie HttpOnly, bukan body
 	User    User   `json:"user"`
 	Message string `json:"message,omitempty"`
 }

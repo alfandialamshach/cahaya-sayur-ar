@@ -29,6 +29,7 @@ type AuthService interface {
 	RequestAdminOTP(req model.AdminOTPRequest) (string, error)
 	VerifyAdminOTP(req model.AdminVerifyOTPRequest) (*model.AuthResponse, error)
 	VerifyToken(tokenString string) (*jwt.MapClaims, error)
+	Profile(userID uint) (*model.User, error)
 }
 
 const (
@@ -38,6 +39,8 @@ const (
 	otpLockDuration = 15 * time.Minute
 
 	customerTokenHours = 24 * 7 // sesi pembeli 7 hari
+
+	CustomerSessionTTL = customerTokenHours * time.Hour
 )
 
 var (
@@ -93,10 +96,11 @@ func (s *authService) Login(req model.LoginRequest) (*model.LoginResponse, error
 		return nil, errors.New("email atau kata sandi tidak sesuai")
 	}
 
-	expHours := s.cfg.JWTExpirationHours
-	if user.Role == "customer" {
-		expHours = customerTokenHours
+	// Admin wajib lewat PIN + OTP WhatsApp; password saja tidak boleh menghasilkan sesi admin.
+	if user.Role != "customer" {
+		return nil, errors.New("email atau kata sandi tidak sesuai")
 	}
+	expHours := customerTokenHours
 
 	claims := jwt.MapClaims{
 		"sub":      user.ID,
@@ -319,8 +323,11 @@ func (s *authService) RequestAdminOTP(req model.AdminOTPRequest) (string, error)
 	)
 
 	if s.cfg.WAGatewayURL == "" {
-		// Mode pengembangan tanpa gateway: kode hanya muncul di log server, tidak di respons API.
-		log.Printf("[Auth] WA_GATEWAY_URL kosong. OTP admin untuk %s: %s", number, code)
+		if !s.cfg.IsDev() {
+			return "", errors.New("gateway WhatsApp belum dikonfigurasi")
+		}
+		// Hanya APP_ENV=development: kode muncul di log lokal, tidak pernah di respons API.
+		log.Printf("[Auth] (dev) WA_GATEWAY_URL kosong. OTP admin untuk %s: %s", number, code)
 	} else if ok, _, err := s.waService.SendMessage(number, waMessage); err != nil || !ok {
 		return "", errors.New("gagal mengirim OTP ke WhatsApp. Coba lagi")
 	}
@@ -420,4 +427,9 @@ func (s *authService) VerifyToken(tokenString string) (*jwt.MapClaims, error) {
 	}
 
 	return &claims, nil
+}
+
+// Profile mengambil akun dari DB agar data selalu terbaru dan akun yang sudah dihapus tidak punya sesi.
+func (s *authService) Profile(userID uint) (*model.User, error) {
+	return s.userRepo.FindByID(userID)
 }

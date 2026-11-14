@@ -13,21 +13,23 @@ import (
 // AuthMiddleware memvalidasi token JWT dan menyuntikkan data identitas & hak akses ke gin.Context
 func AuthMiddleware(cfg *config.Config) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		authHeader := c.GetHeader("Authorization")
-		if authHeader == "" {
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "Authorization header dibutuhkan (Bearer <token>)"})
-			c.Abort()
-			return
+		tokenString, ok := bearerToken(c)
+		if !ok {
+			cookie, err := c.Cookie(SessionCookie)
+			if err != nil || cookie == "" {
+				c.JSON(http.StatusUnauthorized, gin.H{"error": "Sesi tidak ditemukan. Silakan masuk."})
+				c.Abort()
+				return
+			}
+			tokenString = cookie
+			// Sesi lewat cookie dikirim otomatis oleh browser: request tulis wajib membawa header anti-CSRF.
+			if !isSafeMethod(c.Request.Method) && c.GetHeader(CSRFHeader) == "" {
+				c.JSON(http.StatusForbidden, gin.H{"error": "Header keamanan permintaan tidak ada"})
+				c.Abort()
+				return
+			}
 		}
 
-		parts := strings.Split(authHeader, " ")
-		if len(parts) != 2 || parts[0] != "Bearer" {
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "Format token tidak valid (Gunakan format: Bearer <token>)"})
-			c.Abort()
-			return
-		}
-
-		tokenString := parts[1]
 		token, err := jwt.Parse(tokenString, func(t *jwt.Token) (interface{}, error) {
 			if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
 				return nil, jwt.ErrSignatureInvalid
@@ -101,4 +103,16 @@ func RequireRole(allowedRoles ...string) gin.HandlerFunc {
 
 		c.Next()
 	}
+}
+
+func bearerToken(c *gin.Context) (string, bool) {
+	parts := strings.Split(c.GetHeader("Authorization"), " ")
+	if len(parts) != 2 || parts[0] != "Bearer" || parts[1] == "" {
+		return "", false
+	}
+	return parts[1], true
+}
+
+func isSafeMethod(m string) bool {
+	return m == http.MethodGet || m == http.MethodHead || m == http.MethodOptions
 }

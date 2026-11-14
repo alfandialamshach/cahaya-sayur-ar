@@ -21,7 +21,7 @@ func NewSettingHandler(settingService service.SettingService) *SettingHandler {
 func (h *SettingHandler) GetStoreSettings(c *gin.Context) {
 	settings, err := h.settingService.GetStoreSettings()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mengambil konfigurasi toko: " + err.Error()})
+		internalError(c, "Gagal mengambil konfigurasi toko", err)
 		return
 	}
 
@@ -32,13 +32,13 @@ func (h *SettingHandler) GetStoreSettings(c *gin.Context) {
 func (h *SettingHandler) UpdateStoreSettings(c *gin.Context) {
 	var req model.UpdateStoreSettingsRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Format request tidak valid: " + err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Format request tidak valid"})
 		return
 	}
 
 	settings, err := h.settingService.UpdateStoreSettings(req)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal update status toko: " + err.Error()})
+		internalError(c, "Gagal update status toko", err)
 		return
 	}
 

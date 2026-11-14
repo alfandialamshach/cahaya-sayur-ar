@@ -34,7 +34,7 @@ func (h *ReportHandler) GetDailySummary(c *gin.Context) {
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"success": false,
-			"message": err.Error(),
+			"message": "Gagal membuat laporan harian",
 		})
 		return
 	}
@@ -77,7 +77,7 @@ func (h *ReportHandler) SendReportWA(c *gin.Context) {
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{
 				"success": false,
-				"message": err.Error(),
+				"message": "Gagal membuat laporan harian",
 			})
 			return
 		}
@@ -89,7 +89,7 @@ func (h *ReportHandler) SendReportWA(c *gin.Context) {
 		waWebURL := h.waService.GetWhatsAppWebURL(target, message)
 		c.JSON(http.StatusOK, gin.H{
 			"success":        false,
-			"message":        err.Error(),
+			"message":        "Gagal mengirim pesan WhatsApp",
 			"whatsAppWebUrl": waWebURL,
 		})
 		return

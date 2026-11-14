@@ -34,7 +34,12 @@ type Config struct {
 	OwnerWANumber      string
 	WAGatewayURL       string
 	WAGatewayToken     string
+	AppEnv             string // "development" melonggarkan cookie Secure dan mengizinkan OTP tanpa gateway
+	SentryDSN          string
 }
+
+// IsDev: true hanya bila APP_ENV=development. Default aman = production.
+func (c *Config) IsDev() bool { return c.AppEnv == "development" }
 
 // LoadConfig membaca env. Secret wajib diisi; server berhenti bila kosong/lemah.
 func LoadConfig() *Config {
@@ -75,6 +80,8 @@ func fromEnv() (*Config, error) {
 		OwnerWANumber:  getEnv("OWNER_WA_NUMBER", ""),
 		WAGatewayURL:   getEnv("WA_GATEWAY_URL", ""),
 		WAGatewayToken: getEnv("WA_GATEWAY_TOKEN", ""),
+		AppEnv:         strings.ToLower(getEnv("APP_ENV", "production")),
+		SentryDSN:      getEnv("SENTRY_DSN", ""),
 	}
 
 	for _, p := range splitCSV(getEnv("ADMIN_ALLOWED_PHONES", "")) {

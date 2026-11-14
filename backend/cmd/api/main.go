@@ -50,7 +50,7 @@ func main() {
 	midnightScheduler.Start()
 
 	// 5. Inisialisasi Handlers
-	authHandler := handler.NewAuthHandler(authService)
+	authHandler := handler.NewAuthHandler(authService, cfg)
 	productHandler := handler.NewProductHandler(productService)
 	orderHandler := handler.NewOrderHandler(orderService)
 	promoHandler := handler.NewPromoHandler(promoService)
@@ -60,7 +60,8 @@ func main() {
 	reportHandler := handler.NewReportHandler(reportService, waService, cfg.OwnerWANumber)
 
 	// 6. Router Setup
-	r := gin.Default()
+	r := gin.New()
+	r.Use(gin.Recovery(), middleware.RequestLogger(), middleware.SecurityHeaders(cfg))
 	if err := r.SetTrustedProxies(cfg.TrustedProxies); err != nil {
 		log.Fatalf("TRUSTED_PROXIES tidak valid: %v", err)
 	}
@@ -86,6 +87,8 @@ func main() {
 		apiV1.POST("/auth/google", authLimit, authHandler.GoogleLogin)
 		apiV1.POST("/auth/admin/request-otp", authLimit, authHandler.AdminRequestOTP)
 		apiV1.POST("/auth/admin/verify-otp", authLimit, authHandler.AdminVerifyOTP)
+		apiV1.POST("/auth/logout", authHandler.Logout)
+		apiV1.GET("/auth/me", middleware.AuthMiddleware(cfg), authHandler.Me)
 
 		// === PRODUK (PUBLIC) ===
 		apiV1.GET("/products", productHandler.GetAllProducts)

@@ -25,7 +25,7 @@ func (h *ProductHandler) GetAllProducts(c *gin.Context) {
 
 	products, err := h.productService.GetAllProducts(search, category, sort)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mengambil data produk: " + err.Error()})
+		internalError(c, "Gagal mengambil data produk", err)
 		return
 	}
 
@@ -61,7 +61,7 @@ func (h *ProductHandler) GetProductBySlugOrID(c *gin.Context) {
 func (h *ProductHandler) CreateProduct(c *gin.Context) {
 	var product model.Product
 	if err := c.ShouldBindJSON(&product); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Format data produk tidak valid: " + err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Format data produk tidak valid"})
 		return
 	}
 
@@ -86,7 +86,7 @@ func (h *ProductHandler) UpdateProduct(c *gin.Context) {
 
 	var product model.Product
 	if err := c.ShouldBindJSON(&product); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Format data produk tidak valid: " + err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Format data produk tidak valid"})
 		return
 	}
 
@@ -111,7 +111,7 @@ func (h *ProductHandler) DeleteProduct(c *gin.Context) {
 	}
 
 	if err := h.productService.DeleteProduct(uint(id)); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus produk: " + err.Error()})
+		internalError(c, "Gagal menghapus produk", err)
 		return
 	}
 
