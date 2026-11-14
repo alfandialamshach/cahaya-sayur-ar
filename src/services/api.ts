@@ -7,35 +7,51 @@ import { HajatanInvoiceData } from '@/src/components/HajatanInvoiceModal';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1';
 
-function getAuthHeader(): Record<string, string> {
-  if (typeof window === 'undefined') return {};
-  const token = sessionStorage.getItem('cahaya_admin_jwt');
-  return token ? { Authorization: `Bearer ${token}` } : {};
+/**
+ * fetch ke API dengan cookie sesi (HttpOnly). Request tulis membawa header anti-CSRF yang
+ * diwajibkan backend untuk sesi berbasis cookie.
+ */
+function apiFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const method = (init.method || 'GET').toUpperCase();
+  const headers = new Headers(init.headers);
+  if (method !== 'GET' && method !== 'HEAD') headers.set('X-Requested-With', 'XMLHttpRequest');
+  return fetch(url, { ...init, headers, credentials: 'include' });
 }
 
-/**
- * Verifikasi apakah sesi JWT Admin saat ini valid dan memiliki role 'admin'
- */
-export async function verifyAdminSession(): Promise<boolean> {
-  if (typeof window === 'undefined') return false;
-  const token = sessionStorage.getItem('cahaya_admin_jwt');
-  if (!token) {
-    return false;
-  }
+export interface SessionUser {
+  id: number;
+  username: string;
+  fullName: string;
+  email: string;
+  avatar?: string;
+  googleId?: string;
+  phone?: string;
+  role: 'customer' | 'admin';
+}
+
+/** Akun dari cookie sesi saat ini, atau null bila belum masuk / sesi tidak valid. */
+export async function fetchSessionUser(): Promise<SessionUser | null> {
   try {
-    const res = await fetch(`${API_BASE_URL}/admin/auth/me`, {
-      headers: { Authorization: `Bearer ${token}` },
-      cache: 'no-store',
-    });
-    if (!res.ok) {
-      sessionStorage.removeItem('cahaya_admin_jwt');
-      return false;
-    }
-    const json = await res.json();
-    return json.data?.role === 'admin';
+    const res = await apiFetch(`${API_BASE_URL}/auth/me`, { cache: 'no-store' });
+    if (!res.ok) return null;
+    return (await res.json()).data ?? null;
   } catch {
     // Backend tidak terjangkau = sesi tidak terverifikasi (tanpa bypass offline).
-    return false;
+    return null;
+  }
+}
+
+/** Sesi admin valid hanya bila cookie sesi milik akun berperan 'admin'. */
+export async function verifyAdminSession(): Promise<boolean> {
+  return (await fetchSessionUser())?.role === 'admin';
+}
+
+/** Hapus cookie sesi di server. */
+export async function logoutSession(): Promise<void> {
+  try {
+    await apiFetch(`${API_BASE_URL}/auth/logout`, { method: 'POST' });
+  } catch {
+    // Gagal jaringan: cookie tetap kedaluwarsa sendiri sesuai masa berlakunya.
   }
 }
 
@@ -52,7 +68,7 @@ export async function fetchProductsFromBackend(
   if (category) params.set('category', category);
   if (sort) params.set('sort', sort);
 
-  const res = await fetch(`${API_BASE_URL}/products?${params.toString()}`, {
+  const res = await apiFetch(`${API_BASE_URL}/products?${params.toString()}`, {
     cache: 'no-store',
   });
   if (!res.ok) throw new Error('Gagal memuat produk dari server');
@@ -82,7 +98,7 @@ interface CheckoutOrderPayload {
  * hasilnya dikembalikan sebagai InvoiceData.
  */
 export async function submitCheckoutOrderToBackend(payload: CheckoutOrderPayload): Promise<InvoiceData> {
-  const res = await fetch(`${API_BASE_URL}/orders`, {
+  const res = await apiFetch(`${API_BASE_URL}/orders`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -130,7 +146,7 @@ export async function submitCheckoutOrderToBackend(payload: CheckoutOrderPayload
 export async function submitHajatanOrderToBackend(
   hajatan: HajatanInvoiceData
 ): Promise<HajatanInvoiceData> {
-  const res = await fetch(`${API_BASE_URL}/orders/hajatan`, {
+  const res = await apiFetch(`${API_BASE_URL}/orders/hajatan`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -163,7 +179,7 @@ export async function validatePromoCodeWithBackend(
   subtotal: number,
   items: Array<{ productId: number; category: string; price: number; quantity: number }>
 ): Promise<PromoValidationResult> {
-  const res = await fetch(`${API_BASE_URL}/promos/validate`, {
+  const res = await apiFetch(`${API_BASE_URL}/promos/validate`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ code, subtotal, items }),
@@ -185,17 +201,7 @@ export async function validatePromoCodeWithBackend(
 // 5. AUTH & DASHBOARD (ADMIN & CUSTOMER GOOGLE)
 // ==========================================
 interface AuthUserResponse {
-  token: string;
-  user: {
-    id: number;
-    username: string;
-    fullName: string;
-    email: string;
-    avatar?: string;
-    googleId?: string;
-    phone?: string;
-    role: 'customer' | 'admin';
-  };
+  user: SessionUser;
   message?: string;
 }
 
@@ -210,7 +216,7 @@ interface RegisterPayload {
  * Pendaftaran Akun Pembeli Standar (Register Form)
  */
 export async function authRegisterCustomer(payload: RegisterPayload): Promise<AuthUserResponse> {
-  const res = await fetch(`${API_BASE_URL}/auth/register`, {
+  const res = await apiFetch(`${API_BASE_URL}/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -222,10 +228,6 @@ export async function authRegisterCustomer(payload: RegisterPayload): Promise<Au
   }
 
   const json = await res.json();
-  const token = json.data?.token;
-  if (token && typeof window !== 'undefined') {
-    sessionStorage.setItem('cahaya_customer_jwt', token);
-  }
   return json.data;
 }
 
@@ -233,7 +235,7 @@ export async function authRegisterCustomer(payload: RegisterPayload): Promise<Au
  * Login Standar Pembeli (Email / No. HP & Kata Sandi)
  */
 export async function authLoginCustomer(username: string, password: string): Promise<AuthUserResponse> {
-  const res = await fetch(`${API_BASE_URL}/auth/login`, {
+  const res = await apiFetch(`${API_BASE_URL}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username, password }),
@@ -245,10 +247,6 @@ export async function authLoginCustomer(username: string, password: string): Pro
   }
 
   const json = await res.json();
-  const token = json.data?.token;
-  if (token && typeof window !== 'undefined') {
-    sessionStorage.setItem('cahaya_customer_jwt', token);
-  }
   return json.data;
 }
 
@@ -256,7 +254,7 @@ export async function authLoginCustomer(username: string, password: string): Pro
  * Login / Buat Akun Cepat Lewat Akun Google untuk Pembeli
  */
 export async function authLoginWithGoogle(idToken: string): Promise<AuthUserResponse> {
-  const res = await fetch(`${API_BASE_URL}/auth/google`, {
+  const res = await apiFetch(`${API_BASE_URL}/auth/google`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ idToken }),
@@ -268,10 +266,6 @@ export async function authLoginWithGoogle(idToken: string): Promise<AuthUserResp
   }
 
   const json = await res.json();
-  const token = json.data?.token;
-  if (token && typeof window !== 'undefined') {
-    sessionStorage.setItem('cahaya_customer_jwt', token);
-  }
   return json.data;
 }
 
@@ -282,7 +276,7 @@ export async function adminRequestPhoneOTP(phone: string, pin: string): Promise<
   success: boolean;
   message: string;
 }> {
-  const res = await fetch(`${API_BASE_URL}/auth/admin/request-otp`, {
+  const res = await apiFetch(`${API_BASE_URL}/auth/admin/request-otp`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ phone, pin }),
@@ -300,7 +294,7 @@ export async function adminRequestPhoneOTP(phone: string, pin: string): Promise<
  * Verifikasi Kode OTP Nomor Telepon Admin
  */
 export async function adminVerifyPhoneOTP(phone: string, otpCode: string): Promise<AuthUserResponse> {
-  const res = await fetch(`${API_BASE_URL}/auth/admin/verify-otp`, {
+  const res = await apiFetch(`${API_BASE_URL}/auth/admin/verify-otp`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ phone, otpCode }),
@@ -312,10 +306,6 @@ export async function adminVerifyPhoneOTP(phone: string, otpCode: string): Promi
   }
 
   const json = await res.json();
-  const token = json.data?.token;
-  if (token && typeof window !== 'undefined') {
-    sessionStorage.setItem('cahaya_admin_jwt', token);
-  }
   return json.data;
 }
 
@@ -326,12 +316,10 @@ export async function adminFetchOrders(status = '', search = ''): Promise<OrderR
 
   // Ambil kedua jenis order: checkout & hajatan
   const [checkoutRes, hajatanRes] = await Promise.all([
-    fetch(`${API_BASE_URL}/admin/orders?${params.toString()}`, {
-      headers: getAuthHeader(),
+    apiFetch(`${API_BASE_URL}/admin/orders?${params.toString()}`, {
       cache: 'no-store',
     }),
-    fetch(`${API_BASE_URL}/admin/orders/hajatan?${params.toString()}`, {
-      headers: getAuthHeader(),
+    apiFetch(`${API_BASE_URL}/admin/orders/hajatan?${params.toString()}`, {
       cache: 'no-store',
     }),
   ]);
@@ -412,11 +400,10 @@ export async function adminUpdateOrderStatus(
       ? `${API_BASE_URL}/admin/orders/hajatan/${id}/status`
       : `${API_BASE_URL}/admin/orders/${id}/status`;
 
-  const res = await fetch(url, {
+  const res = await apiFetch(url, {
     method: 'PATCH',
     headers: {
       'Content-Type': 'application/json',
-      ...getAuthHeader(),
     },
     body: JSON.stringify({ status }),
   });
@@ -433,20 +420,18 @@ export async function adminDeleteOrder(
       ? `${API_BASE_URL}/admin/orders/hajatan/${id}`
       : `${API_BASE_URL}/admin/orders/${id}`;
 
-  const res = await fetch(url, {
+  const res = await apiFetch(url, {
     method: 'DELETE',
-    headers: getAuthHeader(),
   });
 
   return res.ok;
 }
 
 export async function adminCreateProduct(product: Partial<Product>): Promise<Product | null> {
-  const res = await fetch(`${API_BASE_URL}/admin/products`, {
+  const res = await apiFetch(`${API_BASE_URL}/admin/products`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      ...getAuthHeader(),
     },
     body: JSON.stringify(product),
   });
@@ -456,11 +441,10 @@ export async function adminCreateProduct(product: Partial<Product>): Promise<Pro
 }
 
 export async function adminUpdateProduct(id: number, product: Partial<Product>): Promise<Product | null> {
-  const res = await fetch(`${API_BASE_URL}/admin/products/${id}`, {
+  const res = await apiFetch(`${API_BASE_URL}/admin/products/${id}`, {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
-      ...getAuthHeader(),
     },
     body: JSON.stringify(product),
   });
@@ -470,9 +454,8 @@ export async function adminUpdateProduct(id: number, product: Partial<Product>):
 }
 
 export async function adminDeleteProduct(id: number): Promise<boolean> {
-  const res = await fetch(`${API_BASE_URL}/admin/products/${id}`, {
+  const res = await apiFetch(`${API_BASE_URL}/admin/products/${id}`, {
     method: 'DELETE',
-    headers: getAuthHeader(),
   });
   return res.ok;
 }
@@ -509,8 +492,7 @@ export interface DailySummaryReport {
 
 export async function adminFetchDailySummary(phone?: string): Promise<DailySummaryReport | null> {
   const query = phone ? `?phone=${encodeURIComponent(phone)}` : '';
-  const res = await fetch(`${API_BASE_URL}/admin/reports/daily-summary${query}`, {
-    headers: getAuthHeader(),
+  const res = await apiFetch(`${API_BASE_URL}/admin/reports/daily-summary${query}`, {
     cache: 'no-store',
   });
   if (!res.ok) return null;
@@ -522,11 +504,10 @@ export async function adminSendDailySummaryWA(
   targetNumber?: string,
   message?: string
 ): Promise<{ success: boolean; message: string; whatsAppWebUrl?: string }> {
-  const res = await fetch(`${API_BASE_URL}/admin/reports/send-wa`, {
+  const res = await apiFetch(`${API_BASE_URL}/admin/reports/send-wa`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      ...getAuthHeader(),
     },
     body: JSON.stringify({ targetNumber, message }),
   });
@@ -545,7 +526,7 @@ export async function adminSendDailySummaryWA(
 // 6. DATA MASTER DINAMIS (KATEGORI, PROMO, MITRA, STATUS TOKO)
 // ==========================================
 async function getList<T>(path: string): Promise<T[]> {
-  const res = await fetch(`${API_BASE_URL}${path}`, { cache: 'no-store' });
+  const res = await apiFetch(`${API_BASE_URL}${path}`, { cache: 'no-store' });
   if (!res.ok) throw new Error(`Gagal memuat ${path}`);
   const json = await res.json();
   return Array.isArray(json.data) ? json.data : [];
@@ -562,7 +543,7 @@ interface StoreSettingsData {
 }
 
 export async function fetchStoreSettingsFromBackend(): Promise<StoreSettingsData> {
-  const res = await fetch(`${API_BASE_URL}/settings/store`, { cache: 'no-store' });
+  const res = await apiFetch(`${API_BASE_URL}/settings/store`, { cache: 'no-store' });
   if (!res.ok) throw new Error('Gagal memuat status toko');
   const json = await res.json();
   return json.data;
@@ -570,9 +551,9 @@ export async function fetchStoreSettingsFromBackend(): Promise<StoreSettingsData
 
 // Request admin generik: melempar Error berisi pesan dari server bila gagal.
 async function adminRequest(method: string, path: string, body?: unknown): Promise<void> {
-  const res = await fetch(`${API_BASE_URL}/admin${path}`, {
+  const res = await apiFetch(`${API_BASE_URL}/admin${path}`, {
     method,
-    headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+    headers: { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!res.ok) {

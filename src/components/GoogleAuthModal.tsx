@@ -68,7 +68,7 @@ export default function GoogleAuthModal({ isOpen, onClose, onSuccess }: GoogleAu
         phone: res.user.phone,
         role: 'customer',
       };
-      login(customerUser, res.token);
+      login(customerUser);
       saveProfile({
         fullName: customerUser.fullName,
         whatsapp: existingProfile?.whatsapp || customerUser.phone || '',

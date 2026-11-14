@@ -59,6 +59,7 @@ import {
   adminFetchDailySummary,
   adminSendDailySummaryWA,
   verifyAdminSession,
+  logoutSession,
   DailySummaryReport
 } from '@/src/services/api';
 import { formatRupiah } from '@/src/utils/format';
@@ -385,11 +386,7 @@ export default function AdminPage() {
 
   // Check auth session
   useEffect(() => {
-    if (sessionStorage.getItem('cahaya_admin_jwt')) {
-      verifyAdminSession().then((isValid) => {
-        setIsAuthenticated(isValid);
-      });
-    }
+    verifyAdminSession().then(setIsAuthenticated);
   }, []);
 
   // Fetch Products
@@ -419,7 +416,7 @@ export default function AdminPage() {
 
   const handleLogout = () => {
     setIsAuthenticated(false);
-    sessionStorage.removeItem('cahaya_admin_jwt');
+    void logoutSession();
     setPinInput('');
     setOtpInput('');
     setLoginStep('credentials');

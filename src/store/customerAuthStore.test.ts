@@ -13,16 +13,13 @@ const user = {
 beforeEach(() => {
   sessionStorage.clear();
   localStorage.clear();
-  useCustomerAuthStore.setState({ customer: null, token: null, isAuthenticated: false });
+  useCustomerAuthStore.setState({ customer: null, isAuthenticated: false, isHydrated: false });
 });
 afterEach(() => vi.restoreAllMocks());
 
 describe('authLoginWithGoogle', () => {
-  it('mengirim idToken ke /auth/google dan menyimpan token sesi', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({ data: { token: 'jwt-sesi', user } }),
-    });
+  it('mengirim idToken ke /auth/google dengan cookie dan tidak menyimpan token di storage', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ data: { user } }) });
     vi.stubGlobal('fetch', fetchMock);
 
     const res = await authLoginWithGoogle('id-token-google');
@@ -30,27 +27,47 @@ describe('authLoginWithGoogle', () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toMatch(/\/auth\/google$/);
     expect(init.method).toBe('POST');
+    expect(init.credentials).toBe('include');
+    expect(new Headers(init.headers).get('X-Requested-With')).toBe('XMLHttpRequest');
     expect(JSON.parse(init.body)).toEqual({ idToken: 'id-token-google' });
     expect(res.user.email).toBe('siti@example.com');
-    expect(sessionStorage.getItem('cahaya_customer_jwt')).toBe('jwt-sesi');
+    expect(sessionStorage.length + localStorage.length).toBe(0);
   });
 
-  it('melempar pesan server dan tidak menyimpan token bila ditolak', async () => {
+  it('melempar pesan server bila ditolak', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: 'token Google tidak valid' }) }));
     await expect(authLoginWithGoogle('palsu')).rejects.toThrow('token Google tidak valid');
-    expect(sessionStorage.getItem('cahaya_customer_jwt')).toBeNull();
   });
 });
 
 describe('useCustomerAuthStore', () => {
-  it('login menyimpan sesi, logout menghapusnya', () => {
-    useCustomerAuthStore.getState().login(user, 'jwt-sesi');
-    expect(useCustomerAuthStore.getState()).toMatchObject({ isAuthenticated: true, token: 'jwt-sesi' });
+  it('login mengisi sesi di memori saja, logout menghapusnya dan memanggil server', () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal('fetch', fetchMock);
+
+    useCustomerAuthStore.getState().login(user);
+    expect(useCustomerAuthStore.getState()).toMatchObject({ isAuthenticated: true });
     expect(useCustomerAuthStore.getState().customer?.fullName).toBe('Siti');
-    expect(sessionStorage.getItem('cahaya_customer_jwt')).toBe('jwt-sesi');
+    expect(sessionStorage.length + localStorage.length).toBe(0);
 
     useCustomerAuthStore.getState().logout();
-    expect(useCustomerAuthStore.getState()).toMatchObject({ isAuthenticated: false, customer: null, token: null });
-    expect(sessionStorage.getItem('cahaya_customer_jwt')).toBeNull();
+    expect(useCustomerAuthStore.getState()).toMatchObject({ isAuthenticated: false, customer: null });
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/auth\/logout$/);
+  });
+
+  it('hydrate memulihkan sesi pembeli dari cookie, mengabaikan cookie admin atau sesi kosong', async () => {
+    const mock = (body: unknown, ok = true) => vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok, json: async () => ({ data: body }) }));
+
+    mock(user);
+    await useCustomerAuthStore.getState().hydrate();
+    expect(useCustomerAuthStore.getState()).toMatchObject({ isAuthenticated: true, isHydrated: true });
+
+    mock({ ...user, role: 'admin' });
+    await useCustomerAuthStore.getState().hydrate();
+    expect(useCustomerAuthStore.getState()).toMatchObject({ isAuthenticated: false, customer: null, isHydrated: true });
+
+    mock(null, false);
+    await useCustomerAuthStore.getState().hydrate();
+    expect(useCustomerAuthStore.getState().isAuthenticated).toBe(false);
   });
 });

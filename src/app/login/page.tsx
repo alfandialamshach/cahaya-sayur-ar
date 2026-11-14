@@ -62,7 +62,7 @@ function LoginContent() {
     setLoading(true);
     try {
       const res = await authLoginCustomer(loginEmail.trim(), loginPassword);
-      if (res && res.user && res.token) {
+      if (res && res.user) {
         const loggedUser: CustomerUser = {
           id: res.user.id,
           username: res.user.username,
@@ -74,7 +74,7 @@ function LoginContent() {
           role: 'customer',
         };
 
-        login(loggedUser, res.token);
+        login(loggedUser);
         saveProfile({
           fullName: loggedUser.fullName,
           whatsapp: loggedUser.phone || '',
@@ -114,7 +114,7 @@ function LoginContent() {
         phone: registerPhone.trim(),
       });
 
-      if (res && res.user && res.token) {
+      if (res && res.user) {
         const newUser: CustomerUser = {
           id: res.user.id,
           username: res.user.username,
@@ -126,7 +126,7 @@ function LoginContent() {
           role: 'customer',
         };
 
-        login(newUser, res.token);
+        login(newUser);
         saveProfile({
           fullName: newUser.fullName,
           whatsapp: newUser.phone || registerPhone.trim(),
