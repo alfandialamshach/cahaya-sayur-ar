@@ -77,6 +77,7 @@ export default function CartPage() {
   };
 
   const handleClearCart = () => {
+    if (!window.confirm('Kosongkan semua isi keranjang?')) return;
     clearCart();
     showToast('Keranjang belanja telah dikosongkan.', 'info');
   };
