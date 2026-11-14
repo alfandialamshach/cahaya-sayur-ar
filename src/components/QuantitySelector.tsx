@@ -20,14 +20,14 @@ export default function QuantitySelector({
   size = 'md',
 }: QuantitySelectorProps) {
   const sizeClasses = {
-    sm: 'h-8 text-xs',
-    md: 'h-10 text-sm',
+    sm: 'h-11 sm:h-8 text-xs',
+    md: 'h-11 sm:h-10 text-sm',
     lg: 'h-12 text-base',
   };
 
   const btnWidthClass = {
-    sm: 'w-8',
-    md: 'w-10',
+    sm: 'w-11 sm:w-8',
+    md: 'w-11 sm:w-10',
     lg: 'w-12',
   };
 

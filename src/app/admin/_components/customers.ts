@@ -1,4 +1,4 @@
-import type { OrderRecord } from '@/src/store/orderStore';
+import type { OrderRecord } from '@/src/types/order';
 
 export interface CustomerRow {
   name: string;

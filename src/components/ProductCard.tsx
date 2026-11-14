@@ -124,7 +124,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           </div>
 
           {/* Title */}
-          <Link href={`/produk/${product.slug}`} className="block group-hover:text-emerald-700 transition-colors">
+          <Link href={`/produk/${product.slug}`} className="block py-1.5 -my-1.5 group-hover:text-emerald-700 transition-colors">
             <h3 className="font-bold text-slate-900 text-sm sm:text-base line-clamp-2 leading-snug">
               {product.name}
             </h3>

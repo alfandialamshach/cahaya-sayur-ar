@@ -54,3 +54,33 @@ describe('submitCheckoutOrderToBackend', () => {
     await expect(submitCheckoutOrderToBackend(payload)).rejects.toThrow('stok Bayam tidak mencukupi');
   });
 });
+
+describe('fetchMyOrders', () => {
+  it('memetakan pesanan checkout dan hajatan, terbaru dulu, dengan cookie sesi', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: {
+          orders: [{ id: 'CS-AR-1', createdAt: '2026-11-10T07:00:00Z', status: 'PENDING', fullName: 'Siti', whatsapp: '0812', address: 'A', grandTotal: 20000, promoDiscount: 500, items: [] }],
+          hajatan: [{ id: 'HAJATAN-1', createdAt: '2026-11-12T07:00:00Z', status: 'DIPROSES', fullName: 'Siti', whatsapp: '0812', eventType: 'Hajatan', eventDate: '2026-12-01', address: 'A', requestDetails: '10 kg' }],
+        },
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const { fetchMyOrders } = await import('./api');
+    const list = await fetchMyOrders();
+
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/account\/orders$/);
+    expect(fetchMock.mock.calls[0][1].credentials).toBe('include');
+    expect(list.map((o) => o.id)).toEqual(['HAJATAN-1', 'CS-AR-1']);
+    expect(list[1].checkoutData?.discountAmount).toBe(500);
+    expect(list[0].hajatanData?.requestId).toBe('HAJATAN-1');
+  });
+
+  it('melempar error bila server menolak (mis. sesi habis)', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, json: async () => ({}) }));
+    const { fetchMyOrders } = await import('./api');
+    await expect(fetchMyOrders()).rejects.toThrow();
+  });
+});

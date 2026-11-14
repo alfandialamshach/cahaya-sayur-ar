@@ -1,7 +1,7 @@
 import { Product, CategoryInfo } from '@/src/types/product';
 import type { Partner } from '@/src/store/partnerStore';
 import type { PromoCode, PromoValidationResult } from '@/src/store/promoStore';
-import { OrderRecord } from '@/src/store/orderStore';
+import type { OrderRecord } from '@/src/types/order';
 import { InvoiceData } from '@/src/components/InvoiceModal';
 import { HajatanInvoiceData } from '@/src/components/HajatanInvoiceModal';
 
@@ -309,6 +309,64 @@ export async function adminVerifyPhoneOTP(phone: string, otpCode: string): Promi
   return json.data;
 }
 
+// ---- Pemetaan respons pesanan server -> OrderRecord (dipakai admin dan riwayat pembeli) ----
+/* eslint-disable @typescript-eslint/no-explicit-any */
+function toCheckoutRecord(item: any): OrderRecord {
+  return {
+    id: item.id,
+    type: 'checkout',
+    createdAt: item.createdAt,
+    status: item.status,
+    checkoutData: {
+      orderId: item.id,
+      date: item.createdAt,
+      fullName: item.fullName,
+      whatsapp: item.whatsapp,
+      address: item.address,
+      subDistrict: item.subDistrict,
+      city: item.city,
+      deliveryTime: item.deliveryTime,
+      paymentMethod: item.paymentMethod,
+      shippingZoneName: item.shippingZoneName,
+      baseShippingFee: item.baseShippingFee,
+      freeShippingSubsidy: item.freeShippingSubsidy,
+      netShippingFee: item.netShippingFee,
+      subtotal: item.subtotal,
+      discountAmount: item.promoDiscount || 0,
+      grandTotal: item.grandTotal,
+      notes: item.notes,
+      items: item.items || [],
+    },
+  };
+}
+
+function toHajatanRecord(item: any): OrderRecord {
+  return {
+    id: item.id,
+    type: 'hajatan',
+    createdAt: item.createdAt,
+    status: item.status,
+    hajatanData: {
+      requestId: item.id,
+      date: item.createdAt,
+      fullName: item.fullName,
+      whatsapp: item.whatsapp,
+      eventType: item.eventType,
+      eventDate: item.eventDate,
+      eventTime: item.eventTime,
+      budget: item.budget,
+      address: item.address,
+      requestDetails: item.requestDetails,
+      notes: item.notes,
+    },
+  };
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
+function sortNewestFirst(orders: OrderRecord[]): OrderRecord[] {
+  return orders.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+}
+
 export async function adminFetchOrders(status = '', search = ''): Promise<OrderRecord[]> {
   const params = new URLSearchParams();
   if (status && status !== 'ALL') params.set('status', status);
@@ -325,69 +383,22 @@ export async function adminFetchOrders(status = '', search = ''): Promise<OrderR
   ]);
 
   const orders: OrderRecord[] = [];
-
-  if (checkoutRes.ok) {
-    const json = await checkoutRes.json();
-    const list = json.data || [];
-    for (const item of list) {
-      orders.push({
-        id: item.id,
-        type: 'checkout',
-        createdAt: item.createdAt,
-        status: item.status,
-        checkoutData: {
-          orderId: item.id,
-          date: item.createdAt,
-          fullName: item.fullName,
-          whatsapp: item.whatsapp,
-          address: item.address,
-          subDistrict: item.subDistrict,
-          city: item.city,
-          deliveryTime: item.deliveryTime,
-          paymentMethod: item.paymentMethod,
-          shippingZoneName: item.shippingZoneName,
-          baseShippingFee: item.baseShippingFee,
-          freeShippingSubsidy: item.freeShippingSubsidy,
-          netShippingFee: item.netShippingFee,
-          subtotal: item.subtotal,
-          grandTotal: item.grandTotal,
-          notes: item.notes,
-          items: item.items || [],
-        },
-      });
-    }
-  }
-
-  if (hajatanRes.ok) {
-    const json = await hajatanRes.json();
-    const list = json.data || [];
-    for (const item of list) {
-      orders.push({
-        id: item.id,
-        type: 'hajatan',
-        createdAt: item.createdAt,
-        status: item.status,
-        hajatanData: {
-          requestId: item.id,
-          date: item.createdAt,
-          fullName: item.fullName,
-          whatsapp: item.whatsapp,
-          eventType: item.eventType,
-          eventDate: item.eventDate,
-          eventTime: item.eventTime,
-          budget: item.budget,
-          address: item.address,
-          requestDetails: item.requestDetails,
-          notes: item.notes,
-        },
-      });
-    }
-  }
+  if (checkoutRes.ok) orders.push(...((await checkoutRes.json()).data || []).map(toCheckoutRecord));
+  if (hajatanRes.ok) orders.push(...((await hajatanRes.json()).data || []).map(toHajatanRecord));
 
   // Sort urut waktu terbaru
-  return orders.sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-  );
+  return sortNewestFirst(orders);
+}
+
+/** Riwayat pesanan akun yang sedang masuk (dari server; tidak disimpan di browser). */
+export async function fetchMyOrders(): Promise<OrderRecord[]> {
+  const res = await apiFetch(`${API_BASE_URL}/account/orders`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('Gagal memuat riwayat pesanan');
+  const data = (await res.json()).data || {};
+  return sortNewestFirst([
+    ...(data.orders || []).map(toCheckoutRecord),
+    ...(data.hajatan || []).map(toHajatanRecord),
+  ]);
 }
 
 export async function adminUpdateOrderStatus(

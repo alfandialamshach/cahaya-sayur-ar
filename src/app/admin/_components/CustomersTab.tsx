@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { useToastStore } from '@/src/store/toastStore';
-import type { OrderRecord } from '@/src/store/orderStore';
+import type { OrderRecord } from '@/src/types/order';
 import { useHydrated } from '@/src/hooks/useHydrated';
 import { Search, Download, FileText, PhoneCall, Users } from 'lucide-react';
 import { formatRupiah } from '@/src/utils/format';

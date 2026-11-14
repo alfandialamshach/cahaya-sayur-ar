@@ -29,7 +29,6 @@ import {
   Printer
 } from 'lucide-react';
 
-import { useOrderStore } from '@/src/store/orderStore';
 import { useUserProfileStore } from '@/src/store/userProfileStore';
 import { fetchProductsFromBackend, submitCheckoutOrderToBackend, validatePromoCodeWithBackend } from '@/src/services/api';
 import { formatRupiah } from '@/src/utils/format';
@@ -46,7 +45,6 @@ function CheckoutContent() {
   const [hasAutoFilled, setHasAutoFilled] = useState(false);
 
   // Riwayat pesanan di perangkat ini (hanya setelah server mengonfirmasi) & User Profile Store
-  const addCheckoutOrder = useOrderStore((state) => state.addCheckoutOrder);
   const { profile, saveProfile } = useUserProfileStore();
   const { customer, isAuthenticated: isCustomerLoggedIn } = useCustomerAuthStore();
   const [isGoogleModalOpen, setIsGoogleModalOpen] = useState(false);
@@ -186,7 +184,6 @@ function CheckoutContent() {
 
     setOrderId(invoiceData.orderId);
     setCurrentInvoice(invoiceData);
-    addCheckoutOrder(invoiceData);
     setOrderSuccess(true);
     setLoading(false);
     clearCart();
@@ -199,10 +196,10 @@ function CheckoutContent() {
     const shippingDesc = inv
       ? (inv.netShippingFee === 0
         ? '100% GRATIS ONGKIR'
-        : `Kelebihan Ongkir Area (${formatRupiah(inv.netShippingFee)})`)
+        : `Ongkir ${formatRupiah(inv.netShippingFee)}`)
       : (shippingCalc.isEligibleForFreeShipping
         ? (shippingCalc.excessShippingFee > 0
-          ? `Subsidi Rp 10.000 (Kelebihan Ongkir Area: ${formatRupiah(shippingCalc.excessShippingFee)})`
+          ? `Subsidi Rp 10.000, sisa ongkir ${formatRupiah(shippingCalc.excessShippingFee)}`
           : '100% GRATIS ONGKIR')
         : `Ongkir Normal (${formatRupiah(shippingCalc.baseFee)})`);
 
@@ -400,11 +397,14 @@ function CheckoutContent() {
                 >
                   {SHIPPING_ZONES.map((zone) => (
                     <option key={zone.id} value={zone.id}>
-                      {zone.name} (Tarif Ongkir Normal: {formatRupiah(zone.baseFee)})
+                      {zone.name}
                     </option>
                   ))}
                 </select>
               </div>
+              <p className="text-xs font-bold text-slate-800">
+                {shippingCalc.zone.name} · tarif normal {formatRupiah(shippingCalc.zone.baseFee)}
+              </p>
               <p className="text-[11px] text-slate-500">
                 {shippingCalc.zone.description}
               </p>
@@ -712,7 +712,7 @@ function CheckoutContent() {
                     <span className="font-bold text-slate-900">{formatRupiah(shippingCalc.netShippingFee)}</span>
                     {shippingCalc.excessShippingFee > 0 && (
                       <div className="text-[10px] font-bold text-amber-700">
-                        (Kelebihan Ongkir Area)
+                        (sisa ongkir setelah subsidi)
                       </div>
                     )}
                   </div>
@@ -795,8 +795,8 @@ function CheckoutContent() {
                 <span>Status Ongkir:</span>
                 <strong className="text-emerald-800">
                   {currentInvoice
-                    ? (currentInvoice.netShippingFee === 0 ? 'Gratis Ongkir' : `Kelebihan Ongkir ${formatRupiah(currentInvoice.netShippingFee)}`)
-                    : (shippingCalc.netShippingFee === 0 ? 'Gratis Ongkir' : `Kelebihan Ongkir ${formatRupiah(shippingCalc.netShippingFee)}`)}
+                    ? (currentInvoice.netShippingFee === 0 ? 'Gratis Ongkir' : `Ongkir ${formatRupiah(currentInvoice.netShippingFee)}`)
+                    : (shippingCalc.netShippingFee === 0 ? 'Gratis Ongkir' : `Ongkir ${formatRupiah(shippingCalc.netShippingFee)}`)}
                 </strong>
               </div>
               <div className="flex justify-between">

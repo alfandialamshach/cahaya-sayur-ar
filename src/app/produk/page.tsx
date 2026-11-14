@@ -113,7 +113,7 @@ function ProductCatalogContent() {
         <SearchBar
           value={searchQuery}
           onChange={setSearchQuery}
-          placeholder="Cari berdasarkan nama produk, contoh: Bayam, Wortel, Tomat..."
+          placeholder="Cari nama produk (mis. Bayam)"
         />
 
         {/* Category Pills & Sort Select */}

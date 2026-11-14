@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import SafeImage from '@/src/components/SafeImage';
 import { useCustomerAuthStore } from '@/src/store/customerAuthStore';
-import { useOrderStore, OrderRecord } from '@/src/store/orderStore';
+import type { OrderRecord } from '@/src/types/order';
+import { fetchMyOrders } from '@/src/services/api';
 import { useHydrated } from '@/src/hooks/useHydrated';
 import GoogleAuthModal from '@/src/components/GoogleAuthModal';
 import InvoiceModal, { InvoiceData } from '@/src/components/InvoiceModal';
@@ -25,27 +26,29 @@ import {
 export default function PesananSayaPage() {
   const isHydrated = useHydrated();
   const { customer, isAuthenticated } = useCustomerAuthStore();
-  const { orders, updateOrderStatus } = useOrderStore();
+  const [customerOrders, setCustomerOrders] = useState<OrderRecord[]>([]);
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [isGoogleModalOpen, setIsGoogleModalOpen] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceData | null>(null);
   const [isInvoiceOpen, setIsInvoiceOpen] = useState(false);
 
-  // Segarkan status pesanan yang belum final dari server (nomor WA pemesan jadi kunci akses).
+  // Riwayat dimuat dari server untuk akun yang sedang masuk; tidak ada data pesanan di browser.
+  const loadOrders = useCallback(async () => {
+    setLoadState('loading');
+    try {
+      setCustomerOrders(await fetchMyOrders());
+      setLoadState('ready');
+    } catch {
+      setLoadState('error');
+    }
+  }, []);
+
   useEffect(() => {
-    if (!isHydrated) return;
-    const api = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1';
-    orders
-      .filter((o) => o.checkoutData && o.status !== 'SELESAI' && o.status !== 'DIBATALKAN')
-      .forEach((o) => {
-        const wa = encodeURIComponent(o.checkoutData!.whatsapp);
-        fetch(`${api}/orders/${encodeURIComponent(o.id)}?whatsapp=${wa}`, { cache: 'no-store' })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((j) => {
-            if (j?.data?.status && j.data.status !== o.status) updateOrderStatus(o.id, j.data.status);
-          })
-          .catch(() => {});
-      });
-  }, [isHydrated, orders, updateOrderStatus]);
+    if (isHydrated && isAuthenticated) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      void loadOrders();
+    }
+  }, [isHydrated, isAuthenticated, loadOrders]);
 
   if (!isHydrated) {
     return (
@@ -54,23 +57,6 @@ export default function PesananSayaPage() {
       </div>
     );
   }
-
-  // Filter pesanan khusus milik akun pembeli yang sedang login (Role Customer)
-  const customerOrders = orders.filter((order) => {
-    if (!customer) return false;
-    if (order.checkoutData) {
-      const orderName = order.checkoutData.fullName.trim().toLowerCase();
-      const customerName = customer.fullName.trim().toLowerCase();
-      const orderPhone = order.checkoutData.whatsapp.replace(/[^0-9]/g, '');
-      const customerPhone = customer.phone ? customer.phone.replace(/[^0-9]/g, '') : '';
-
-      const matchName = orderName.length > 0 && customerName.length > 0 && (orderName === customerName || orderName.includes(customerName) || customerName.includes(orderName));
-      const matchPhone = customerPhone.length >= 8 && orderPhone.length >= 8 && (orderPhone.endsWith(customerPhone.slice(-8)) || customerPhone.endsWith(orderPhone.slice(-8)));
-
-      return matchName || matchPhone;
-    }
-    return false;
-  });
 
   const getStatusBadge = (status: OrderRecord['status']) => {
     switch (status) {
@@ -222,11 +208,27 @@ export default function PesananSayaPage() {
                   <p className="text-xs text-slate-500">Semua pesanan sayur segar Anda yang tercatat di toko</p>
                 </div>
                 <span className="text-xs font-bold text-slate-500 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-sm">
-                  {customerOrders.length} Pesanan
+                  {loadState === 'ready' ? customerOrders.length : '–'} Pesanan
                 </span>
               </div>
 
-              {customerOrders.length === 0 ? (
+              {loadState === 'loading' ? (
+                <div role="status" className="bg-white rounded-3xl p-10 text-center border border-slate-200 text-sm font-semibold text-slate-500">
+                  Memuat riwayat pesanan...
+                </div>
+              ) : loadState === 'error' ? (
+                <div role="alert" className="bg-white rounded-3xl p-10 text-center border border-rose-200 space-y-3">
+                  <h3 className="text-base font-bold text-slate-800">Riwayat Pesanan Gagal Dimuat</h3>
+                  <p className="text-xs text-slate-500">Periksa koneksi internet Anda lalu coba lagi.</p>
+                  <button
+                    type="button"
+                    onClick={() => void loadOrders()}
+                    className="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs px-5 py-3 rounded-xl shadow-md transition-all cursor-pointer"
+                  >
+                    Coba Lagi
+                  </button>
+                </div>
+              ) : customerOrders.length === 0 ? (
                 /* Empty state */
                 <div className="bg-white rounded-3xl p-10 text-center border border-slate-200 space-y-4">
                   <div className="w-16 h-16 bg-emerald-50 rounded-2xl mx-auto flex items-center justify-center text-emerald-700">
@@ -234,7 +236,7 @@ export default function PesananSayaPage() {
                   </div>
                   <h3 className="text-base font-bold text-slate-800">Belum Ada Riwayat Pesanan</h3>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                    Yuk pilih sayuran segar, bumbu dapur, atau kebutuhan harian Anda sekarang. Panen segar siap antar subuh besok!
+                    Pesanan yang dibuat saat Anda masuk akan muncul di sini. Pesanan tanpa akun bisa dilacak lewat menu Lacak Pesanan.
                   </p>
                   <Link
                     href="/produk"

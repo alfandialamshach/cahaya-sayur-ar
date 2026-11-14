@@ -17,12 +17,10 @@ import Button from '@/src/components/Button';
 import HajatanInvoiceModal, { HajatanInvoiceData } from '@/src/components/HajatanInvoiceModal';
 import HajatanEstimator from '@/src/components/HajatanEstimator';
 
-import { useOrderStore } from '@/src/store/orderStore';
 import { submitHajatanOrderToBackend } from '@/src/services/api';
 
 export default function PesananHajatanPage() {
   const showToast = useToastStore((state) => state.showToast);
-  const addHajatanOrder = useOrderStore((state) => state.addHajatanOrder);
 
   const [fullName, setFullName] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
@@ -85,7 +83,6 @@ export default function PesananHajatanPage() {
     }
 
     setCurrentInvoice(saved);
-    addHajatanOrder(saved);
     setIsInvoiceOpen(true);
     showToast(`Nota Request ${saved.requestId} berhasil dibuat! Silakan tinjau & kirim ke WhatsApp.`, 'success');
   };

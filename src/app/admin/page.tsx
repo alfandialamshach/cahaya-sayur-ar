@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { Product } from '@/src/types/product';
 import { useToastStore } from '@/src/store/toastStore';
-import type { OrderRecord } from '@/src/store/orderStore';
+import type { OrderRecord } from '@/src/types/order';
 import { usePromoStore } from '@/src/store/promoStore';
 import { useHydrated } from '@/src/hooks/useHydrated';
 import { ShieldCheck, LogOut, Package, Tag, ArrowLeft, FileText, Users, Handshake, MessageSquare } from 'lucide-react';

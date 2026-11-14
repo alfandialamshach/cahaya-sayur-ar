@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { useToastStore } from '@/src/store/toastStore';
-import type { OrderRecord } from '@/src/store/orderStore';
+import type { OrderRecord } from '@/src/types/order';
 import { useHydrated } from '@/src/hooks/useHydrated';
 import InvoiceModal, { InvoiceData } from '@/src/components/InvoiceModal';
 import HajatanInvoiceModal, { HajatanInvoiceData } from '@/src/components/HajatanInvoiceModal';
