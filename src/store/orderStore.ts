@@ -17,9 +17,11 @@ interface OrderStoreState {
   addCheckoutOrder: (invoice: InvoiceData) => void;
   addHajatanOrder: (hajatan: HajatanInvoiceData) => void;
   updateOrderStatus: (id: string, status: OrderRecord['status']) => void;
+  clearOrders: () => void;
 }
 
-// Riwayat pesanan milik pembeli di perangkat ini (hanya pesanan yang sudah dikonfirmasi server).
+// Riwayat pesanan sesi ini (hanya pesanan yang sudah dikonfirmasi server). Memuat nama/alamat/WA pembeli,
+// jadi disimpan di sessionStorage dan dihapus saat logout, bukan localStorage.
 export const useOrderStore = create<OrderStoreState>()(
   persist(
     (set, get) => ({
@@ -57,10 +59,11 @@ export const useOrderStore = create<OrderStoreState>()(
         set({ orders: updated });
       },
 
+      clearOrders: () => set({ orders: [] }),
     }),
     {
       name: 'cahaya_order_history',
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => sessionStorage),
     }
   )
 );

@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 import { fetchSessionUser, logoutSession, type SessionUser } from '@/src/services/api';
+import { useUserProfileStore } from '@/src/store/userProfileStore';
+import { useOrderStore } from '@/src/store/orderStore';
 
 export type CustomerUser = SessionUser;
 
@@ -28,6 +30,9 @@ export const useCustomerAuthStore = create<CustomerAuthState>()((set) => ({
   login: (user) => set({ customer: user, isAuthenticated: true, isHydrated: true }),
   logout: () => {
     void logoutSession();
+    // Data pribadi di perangkat ikut dihapus saat keluar.
+    useUserProfileStore.getState().clearProfile();
+    useOrderStore.getState().clearOrders();
     set({ customer: null, isAuthenticated: false });
   },
   updatePhone: (phone) =>
