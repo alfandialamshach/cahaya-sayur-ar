@@ -1,6 +1,14 @@
 import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
 import { CartItem } from '@/src/types/product';
+import { runMutation } from '@/src/store/mutation';
+import { formatRupiah } from '@/src/utils/format';
+import {
+  fetchPromosFromBackend,
+  adminCreatePromo,
+  adminUpdatePromo,
+  adminTogglePromo,
+  adminDeletePromo,
+} from '@/src/services/api';
 
 export interface PromoCode {
   id: string;
@@ -25,91 +33,40 @@ export interface PromoValidationResult {
 
 interface PromoStoreState {
   promos: PromoCode[];
-  addPromoCode: (promo: Omit<PromoCode, 'id'>) => void;
-  updatePromoCode: (id: string, updated: Partial<PromoCode>) => void;
-  deletePromoCode: (id: string) => void;
-  togglePromoStatus: (id: string) => void;
+  load: () => Promise<void>;
+  addPromoCode: (promo: Omit<PromoCode, 'id'>) => Promise<boolean>;
+  updatePromoCode: (id: string, updated: Partial<PromoCode>) => Promise<boolean>;
+  deletePromoCode: (id: string) => Promise<boolean>;
+  togglePromoStatus: (id: string) => Promise<boolean>;
   validatePromoCode: (code: string, subtotal: number, cartItems?: CartItem[]) => PromoValidationResult;
 }
 
-export const INITIAL_PROMOS: PromoCode[] = [
-  {
-    id: 'promo-segar10',
-    code: 'SEGAR10',
-    discountType: 'percentage',
-    discountValue: 10,
-    minSubtotal: 0,
-    isActive: true,
-    description: 'Diskon 10% untuk seluruh produk toko',
-    applicableScope: 'all',
-  },
-  {
-    id: 'promo-bayam20',
-    code: 'BAYAM20',
-    discountType: 'percentage',
-    discountValue: 20,
-    minSubtotal: 0,
-    isActive: true,
-    description: 'Diskon khusus 20% untuk produk Bayam Segar Hydroponik',
-    applicableScope: 'product',
-    applicableProductId: 1,
-    applicableProductName: 'Bayam Segar Hydroponik',
-  },
-  {
-    id: 'promo-bumbu5k',
-    code: 'BUMBU5K',
-    discountType: 'fixed',
-    discountValue: 5000,
-    minSubtotal: 15000,
-    isActive: true,
-    description: 'Potongan Rp 5.000 khusus kategori Bumbu Dapur',
-    applicableScope: 'category',
-    applicableCategory: 'bumbu-dapur',
-  },
-];
+export const usePromoStore = create<PromoStoreState>()((set, get) => {
+  const mutate = (action: () => Promise<void>) => runMutation(action, get().load, 'Gagal menyimpan promo');
 
-export const usePromoStore = create<PromoStoreState>()(
-  persist(
-    (set, get) => ({
-      promos: INITIAL_PROMOS,
+  return {
+      promos: [],
 
-      addPromoCode: (newPromoData) => {
-        const id = `promo-${Date.now()}`;
-        const newPromo: PromoCode = {
-          ...newPromoData,
-          id,
-          code: newPromoData.code.trim().toUpperCase(),
-        };
-        set({ promos: [newPromo, ...get().promos] });
+      load: async () => {
+        try {
+          set({ promos: await fetchPromosFromBackend() });
+        } catch {
+          // Biarkan daftar sebelumnya bila server tidak terjangkau.
+        }
       },
+
+      addPromoCode: (data) => mutate(() => adminCreatePromo({ ...data, code: data.code.trim().toUpperCase() })),
 
       updatePromoCode: (id, updated) => {
-        const updatedList = get().promos.map((p) => {
-          if (p.id === id) {
-            return {
-              ...p,
-              ...updated,
-              code: updated.code ? updated.code.trim().toUpperCase() : p.code,
-            };
-          }
-          return p;
-        });
-        set({ promos: updatedList });
+        const current = get().promos.find((p) => p.id === id);
+        if (!current) return Promise.resolve(false);
+        const merged = { ...current, ...updated };
+        return mutate(() => adminUpdatePromo(id, { ...merged, code: merged.code.trim().toUpperCase() }));
       },
 
-      deletePromoCode: (id) => {
-        set({ promos: get().promos.filter((p) => p.id !== id) });
-      },
+      deletePromoCode: (id) => mutate(() => adminDeletePromo(id)),
 
-      togglePromoStatus: (id) => {
-        const updatedList = get().promos.map((p) => {
-          if (p.id === id) {
-            return { ...p, isActive: !p.isActive };
-          }
-          return p;
-        });
-        set({ promos: updatedList });
-      },
+      togglePromoStatus: (id) => mutate(() => adminTogglePromo(id)),
 
       validatePromoCode: (rawCode: string, subtotal: number, cartItems: CartItem[] = []): PromoValidationResult => {
         const formattedCode = rawCode.trim().toUpperCase();
@@ -128,10 +85,9 @@ export const usePromoStore = create<PromoStoreState>()(
         }
 
         if (subtotal < found.minSubtotal) {
-          const formatRp = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(found.minSubtotal);
           return {
             isValid: false,
-            message: `Minimal belanja untuk kode "${formattedCode}" adalah ${formatRp}.`,
+            message: `Minimal belanja untuk kode "${formattedCode}" adalah ${formatRupiah(found.minSubtotal)}.`,
             discountAmount: 0,
           };
         }
@@ -175,10 +131,5 @@ export const usePromoStore = create<PromoStoreState>()(
           promo: found,
         };
       },
-    }),
-    {
-      name: 'cahaya_promos_store',
-      storage: createJSONStorage(() => localStorage),
-    }
-  )
-);
+  };
+});

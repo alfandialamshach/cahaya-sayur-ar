@@ -1,6 +1,6 @@
-import { Product } from '@/src/types/product';
-import { PromoCode, PromoValidationResult } from '@/src/store/promoStore';
-import { Partner } from '@/src/store/partnerStore';
+import { Product, CategoryInfo } from '@/src/types/product';
+import type { Partner } from '@/src/store/partnerStore';
+import type { PromoCode, PromoValidationResult } from '@/src/store/promoStore';
 import { OrderRecord } from '@/src/store/orderStore';
 import { InvoiceData } from '@/src/components/InvoiceModal';
 import { HajatanInvoiceData } from '@/src/components/HajatanInvoiceModal';
@@ -10,12 +10,6 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/a
 function getAuthHeader(): Record<string, string> {
   if (typeof window === 'undefined') return {};
   const token = sessionStorage.getItem('cahaya_admin_jwt');
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
-
-export function getCustomerAuthHeader(): Record<string, string> {
-  if (typeof window === 'undefined') return {};
-  const token = sessionStorage.getItem('cahaya_customer_jwt');
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
@@ -66,19 +60,10 @@ export async function fetchProductsFromBackend(
   return json.data || [];
 }
 
-export async function fetchProductBySlugFromBackend(slug: string): Promise<Product | null> {
-  const res = await fetch(`${API_BASE_URL}/products/${slug}`, {
-    cache: 'no-store',
-  });
-  if (!res.ok) return null;
-  const json = await res.json();
-  return json.data || null;
-}
-
 // ==========================================
 // 2. CHECKOUT & ORDERS (PUBLIC)
 // ==========================================
-export interface CheckoutOrderPayload {
+interface CheckoutOrderPayload {
   fullName: string;
   whatsapp: string;
   address: string;
@@ -173,13 +158,6 @@ export async function submitHajatanOrderToBackend(
 // ==========================================
 // 3. VOUCHER & PROMO (PUBLIC)
 // ==========================================
-export async function fetchPromosFromBackend(): Promise<PromoCode[]> {
-  const res = await fetch(`${API_BASE_URL}/promos`, { cache: 'no-store' });
-  if (!res.ok) return [];
-  const json = await res.json();
-  return json.data || [];
-}
-
 export async function validatePromoCodeWithBackend(
   code: string,
   subtotal: number,
@@ -204,36 +182,9 @@ export async function validatePromoCodeWithBackend(
 }
 
 // ==========================================
-// 4. MITRA & PENGATURAN TOKO (PUBLIC)
-// ==========================================
-export async function fetchPartnersFromBackend(): Promise<Partner[]> {
-  const res = await fetch(`${API_BASE_URL}/partners`, { cache: 'no-store' });
-  if (!res.ok) return [];
-  const json = await res.json();
-  return json.data || [];
-}
-
-export async function fetchStoreSettingsFromBackend(): Promise<{
-  isClosed: boolean;
-  closedNotice: string;
-  reopenDate: string;
-}> {
-  const res = await fetch(`${API_BASE_URL}/settings/store`, { cache: 'no-store' });
-  if (!res.ok) {
-    return {
-      isClosed: false,
-      closedNotice: '',
-      reopenDate: '',
-    };
-  }
-  const json = await res.json();
-  return json.data;
-}
-
-// ==========================================
 // 5. AUTH & DASHBOARD (ADMIN & CUSTOMER GOOGLE)
 // ==========================================
-export interface AuthUserResponse {
+interface AuthUserResponse {
   token: string;
   user: {
     id: number;
@@ -248,7 +199,7 @@ export interface AuthUserResponse {
   message?: string;
 }
 
-export interface RegisterPayload {
+interface RegisterPayload {
   fullName: string;
   email: string;
   password: string;
@@ -490,41 +441,6 @@ export async function adminDeleteOrder(
   return res.ok;
 }
 
-export interface CustomerStat {
-  fullName: string;
-  whatsapp: string;
-  address: string;
-  totalOrders: number;
-  totalSpent: number;
-  lastOrderAt: string;
-}
-
-export async function adminFetchCustomerCRM(): Promise<CustomerStat[]> {
-  const res = await fetch(`${API_BASE_URL}/admin/customers`, {
-    headers: getAuthHeader(),
-    cache: 'no-store',
-  });
-  if (!res.ok) return [];
-  const json = await res.json();
-  return json.data || [];
-}
-
-export async function adminSaveStoreSettings(
-  isClosed: boolean,
-  closedNotice: string,
-  reopenDate: string
-): Promise<boolean> {
-  const res = await fetch(`${API_BASE_URL}/admin/settings/store`, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-      ...getAuthHeader(),
-    },
-    body: JSON.stringify({ isClosed, closedNotice, reopenDate }),
-  });
-  return res.ok;
-}
-
 export async function adminCreateProduct(product: Partial<Product>): Promise<Product | null> {
   const res = await fetch(`${API_BASE_URL}/admin/products`, {
     method: 'POST',
@@ -625,27 +541,55 @@ export async function adminSendDailySummaryWA(
   };
 }
 
-// ==============================================================================
-// Standard API Aliases (Mengikuti Standar Penamaan IT Software Engineering)
-// ==============================================================================
-export const fetchProducts = fetchProductsFromBackend;
-export const fetchProductBySlug = fetchProductBySlugFromBackend;
-export const createCheckoutOrder = submitCheckoutOrderToBackend;
-export const createHajatanOrder = submitHajatanOrderToBackend;
-export const fetchPromos = fetchPromosFromBackend;
-export const validatePromoCode = validatePromoCodeWithBackend;
-export const fetchPartners = fetchPartnersFromBackend;
-export const fetchStoreSettings = fetchStoreSettingsFromBackend;
-export const fetchAdminOrders = adminFetchOrders;
-export const updateAdminOrderStatus = adminUpdateOrderStatus;
-export const deleteAdminOrder = adminDeleteOrder;
-export const fetchCustomerCRM = adminFetchCustomerCRM;
-export const updateStoreSettings = adminSaveStoreSettings;
-export const createAdminProduct = adminCreateProduct;
-export const updateAdminProduct = adminUpdateProduct;
-export const deleteAdminProduct = adminDeleteProduct;
-export const fetchDailySummary = adminFetchDailySummary;
-export const sendDailySummaryWA = adminSendDailySummaryWA;
+// ==========================================
+// 6. DATA MASTER DINAMIS (KATEGORI, PROMO, MITRA, STATUS TOKO)
+// ==========================================
+async function getList<T>(path: string): Promise<T[]> {
+  const res = await fetch(`${API_BASE_URL}${path}`, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`Gagal memuat ${path}`);
+  const json = await res.json();
+  return Array.isArray(json.data) ? json.data : [];
+}
 
+export const fetchCategories = () => getList<CategoryInfo>('/categories');
+export const fetchPromosFromBackend = () => getList<PromoCode>('/promos');
+export const fetchPartnersFromBackend = () => getList<Partner>('/partners');
 
+interface StoreSettingsData {
+  isClosed: boolean;
+  closedNotice: string;
+  reopenDate: string;
+}
 
+export async function fetchStoreSettingsFromBackend(): Promise<StoreSettingsData> {
+  const res = await fetch(`${API_BASE_URL}/settings/store`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('Gagal memuat status toko');
+  const json = await res.json();
+  return json.data;
+}
+
+// Request admin generik: melempar Error berisi pesan dari server bila gagal.
+async function adminRequest(method: string, path: string, body?: unknown): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/admin${path}`, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || 'Permintaan ke server gagal');
+  }
+}
+
+export const adminSaveStoreSettings = (data: Partial<StoreSettingsData>) =>
+  adminRequest('PUT', '/settings/store', data);
+
+export const adminCreatePromo = (promo: Omit<PromoCode, 'id'>) => adminRequest('POST', '/promos', promo);
+export const adminUpdatePromo = (id: string, promo: Partial<PromoCode>) => adminRequest('PUT', `/promos/${id}`, promo);
+export const adminTogglePromo = (id: string) => adminRequest('PATCH', `/promos/${id}/toggle`);
+export const adminDeletePromo = (id: string) => adminRequest('DELETE', `/promos/${id}`);
+
+export const adminCreatePartner = (partner: Omit<Partner, 'id'>) => adminRequest('POST', '/partners', partner);
+export const adminUpdatePartner = (id: number, partner: Partial<Omit<Partner, 'id'>>) =>
+  adminRequest('PUT', `/partners/${id}`, partner);
+export const adminDeletePartner = (id: number) => adminRequest('DELETE', `/partners/${id}`);

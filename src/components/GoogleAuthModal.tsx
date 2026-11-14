@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { X, CheckCircle, ShieldCheck } from 'lucide-react';
 import { useCustomerAuthStore, CustomerUser } from '@/src/store/customerAuthStore';
 import { useUserProfileStore } from '@/src/store/userProfileStore';
-import { useToastStore } from '@/src/store/toast';
+import { useToastStore } from '@/src/store/toastStore';
 import { authLoginWithGoogle } from '@/src/services/api';
 
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';

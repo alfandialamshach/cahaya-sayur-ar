@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useCartStore } from './cart';
+import { useCartStore } from './cartStore';
 import type { Product } from '@/src/types/product';
 
 const product = (over: Partial<Product> = {}): Product =>

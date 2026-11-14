@@ -42,7 +42,7 @@ func (r *partnerRepo) Create(partner *model.Partner) error {
 }
 
 func (r *partnerRepo) Update(partner *model.Partner) error {
-	return r.db.Save(partner).Error
+	return r.db.Omit("created_at").Save(partner).Error
 }
 
 func (r *partnerRepo) Delete(id uint) error {

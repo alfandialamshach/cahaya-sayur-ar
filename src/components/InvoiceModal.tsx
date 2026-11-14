@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import { Printer, X, Receipt, FileText, CheckCircle2 } from 'lucide-react';
 import { terbilang } from '@/src/utils/terbilang';
+import { formatRupiah } from '@/src/utils/format';
 
 export interface InvoiceItem {
   name: string;
@@ -44,14 +45,6 @@ export default function InvoiceModal({ isOpen, onClose, invoice }: InvoiceModalP
   const [printLayout, setPrintLayout] = useState<'standard' | 'thermal'>('standard');
 
   if (!isOpen || !invoice) return null;
-
-  const formatRupiah = (amount: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
 
   const handlePrint = () => {
     window.print();

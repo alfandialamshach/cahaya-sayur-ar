@@ -1,6 +1,6 @@
 'use client';
 
-import { useToastStore } from '@/src/store/toast';
+import { useToastStore } from '@/src/store/toastStore';
 import { CheckCircle2, Info, AlertTriangle, X } from 'lucide-react';
 
 export default function Toast() {

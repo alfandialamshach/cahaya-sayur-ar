@@ -4,10 +4,11 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Product, ProductVariant } from '@/src/types/product';
-import { useCartStore } from '@/src/store/cart';
-import { useFavoriteStore } from '@/src/store/favorites';
-import { useToastStore } from '@/src/store/toast';
+import { useCartStore } from '@/src/store/cartStore';
+import { useFavoriteStore } from '@/src/store/favoritesStore';
+import { useToastStore } from '@/src/store/toastStore';
 import { ShoppingBag, Heart, Star, Check, Sparkles } from 'lucide-react';
+import { formatRupiah } from '@/src/utils/format';
 
 interface ProductCardProps {
   product: Product;
@@ -53,14 +54,6 @@ export default function ProductCard({ product }: ProductCardProps) {
     }
   };
 
-  const formatRupiah = (amount: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
-
   const discountPercent = currentOriginalPrice
     ? Math.round(((currentOriginalPrice - currentPrice) / currentOriginalPrice) * 100)
     : 0;
@@ -87,7 +80,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         )}
 
         {/* Badges */}
-        <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5 z-10">
+        <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 flex flex-col gap-1.5 z-10">
           {product.stock <= 0 && (
             <span className="bg-slate-900/90 text-rose-300 border border-rose-500/40 text-[11px] font-black px-2 py-0.5 rounded-md shadow-sm">
               Stok Habis
@@ -108,7 +101,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         {/* Favorite Toggle Button */}
         <button
           onClick={handleToggleFavorite}
-          className={`absolute top-2.5 right-2.5 p-2 rounded-full backdrop-blur-md transition-all duration-200 z-10 focus:outline-none ${
+          className={`absolute top-2 right-2 sm:top-2.5 sm:right-2.5 p-2 rounded-full backdrop-blur-md transition-all duration-200 z-10 focus:outline-none ${
             fav
               ? 'bg-rose-500 text-white shadow-md shadow-rose-500/30'
               : 'bg-white/80 text-slate-600 hover:text-rose-500 hover:bg-white'
@@ -120,19 +113,19 @@ export default function ProductCard({ product }: ProductCardProps) {
       </Link>
 
       {/* Card Content */}
-      <div className="p-4 flex-1 flex flex-col justify-between">
+      <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between">
         <div>
           {/* Category & Unit info */}
-          <div className="flex items-center justify-between text-xs text-slate-500 mb-1.5">
-            <span className="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+          <div className="flex items-center justify-between gap-2 text-xs text-slate-500 mb-1.5">
+            <span className="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md truncate">
               {product.categoryName}
             </span>
-            <span className="font-medium text-[11px]">{currentUnit}</span>
+            <span className="font-medium text-[11px] shrink-0">{currentUnit}</span>
           </div>
 
           {/* Title */}
           <Link href={`/produk/${product.slug}`} className="block group-hover:text-emerald-700 transition-colors">
-            <h3 className="font-bold text-slate-900 text-base line-clamp-2 leading-snug">
+            <h3 className="font-bold text-slate-900 text-sm sm:text-base line-clamp-2 leading-snug">
               {product.name}
             </h3>
           </Link>
@@ -174,18 +167,18 @@ export default function ProductCard({ product }: ProductCardProps) {
                 <span className="font-bold text-slate-800">{product.rating}</span>
               </>
             )}
-            <span className="text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded">
+            <span className="hidden min-[400px]:inline text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded">
               Segar Terjamin
             </span>
           </div>
         </div>
 
         {/* Price & Action Button Footer */}
-        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+        <div className="mt-3 sm:mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
           <div>
-            <div className="text-xs text-slate-400 font-medium">Harga</div>
+            <div className="hidden sm:block text-xs text-slate-400 font-medium">Harga</div>
             <div className="flex items-baseline gap-1.5 flex-wrap">
-              <span className="font-extrabold text-slate-900 text-base sm:text-lg">
+              <span className="font-extrabold text-slate-900 text-sm sm:text-lg">
                 {formatRupiah(currentPrice)}
               </span>
               {currentOriginalPrice && (
@@ -200,7 +193,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           <button
             onClick={handleAddToCart}
             disabled={added || product.stock <= 0}
-            className={`p-2.5 rounded-xl font-semibold transition-all duration-200 flex items-center justify-center shrink-0 focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+            className={`p-2 sm:p-2.5 rounded-xl font-semibold transition-all duration-200 flex items-center justify-center shrink-0 focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
               product.stock <= 0
                 ? 'bg-slate-200 text-slate-400 cursor-not-allowed border border-slate-300'
                 : added

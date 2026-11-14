@@ -4,14 +4,14 @@ import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
-import { useCartStore } from '@/src/store/cart';
-import { useToastStore } from '@/src/store/toast';
+import { useCartStore } from '@/src/store/cartStore';
+import { useToastStore } from '@/src/store/toastStore';
 import { useHydrated } from '@/src/hooks/useHydrated';
 import Button from '@/src/components/Button';
 import InvoiceModal, { InvoiceData } from '@/src/components/InvoiceModal';
 import GoogleAuthModal from '@/src/components/GoogleAuthModal';
 import { useCustomerAuthStore } from '@/src/store/customerAuthStore';
-import { useStoreSettings } from '@/src/store/storeSettings';
+import { useStoreSettings } from '@/src/store/settingsStore';
 import { calculateShipping, SHIPPING_ZONES } from '@/src/utils/shipping';
 import { 
   CheckCircle2, 
@@ -32,6 +32,7 @@ import {
 import { useOrderStore } from '@/src/store/orderStore';
 import { useUserProfileStore } from '@/src/store/userProfileStore';
 import { fetchProductsFromBackend, submitCheckoutOrderToBackend, validatePromoCodeWithBackend } from '@/src/services/api';
+import { formatRupiah } from '@/src/utils/format';
 
 function CheckoutContent() {
   const searchParams = useSearchParams();
@@ -143,14 +144,6 @@ function CheckoutContent() {
   const subtotal = getTotal();
   const shippingCalc = calculateShipping(subtotal, selectedZoneId);
   const grandTotal = Math.max(0, subtotal + shippingCalc.netShippingFee - discountAmount);
-
-  const formatRupiah = (amount: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
 
   const handleOrderSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -298,7 +291,7 @@ function CheckoutContent() {
         </div>
       </div>
 
-      <form onSubmit={handleOrderSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <form onSubmit={handleOrderSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
         
         {/* Left Form Column */}
         <div className="lg:col-span-7 space-y-6">
@@ -653,7 +646,7 @@ function CheckoutContent() {
 
         {/* Right Summary Column */}
         <div className="lg:col-span-5">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6 sticky top-24">
+          <div className="bg-white rounded-3xl p-4 sm:p-8 border border-slate-200 shadow-sm space-y-6 lg:sticky lg:top-24">
             
             <h2 className="font-extrabold text-slate-900 text-lg border-b border-slate-100 pb-3">
               Ringkasan Pesanan ({getItemCount()} Item)

@@ -1,5 +1,11 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { runMutation } from '@/src/store/mutation';
+import {
+  fetchPartnersFromBackend,
+  adminCreatePartner,
+  adminUpdatePartner,
+  adminDeletePartner,
+} from '@/src/services/api';
 
 export interface Partner {
   id: number;
@@ -9,64 +15,36 @@ export interface Partner {
   logoUrl?: string;
 }
 
-const DEFAULT_PARTNERS: Partner[] = [
-  {
-    id: 1,
-    name: 'Warung Makan Bu Yanti',
-    category: 'Warung & Resto',
-    description: 'Pelanggan rutin sayuran harian Wangon',
-  },
-  {
-    id: 2,
-    name: 'Katering Berkah Kalipetung',
-    category: 'Catering & Hajatan',
-    description: 'Pasokan borongan acara hajatan',
-  },
-  {
-    id: 3,
-    name: 'Kelompok Tani Kalipetung',
-    category: 'Pemasok / Supplier',
-    description: 'Mitra pemasok sayur hijau segar',
-  },
-  {
-    id: 4,
-    name: 'Resto Sambal Desa Wangon',
-    category: 'Warung & Resto',
-    description: 'Pasokan bumbu & cabai harian',
-  },
-];
-
 interface PartnerStoreState {
   partners: Partner[];
-  addPartner: (partner: Omit<Partner, 'id'>) => void;
-  updatePartner: (id: number, partner: Partial<Omit<Partner, 'id'>>) => void;
-  deletePartner: (id: number) => void;
+  load: () => Promise<void>;
+  addPartner: (partner: Omit<Partner, 'id'>) => Promise<boolean>;
+  updatePartner: (id: number, partner: Partial<Omit<Partner, 'id'>>) => Promise<boolean>;
+  deletePartner: (id: number) => Promise<boolean>;
 }
 
-export const usePartnerStore = create<PartnerStoreState>()(
-  persist(
-    (set) => ({
-      partners: DEFAULT_PARTNERS,
-      addPartner: (newPartner) =>
-        set((state) => ({
-          partners: [
-            ...state.partners,
-            { ...newPartner, id: Date.now() },
-          ],
-        })),
-      updatePartner: (id, updated) =>
-        set((state) => ({
-          partners: state.partners.map((p) =>
-            p.id === id ? { ...p, ...updated } : p
-          ),
-        })),
-      deletePartner: (id) =>
-        set((state) => ({
-          partners: state.partners.filter((p) => p.id !== id),
-        })),
-    }),
-    {
-      name: 'cahaya-sayur-partners',
-    }
-  )
-);
+export const usePartnerStore = create<PartnerStoreState>()((set, get) => {
+  const mutate = (action: () => Promise<void>) => runMutation(action, get().load, 'Gagal menyimpan mitra');
+
+  return {
+    partners: [],
+
+    load: async () => {
+      try {
+        set({ partners: await fetchPartnersFromBackend() });
+      } catch {
+        // Biarkan daftar sebelumnya bila server tidak terjangkau.
+      }
+    },
+
+    addPartner: (partner) => mutate(() => adminCreatePartner(partner)),
+
+    updatePartner: (id, updated) => {
+      const current = get().partners.find((p) => p.id === id);
+      if (!current) return Promise.resolve(false);
+      return mutate(() => adminUpdatePartner(id, { ...current, ...updated }));
+    },
+
+    deletePartner: (id) => mutate(() => adminDeletePartner(id)),
+  };
+});

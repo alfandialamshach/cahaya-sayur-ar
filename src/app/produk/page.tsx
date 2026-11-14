@@ -2,10 +2,10 @@
 
 import { useState, useMemo, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { CATEGORIES } from '@/src/data/constants';
+import { useCategoryStore } from '@/src/store/categoryStore';
 import { fetchProductsFromBackend } from '@/src/services/api';
 import { Product, CategorySlug, SortOption } from '@/src/types/product';
-import { useFavoriteStore } from '@/src/store/favorites';
+import { useFavoriteStore } from '@/src/store/favoritesStore';
 import ProductGrid from '@/src/components/ProductGrid';
 import SearchBar from '@/src/components/SearchBar';
 import { ArrowUpDown, Heart } from 'lucide-react';
@@ -20,6 +20,8 @@ function ProductCatalogContent() {
       .then(setProductsList)
       .catch(() => setLoadError(true));
   }, []);
+
+  const categories = useCategoryStore((state) => state.categories);
 
   const initialSearch = searchParams.get('search') || '';
   const initialCat = (searchParams.get('category') as CategorySlug) || 'semua';
@@ -129,7 +131,7 @@ function ProductCatalogContent() {
             >
               Semua Produk ({productsList.length})
             </button>
-            {CATEGORIES.map((cat) => {
+            {categories.map((cat) => {
               const isSelected = selectedCategory === cat.slug;
               return (
                 <button

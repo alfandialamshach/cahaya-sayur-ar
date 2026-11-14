@@ -18,6 +18,7 @@ import {
   ShoppingBag
 } from 'lucide-react';
 import Button from '@/src/components/Button';
+import { formatRupiah } from '@/src/utils/format';
 
 interface TrackedOrder {
   id: string;
@@ -102,15 +103,6 @@ function TrackingContent() {
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     fetchOrder(orderIdInput, whatsappInput);
-  };
-
-  const formatRupiah = (amount?: number) => {
-    if (amount === undefined) return 'Rp 0';
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      maximumFractionDigits: 0,
-    }).format(amount);
   };
 
   const getStepStatus = (currentStatus: string, stepNumber: number) => {

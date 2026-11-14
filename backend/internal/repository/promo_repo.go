@@ -53,7 +53,7 @@ func (r *promoRepo) Create(promo *model.PromoCode) error {
 }
 
 func (r *promoRepo) Update(promo *model.PromoCode) error {
-	return r.db.Save(promo).Error
+	return r.db.Omit("created_at").Save(promo).Error
 }
 
 func (r *promoRepo) Delete(id string) error {

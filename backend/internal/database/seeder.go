@@ -19,6 +19,7 @@ func RunSeeder(db *gorm.DB, cfg *config.Config) {
 	seedPromos(db)
 	seedPartners(db)
 	seedSettings(db)
+	syncSequences(db)
 }
 
 func seedAdmin(db *gorm.DB, cfg *config.Config) {
@@ -172,25 +173,21 @@ func seedPartners(db *gorm.DB) {
 	if count == 0 {
 		partners := []model.Partner{
 			{
-				ID:          1,
 				Name:        "Warung Makan Bu Yanti",
 				Category:    "Warung & Resto",
 				Description: "Pelanggan rutin sayuran harian Wangon",
 			},
 			{
-				ID:          2,
 				Name:        "Katering Berkah Kalipetung",
 				Category:    "Catering & Hajatan",
 				Description: "Pasokan borongan acara hajatan",
 			},
 			{
-				ID:          3,
 				Name:        "Kelompok Tani Kalipetung",
 				Category:    "Pemasok / Supplier",
 				Description: "Mitra pemasok sayur hijau segar",
 			},
 			{
-				ID:          4,
 				Name:        "Resto Sambal Desa Wangon",
 				Category:    "Warung & Resto",
 				Description: "Pasokan bumbu & cabai harian",
@@ -216,5 +213,16 @@ func seedSettings(db *gorm.DB) {
 		}
 		db.Create(&settings)
 		log.Println("[Seeder] Status toko berhasil di-seed!")
+	}
+}
+
+// syncSequences menyamakan sequence ID Postgres dengan MAX(id). Seed yang mengisi ID eksplisit
+// tidak memajukan sequence, sehingga insert berikutnya bentrok (duplicate key).
+func syncSequences(db *gorm.DB) {
+	for _, table := range []string{"partners", "products", "users", "order_items"} {
+		query := "SELECT setval(pg_get_serial_sequence('" + table + "', 'id'), COALESCE((SELECT MAX(id) FROM " + table + "), 0) + 1, false)"
+		if err := db.Exec(query).Error; err != nil {
+			log.Printf("[Seeder] Lewati sinkron sequence %s: %v", table, err)
+		}
 	}
 }

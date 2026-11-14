@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCustomerAuthStore, CustomerUser } from '@/src/store/customerAuthStore';
 import { useUserProfileStore } from '@/src/store/userProfileStore';
-import { useToastStore } from '@/src/store/toast';
+import { useToastStore } from '@/src/store/toastStore';
 import { useHydrated } from '@/src/hooks/useHydrated';
 import GoogleAuthModal from '@/src/components/GoogleAuthModal';
 import { 

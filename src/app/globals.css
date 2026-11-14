@@ -48,3 +48,21 @@
     border: none !important;
   }
 }
+
+/* Sembunyikan scrollbar pada daftar yang bisa digeser (tab, kategori) */
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Di HP, kolom isian minimal 16px agar iOS Safari tidak memperbesar halaman saat fokus */
+@media (max-width: 639px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}

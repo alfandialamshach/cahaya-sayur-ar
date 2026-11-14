@@ -4,9 +4,9 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Product, CategorySlug } from '@/src/types/product';
-import { CATEGORIES } from '@/src/data/constants';
-import { useToastStore } from '@/src/store/toast';
-import { useStoreSettings } from '@/src/store/storeSettings';
+import { useCategoryStore } from '@/src/store/categoryStore';
+import { useToastStore } from '@/src/store/toastStore';
+import { useStoreSettings } from '@/src/store/settingsStore';
 import type { OrderRecord } from '@/src/store/orderStore';
 import { usePromoStore, PromoCode } from '@/src/store/promoStore';
 import { useHydrated } from '@/src/hooks/useHydrated';
@@ -61,6 +61,7 @@ import {
   verifyAdminSession,
   DailySummaryReport
 } from '@/src/services/api';
+import { formatRupiah } from '@/src/utils/format';
 
 export default function AdminPage() {
   const { customer, logout: logoutCustomer } = useCustomerAuthStore();
@@ -124,6 +125,7 @@ export default function AdminPage() {
   };
 
   // Partner Store State
+  const CATEGORIES = useCategoryStore((state) => state.categories);
   const { partners, addPartner, updatePartner, deletePartner } = usePartnerStore();
   const [isPartnerModalOpen, setIsPartnerModalOpen] = useState(false);
   const [editingPartner, setEditingPartner] = useState<Partner | null>(null);
@@ -150,30 +152,25 @@ export default function AdminPage() {
     setIsPartnerModalOpen(true);
   };
 
-  const handleSavePartner = (e: React.FormEvent) => {
+  const handleSavePartner = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!partnerNameInput.trim()) {
       showToast('Nama mitra tidak boleh kosong!', 'warning');
       return;
     }
 
-    if (editingPartner) {
-      updatePartner(editingPartner.id, {
-        name: partnerNameInput.trim(),
-        category: partnerCategoryInput,
-        description: partnerDescInput.trim(),
-        logoUrl: partnerLogoUrlInput.trim(),
-      });
-      showToast(`Mitra "${partnerNameInput}" berhasil diperbarui!`, 'success');
-    } else {
-      addPartner({
-        name: partnerNameInput.trim(),
-        category: partnerCategoryInput,
-        description: partnerDescInput.trim(),
-        logoUrl: partnerLogoUrlInput.trim(),
-      });
-      showToast(`Mitra baru "${partnerNameInput}" berhasil ditambahkan!`, 'success');
-    }
+    const payload = {
+      name: partnerNameInput.trim(),
+      category: partnerCategoryInput,
+      description: partnerDescInput.trim(),
+      logoUrl: partnerLogoUrlInput.trim(),
+    };
+    const ok = editingPartner ? await updatePartner(editingPartner.id, payload) : await addPartner(payload);
+    if (!ok) return;
+    showToast(
+      editingPartner ? `Mitra "${partnerNameInput}" berhasil diperbarui!` : `Mitra baru "${partnerNameInput}" berhasil ditambahkan!`,
+      'success'
+    );
 
     setIsPartnerModalOpen(false);
   };
@@ -220,7 +217,7 @@ export default function AdminPage() {
     setIsPromoModalOpen(true);
   };
 
-  const handleSavePromo = (e: React.FormEvent) => {
+  const handleSavePromo = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!promoCodeInput.trim()) {
       showToast('Kode voucher tidak boleh kosong!', 'warning');
@@ -242,13 +239,14 @@ export default function AdminPage() {
       applicableProductName: promoScopeInput === 'product' ? targetProd?.name : undefined,
     };
 
-    if (editingPromo) {
-      updatePromoCode(editingPromo.id, promoPayload);
-      showToast(`Voucher "${promoCodeInput.toUpperCase()}" berhasil diperbarui!`, 'success');
-    } else {
-      addPromoCode(promoPayload);
-      showToast(`Voucher baru "${promoCodeInput.toUpperCase()}" berhasil ditambahkan!`, 'success');
-    }
+    const ok = editingPromo ? await updatePromoCode(editingPromo.id, promoPayload) : await addPromoCode(promoPayload);
+    if (!ok) return;
+    showToast(
+      editingPromo
+        ? `Voucher "${promoCodeInput.toUpperCase()}" berhasil diperbarui!`
+        : `Voucher baru "${promoCodeInput.toUpperCase()}" berhasil ditambahkan!`,
+      'success'
+    );
 
     setIsPromoModalOpen(false);
   };
@@ -289,8 +287,10 @@ export default function AdminPage() {
   const [closedNoticeInput, setClosedNoticeInput] = useState(closedNotice);
 
   const [prevIsClosed, setPrevIsClosed] = useState(isClosed);
-  if (prevIsClosed !== isClosed) {
+  const [prevNotice, setPrevNotice] = useState(closedNotice);
+  if (prevIsClosed !== isClosed || prevNotice !== closedNotice) {
     setPrevIsClosed(isClosed);
+    setPrevNotice(closedNotice);
     setStoreClosedState(isClosed);
     setClosedNoticeInput(closedNotice);
   }
@@ -304,9 +304,9 @@ export default function AdminPage() {
     return () => clearInterval(timer);
   }, [loginStep, otpCountdown]);
 
-  const handleSaveStoreStatus = (e: React.FormEvent) => {
+  const handleSaveStoreStatus = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStoreStatus(storeClosedState, closedNoticeInput);
+    if (!(await setStoreStatus(storeClosedState, closedNoticeInput))) return;
     if (storeClosedState) {
       showToast('Status toko diubah ke LIBUR', 'warning');
     } else {
@@ -658,10 +658,6 @@ export default function AdminPage() {
 
   const pendingOrdersCount = useMemo(() => (isHydrated ? orders.filter((o) => o.status === 'PENDING').length : 0), [orders, isHydrated]);
 
-  const formatRupiah = (val: number) => {
-    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val);
-  };
-
   // Open Invoice Modal for an order record
   const handleViewInvoice = (record: OrderRecord) => {
     if (record.type === 'checkout' && record.checkoutData) {
@@ -839,209 +835,161 @@ export default function AdminPage() {
     <div className="min-h-screen bg-slate-900 text-slate-100 pb-20">
       
       {/* Top Header */}
-      <header className="bg-slate-800 border-b border-slate-700/80 sticky top-0 z-20 backdrop-blur-md bg-slate-800/90">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center font-bold">
+      <header className="bg-slate-800/90 border-b border-slate-700/80 sticky top-0 z-30 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0">
               <ShieldCheck className="w-6 h-6" />
             </div>
-            <div>
-              <h1 className="font-extrabold text-lg sm:text-xl text-white">Dashboard Admin</h1>
-              <p className="text-xs text-slate-400">Pengelolaan Produk &amp; Nota Pesanan Realtime</p>
+            <div className="min-w-0">
+              <h1 className="font-extrabold text-base sm:text-xl text-white truncate">Dashboard Admin</h1>
+              <p className="text-xs text-slate-400 truncate">Kelola produk, pesanan, promo, dan mitra toko</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span>Hak Akses: <strong className="text-white">Administrator Toko</strong></span>
-            </div>
+          <div className="flex items-center gap-2 shrink-0">
             <Link
               href="/"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold text-slate-200 transition-colors"
+              className="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold text-slate-200 transition-colors"
+              title="Lihat Toko"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Lihat Toko</span>
+              <span className="hidden sm:inline">Lihat Toko</span>
             </Link>
             <button
               onClick={handleLogout}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-400 hover:bg-rose-500 hover:text-white text-xs font-bold transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-400 hover:bg-rose-500 hover:text-white text-xs font-bold transition-all cursor-pointer"
+              title="Keluar"
             >
               <LogOut className="w-4 h-4" />
-              <span>Keluar</span>
+              <span className="hidden sm:inline">Keluar</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-5 sm:space-y-8">
         
-        {/* STORE OPERATIONAL STATUS SETTINGS CARD */}
-        <div className={`rounded-3xl p-6 border shadow-lg transition-all ${
-          storeClosedState 
-            ? 'bg-rose-950/40 border-rose-800/80 text-rose-100' 
-            : 'bg-slate-800/90 border-slate-700/80 text-white'
-        }`}>
-          <form onSubmit={handleSaveStoreStatus} className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-700/60 pb-4">
-              <div className="flex items-center gap-3">
-                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-bold ${
-                  storeClosedState ? 'bg-rose-500 text-white' : 'bg-emerald-500 text-white'
-                }`}>
-                  <Power className="w-6 h-6" />
-                </div>
-                <div>
-                  <h2 className="text-lg font-black text-white flex items-center gap-2">
-                    <span>Status Operasional Toko:</span>
-                    <span className={`px-2.5 py-0.5 rounded-lg text-xs font-black uppercase ${
-                      storeClosedState ? 'bg-rose-500 text-white' : 'bg-emerald-500 text-white'
-                    }`}>
-                      {storeClosedState ? '🔴 SEDANG LIBUR' : '🟢 TOKO BUKA'}
-                    </span>
-                  </h2>
-                  <p className="text-xs text-slate-300 mt-0.5">
-                    Aktifkan mode libur untuk menampilkan pengumuman toko libur di seluruh website.
-                  </p>
-                </div>
+        {/* STATUS TOKO: buka / libur */}
+        <form
+          onSubmit={handleSaveStoreStatus}
+          className={`rounded-2xl p-4 sm:p-5 border shadow-sm space-y-4 transition-colors ${
+            storeClosedState ? 'bg-rose-950/40 border-rose-800/80' : 'bg-slate-800/90 border-slate-700/80'
+          }`}
+        >
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className={`w-11 h-11 rounded-xl flex items-center justify-center text-white shrink-0 ${
+                storeClosedState ? 'bg-rose-500' : 'bg-emerald-500'
+              }`}>
+                <Power className="w-5 h-5" />
               </div>
-
-              {/* Status Toggle Buttons */}
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setStoreClosedState(false)}
-                  className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
-                    !storeClosedState
-                      ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30'
-                      : 'bg-slate-700 text-slate-400 hover:bg-slate-600'
-                  }`}
-                >
-                  🟢 Buka Toko
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStoreClosedState(true)}
-                  className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
-                    storeClosedState
-                      ? 'bg-rose-500 text-white shadow-lg shadow-rose-500/30'
-                      : 'bg-slate-700 text-slate-400 hover:bg-slate-600'
-                  }`}
-                >
-                  🔴 Toko Libur
-                </button>
+              <div className="min-w-0">
+                <h2 className="text-sm sm:text-base font-black text-white">
+                  Status Toko:{' '}
+                  <span className={storeClosedState ? 'text-rose-300' : 'text-emerald-300'}>
+                    {storeClosedState ? 'Sedang Libur' : 'Buka'}
+                  </span>
+                </h2>
+                <p className="text-xs text-slate-400">
+                  Saat libur, pengumuman tampil di semua halaman pembeli.
+                </p>
               </div>
             </div>
 
-            {/* Notice Input */}
-            {storeClosedState && (
-              <div className="space-y-2 pt-1 animate-in fade-in duration-200">
-                <label className="block text-xs font-bold text-rose-200 uppercase tracking-wider">
-                  Pesan Pengumuman Libur (Tampil di Seluruh Halaman Pembeli):
-                </label>
-                <textarea
-                  value={closedNoticeInput}
-                  onChange={(e) => setClosedNoticeInput(e.target.value)}
-                  rows={2}
-                  placeholder="Tuliskan pesan libur, contoh: Toko sedang libur panen sampai hari Senin..."
-                  className="w-full bg-slate-900 border border-rose-800/80 text-white rounded-xl p-3 text-xs font-medium focus:ring-2 focus:ring-rose-500 focus:outline-none"
-                />
-              </div>
-            )}
-
-            <div className="flex justify-end pt-1">
+            <div className="grid grid-cols-2 gap-2 md:w-72 shrink-0" role="group" aria-label="Pilih status toko">
               <button
-                type="submit"
-                className="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-md shadow-emerald-600/30 transition-all cursor-pointer"
+                type="button"
+                onClick={() => setStoreClosedState(false)}
+                aria-pressed={!storeClosedState}
+                className={`px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+                  !storeClosedState ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30' : 'bg-slate-700 text-slate-400 hover:bg-slate-600'
+                }`}
               >
-                <Check className="w-4 h-4" />
-                <span>Simpan Status Toko</span>
+                Buka
+              </button>
+              <button
+                type="button"
+                onClick={() => setStoreClosedState(true)}
+                aria-pressed={storeClosedState}
+                className={`px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+                  storeClosedState ? 'bg-rose-500 text-white shadow-lg shadow-rose-500/30' : 'bg-slate-700 text-slate-400 hover:bg-slate-600'
+                }`}
+              >
+                Libur
               </button>
             </div>
-          </form>
-        </div>
+          </div>
 
-        {/* MAIN SECTION TABS SWITCHER */}
-        <div className="flex items-center gap-3 border-b border-slate-700 pb-4">
-          <button
-            onClick={() => setActiveTab('products')}
-            className={`px-5 py-3 rounded-2xl text-xs font-extrabold flex items-center gap-2.5 transition-all cursor-pointer ${
-              activeTab === 'products'
-                ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 scale-105'
-                : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
-            }`}
-          >
-            <Package className="w-4 h-4" />
-            <span>Katalog Produk ({products.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('orders')}
-            className={`px-5 py-3 rounded-2xl text-xs font-extrabold flex items-center gap-2.5 transition-all cursor-pointer relative ${
-              activeTab === 'orders'
-                ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 scale-105'
-                : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
-            }`}
-          >
-            <FileText className="w-4 h-4" />
-            <span>Daftar Pesanan &amp; Nota Masuk ({isHydrated ? orders.length : 0})</span>
-            {pendingOrdersCount > 0 && (
-              <span className="w-5 h-5 bg-amber-400 text-slate-950 font-black text-[10px] rounded-full flex items-center justify-center animate-pulse">
-                {pendingOrdersCount}
-              </span>
-            )}
-          </button>
+          {storeClosedState && (
+            <div className="space-y-2">
+              <label htmlFor="closed-notice" className="block text-xs font-bold text-rose-200">
+                Pesan pengumuman libur (tampil ke pembeli)
+              </label>
+              <textarea
+                id="closed-notice"
+                value={closedNoticeInput}
+                onChange={(e) => setClosedNoticeInput(e.target.value)}
+                rows={2}
+                placeholder="Contoh: Toko libur panen sampai hari Senin."
+                className="w-full bg-slate-900 border border-rose-800/80 text-white rounded-xl p-3 text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"
+              />
+            </div>
+          )}
 
           <button
-            onClick={() => setActiveTab('promos')}
-            className={`px-5 py-3 rounded-2xl text-xs font-extrabold flex items-center gap-2.5 transition-all cursor-pointer ${
-              activeTab === 'promos'
-                ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 scale-105'
-                : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
-            }`}
+            type="submit"
+            className="w-full sm:w-auto sm:ml-auto bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md shadow-emerald-600/30 transition-all cursor-pointer"
           >
-            <Tag className="w-4 h-4" />
-            <span>Voucher &amp; Promo ({promos.length})</span>
+            <Check className="w-4 h-4" />
+            <span>Simpan Status Toko</span>
           </button>
+        </form>
 
-          <button
-            onClick={() => setActiveTab('customers')}
-            className={`px-5 py-3 rounded-2xl text-xs font-extrabold flex items-center gap-2.5 transition-all cursor-pointer ${
-              activeTab === 'customers'
-                ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 scale-105'
-                : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
-            }`}
-          >
-            <Users className="w-4 h-4" />
-            <span>Data Pelanggan ({customersList.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('partners')}
-            className={`px-5 py-3 rounded-2xl text-xs font-extrabold flex items-center gap-2.5 transition-all cursor-pointer ${
-              activeTab === 'partners'
-                ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 scale-105'
-                : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
-            }`}
-          >
-            <Handshake className="w-4 h-4" />
-            <span>Kelola Mitra Kami ({partners.length})</span>
-          </button>
-
-          <button
-            onClick={() => {
-              setActiveTab('reports');
-              loadDailyReport();
-            }}
-            className={`px-5 py-3 rounded-2xl text-xs font-extrabold flex items-center gap-2.5 transition-all cursor-pointer ${
-              activeTab === 'reports'
-                ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 scale-105'
-                : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
-            }`}
-          >
-            <MessageSquare className="w-4 h-4 text-emerald-400" />
-            <span>Rekap WA &amp; Tutup Buku (00:00)</span>
-          </button>
-        </div>
+        {/* NAVIGASI TAB: bisa digeser di layar kecil */}
+        <nav aria-label="Menu admin" className="sticky top-[65px] z-20 -mx-4 sm:mx-0 px-4 sm:px-0 py-2 bg-slate-900/95 backdrop-blur-md">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar">
+            {([
+              { id: 'products', label: 'Produk', icon: Package, count: products.length, alert: 0 },
+              { id: 'orders', label: 'Pesanan', icon: FileText, count: isHydrated ? orders.length : 0, alert: pendingOrdersCount },
+              { id: 'promos', label: 'Promo', icon: Tag, count: promos.length, alert: 0 },
+              { id: 'customers', label: 'Pelanggan', icon: Users, count: customersList.length, alert: 0 },
+              { id: 'partners', label: 'Mitra', icon: Handshake, count: partners.length, alert: 0 },
+              { id: 'reports', label: 'Rekap Harian', icon: MessageSquare, count: null, alert: 0 },
+            ] as const).map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    if (tab.id === 'reports') loadDailyReport();
+                  }}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`shrink-0 px-4 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-colors cursor-pointer ${
+                    isActive
+                      ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30'
+                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{tab.label}</span>
+                  {tab.count !== null && (
+                    <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-black ${isActive ? 'bg-emerald-800/60' : 'bg-slate-700'}`}>
+                      {tab.count}
+                    </span>
+                  )}
+                  {tab.alert > 0 && (
+                    <span className="min-w-5 h-5 px-1 bg-amber-400 text-slate-950 font-black text-[10px] rounded-full flex items-center justify-center animate-pulse" title="Pesanan menunggu">
+                      {tab.alert}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
 
         {/* TAB 1: PRODUCT CATALOG MANAGEMENT */}
         {activeTab === 'products' && (
@@ -1154,8 +1102,8 @@ export default function AdminPage() {
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-900/80 text-slate-300 uppercase font-extrabold border-b border-slate-700/80">
+                  <table className="w-full text-left text-xs block md:table">
+                    <thead className="hidden md:table-header-group bg-slate-900/80 text-slate-300 uppercase font-extrabold border-b border-slate-700/80">
                       <tr>
                         <th className="py-3.5 px-4">Produk</th>
                         <th className="py-3.5 px-4">Kategori</th>
@@ -1165,10 +1113,10 @@ export default function AdminPage() {
                         <th className="py-3.5 px-4 text-right">Aksi</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-700/60 text-slate-200 font-medium">
+                    <tbody className="block md:table-row-group divide-y divide-slate-700/60 text-slate-200 font-medium">
                       {filteredProducts.map((p) => (
-                        <tr key={p.id} className="hover:bg-slate-700/30 transition-colors">
-                          <td className="py-3 px-4">
+                        <tr key={p.id} className="block md:table-row px-4 py-3 md:p-0 hover:bg-slate-700/30 transition-colors">
+                          <td data-label="Produk" className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
                             <div className="flex items-center gap-3">
                               <div className="w-10 h-10 rounded-xl overflow-hidden bg-slate-900 shrink-0 border border-slate-700 relative">
                                 <Image src={p.image} alt={p.name} fill sizes="40px" className="object-cover" />
@@ -1179,23 +1127,23 @@ export default function AdminPage() {
                               </div>
                             </div>
                           </td>
-                          <td className="py-3 px-4">
+                          <td data-label="Kategori" className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
                             <span className="bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg text-[11px] font-semibold">
                               {p.categoryName}
                             </span>
                           </td>
-                          <td className="py-3 px-4">
+                          <td data-label="Harga Jual" className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
                             <div className="font-bold text-emerald-400 text-sm">{formatRupiah(p.price)}</div>
                             {p.originalPrice && (
                               <div className="text-[10px] text-slate-500 line-through">{formatRupiah(p.originalPrice)}</div>
                             )}
                           </td>
-                          <td className="py-3 px-4">
+                          <td data-label="Stok" className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
                             <span className={`font-bold ${p.stock < 10 ? 'text-rose-400' : 'text-slate-200'}`}>
                               {p.stock} unit
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-center">
+                          <td data-label="Status" className="block md:table-cell py-1.5 md:py-3 md:px-4 md:text-center before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
                             <div className="flex items-center justify-center gap-1">
                               {p.featured && (
                                 <span className="bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded text-[10px] font-bold">
@@ -1209,8 +1157,8 @@ export default function AdminPage() {
                               )}
                             </div>
                           </td>
-                          <td className="py-3 px-4 text-right">
-                            <div className="flex items-center justify-end gap-2">
+                          <td data-label="Aksi" className="block md:table-cell py-1.5 md:py-3 md:px-4 md:text-right before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
+                            <div className="flex items-center md:justify-end gap-2">
                               <button
                                 onClick={() => openModal(p)}
                                 className="p-2 bg-slate-700 hover:bg-emerald-600 text-slate-200 hover:text-white rounded-xl transition-colors cursor-pointer"
@@ -1297,8 +1245,8 @@ export default function AdminPage() {
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-900/80 text-slate-300 uppercase font-extrabold border-b border-slate-700/80">
+                  <table className="w-full text-left text-xs block md:table">
+                    <thead className="hidden md:table-header-group bg-slate-900/80 text-slate-300 uppercase font-extrabold border-b border-slate-700/80">
                       <tr>
                         <th className="py-3.5 px-4">No. Referensi / Tipe</th>
                         <th className="py-3.5 px-4">Tanggal &amp; Pemesan</th>
@@ -1308,7 +1256,7 @@ export default function AdminPage() {
                         <th className="py-3.5 px-4 text-right">Aksi Nota</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-700/60 text-slate-200 font-medium">
+                    <tbody className="block md:table-row-group divide-y divide-slate-700/60 text-slate-200 font-medium">
                       {filteredOrders.map((ord) => {
                         const isHajatan = ord.type === 'hajatan';
                         const name = isHajatan ? ord.hajatanData?.fullName : ord.checkoutData?.fullName;
@@ -1321,8 +1269,8 @@ export default function AdminPage() {
                           : formatRupiah(ord.checkoutData?.grandTotal || 0);
 
                         return (
-                          <tr key={ord.id} className="hover:bg-slate-700/30 transition-colors">
-                            <td className="py-3 px-4">
+                          <tr key={ord.id} className="block md:table-row px-4 py-3 md:p-0 hover:bg-slate-700/30 transition-colors">
+                            <td data-label="No. Referensi / Tipe" className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
                               <div className="font-mono font-black text-white text-sm">{ord.id}</div>
                               <div className="mt-1">
                                 {isHajatan ? (
@@ -1339,24 +1287,24 @@ export default function AdminPage() {
                               </div>
                             </td>
 
-                            <td className="py-3 px-4">
+                            <td data-label="Pemesan" className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
                               <div className="font-bold text-white">{name || 'Pelanggan'}</div>
                               <div className="text-[11px] text-slate-400">WA: {wa}</div>
                               <div className="text-[10px] text-slate-500">{ord.createdAt}</div>
                             </td>
 
-                            <td className="py-3 px-4">
+                            <td data-label="Ringkasan" className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
                               <div className="font-semibold text-slate-200">{summary}</div>
                               <div className="text-[10px] text-slate-400 line-clamp-1">
                                 {isHajatan ? ord.hajatanData?.address : ord.checkoutData?.shippingZoneName}
                               </div>
                             </td>
 
-                            <td className="py-3 px-4">
+                            <td data-label="Total / Budget" className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
                               <div className="font-black text-emerald-400 text-sm">{totalStr}</div>
                             </td>
 
-                            <td className="py-3 px-4 text-center">
+                            <td data-label="Status" className="block md:table-cell py-1.5 md:py-3 md:px-4 md:text-center before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
                               <select
                                 value={ord.status}
                                 onChange={(e) => handleUpdateOrderStatus(ord.id, ord.type, e.target.value as 'PENDING' | 'DIPROSES' | 'SELESAI' | 'DIBATALKAN')}
@@ -1377,8 +1325,8 @@ export default function AdminPage() {
                               </select>
                             </td>
 
-                            <td className="py-3 px-4 text-right">
-                              <div className="flex items-center justify-end gap-2">
+                            <td data-label="Aksi" className="block md:table-cell py-1.5 md:py-3 md:px-4 md:text-right before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
+                              <div className="flex items-center md:justify-end gap-2">
                                 <button
                                   onClick={() => handleViewInvoice(ord)}
                                   className="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
@@ -1428,7 +1376,7 @@ export default function AdminPage() {
         {/* TAB 3: VOUCHER & PROMO CODE MANAGEMENT */}
         {activeTab === 'promos' && (
           <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-800 p-6 rounded-3xl border border-slate-700 shadow-md">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-800 p-4 sm:p-6 rounded-2xl border border-slate-700 shadow-sm">
               <div>
                 <h2 className="text-lg font-black text-white flex items-center gap-2">
                   <Tag className="w-5 h-5 text-amber-400" />
@@ -1449,6 +1397,11 @@ export default function AdminPage() {
             </div>
 
             {/* Promo Cards Grid */}
+            {promos.length === 0 && (
+              <div className="bg-slate-800/60 border border-dashed border-slate-700 rounded-2xl p-10 text-center text-sm text-slate-400">
+                Belum ada voucher. Klik &quot;Tambah Voucher Baru&quot; untuk membuat yang pertama.
+              </div>
+            )}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {promos.map((promo) => (
                 <div
@@ -1484,9 +1437,8 @@ export default function AdminPage() {
                     </div>
 
                     <button
-                      onClick={() => {
-                        togglePromoStatus(promo.id);
-                        showToast(`Status voucher "${promo.code}" diubah.`, 'info');
+                      onClick={async () => {
+                        if (await togglePromoStatus(promo.id)) showToast(`Status voucher "${promo.code}" diubah.`, 'info');
                       }}
                       className={`px-3 py-1 rounded-full text-[10px] font-black uppercase border transition-colors shrink-0 cursor-pointer ${
                         promo.isActive
@@ -1524,9 +1476,8 @@ export default function AdminPage() {
                       <span>Edit</span>
                     </button>
                     <button
-                      onClick={() => {
-                        if (confirm(`Hapus voucher "${promo.code}"?`)) {
-                          deletePromoCode(promo.id);
+                      onClick={async () => {
+                        if (confirm(`Hapus voucher "${promo.code}"?`) && (await deletePromoCode(promo.id))) {
                           showToast(`Voucher "${promo.code}" dihapus.`, 'info');
                         }
                       }}
@@ -1779,8 +1730,8 @@ export default function AdminPage() {
               </div>
             ) : (
               <div className="overflow-x-auto rounded-2xl border border-slate-700">
-                <table className="w-full text-left border-collapse text-xs">
-                  <thead>
+                <table className="w-full text-left border-collapse text-xs block md:table">
+                  <thead className="hidden md:table-header-group">
                     <tr className="bg-slate-900/80 text-slate-400 font-extrabold border-b border-slate-700 uppercase tracking-wider text-[10px]">
                       <th className="p-4">Pelanggan</th>
                       <th className="p-4">Nomor WhatsApp</th>
@@ -1790,34 +1741,34 @@ export default function AdminPage() {
                       <th className="p-4 text-right">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-700/60 font-medium text-slate-300">
+                  <tbody className="block md:table-row-group divide-y divide-slate-700/60 font-medium text-slate-300">
                     {filteredCustomers.map((c, idx) => {
                       const waLink = `https://wa.me/62${c.whatsapp.replace(/^0/, '')}?text=${encodeURIComponent(
                         `Halo Kak ${c.name}! Terima kasih telah belanja di Cahaya Sayur AR Wangon 🥬. Ada stok sayur & bumbu segar pilihan hari ini. Apakah ada kebutuhan dapur yang bisa kami bantu?`
                       )}`;
 
                       return (
-                        <tr key={idx} className="hover:bg-slate-700/40 transition-colors">
-                          <td className="p-4">
+                        <tr key={idx} className="block md:table-row px-4 py-3 md:p-0 hover:bg-slate-700/40 transition-colors">
+                          <td data-label="Pelanggan" className="block md:table-cell py-1.5 md:py-0 md:p-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
                             <div className="font-bold text-white text-sm">{c.name}</div>
                             <div className="text-[10px] text-slate-400">Terakhir: {c.lastOrderDate}</div>
                           </td>
-                          <td className="p-4 font-mono font-bold text-emerald-400">
+                          <td data-label="WhatsApp" className="block md:table-cell py-1.5 md:py-0 md:p-4 font-mono font-bold text-emerald-400 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
                             {c.whatsapp}
                           </td>
-                          <td className="p-4">
+                          <td data-label="Alamat" className="block md:table-cell py-1.5 md:py-0 md:p-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
                             <div className="text-slate-200">{c.address}</div>
                             <div className="text-[10px] text-emerald-400 font-semibold">{c.subDistrict}</div>
                           </td>
-                          <td className="p-4">
+                          <td data-label="Frekuensi Order" className="block md:table-cell py-1.5 md:py-0 md:p-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold text-[11px]">
                               {c.orderCount}x Pesanan
                             </span>
                           </td>
-                          <td className="p-4 font-bold text-white text-sm">
+                          <td data-label="Total Belanja" className="block md:table-cell py-1.5 md:py-0 md:p-4 font-bold text-white text-sm before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
                             {c.totalSpent > 0 ? formatRupiah(c.totalSpent) : 'Request Borongan'}
                           </td>
-                          <td className="p-4 text-right">
+                          <td data-label="Aksi" className="block md:table-cell py-1.5 md:py-0 md:p-4 md:text-right before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
                             <a
                               href={waLink}
                               target="_blank"
@@ -1863,6 +1814,11 @@ export default function AdminPage() {
               </button>
             </div>
 
+            {partners.length === 0 && (
+              <div className="bg-slate-800/60 border border-dashed border-slate-700 rounded-2xl p-10 text-center text-sm text-slate-400">
+                Belum ada mitra. Klik tombol tambah untuk menambahkan mitra pertama.
+              </div>
+            )}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {partners.map((partner) => (
                 <div key={partner.id} className="bg-slate-900 border border-slate-700/80 rounded-2xl p-5 space-y-3 flex flex-col justify-between">
@@ -1885,9 +1841,8 @@ export default function AdminPage() {
                       <span>Edit</span>
                     </button>
                     <button
-                      onClick={() => {
-                        if (confirm(`Hapus mitra "${partner.name}"?`)) {
-                          deletePartner(partner.id);
+                      onClick={async () => {
+                        if (confirm(`Hapus mitra "${partner.name}"?`) && (await deletePartner(partner.id))) {
                           showToast(`Mitra "${partner.name}" dihapus.`, 'info');
                         }
                       }}

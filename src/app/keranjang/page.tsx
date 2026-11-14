@@ -3,8 +3,8 @@
 import { useState, useEffect } from 'react';
 import { fetchProductsFromBackend } from '@/src/services/api';
 import Link from 'next/link';
-import { useCartStore } from '@/src/store/cart';
-import { useToastStore } from '@/src/store/toast';
+import { useCartStore } from '@/src/store/cartStore';
+import { useToastStore } from '@/src/store/toastStore';
 import { useHydrated } from '@/src/hooks/useHydrated';
 import CartItem from '@/src/components/CartItem';
 import EmptyState from '@/src/components/EmptyState';
@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 
 import { usePromoStore } from '@/src/store/promoStore';
+import { formatRupiah } from '@/src/utils/format';
 
 export default function CartPage() {
   const isHydrated = useHydrated();
@@ -58,14 +59,6 @@ export default function CartPage() {
   const subtotal = getTotal();
   const shippingCalc = calculateShipping(subtotal, selectedZoneId);
   const grandTotal = Math.max(0, subtotal + shippingCalc.netShippingFee - discountAmount);
-
-  const formatRupiah = (amount: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
 
   const handleApplyPromo = (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,7 +96,7 @@ export default function CartPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 pb-28 lg:pb-10 space-y-6 sm:space-y-8">
       
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-6">
@@ -149,7 +142,7 @@ export default function CartPage() {
       </div>
 
       {/* Main Grid: Items List & Order Summary */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
         
         {/* Left: Cart Item List */}
         <div className="lg:col-span-8 space-y-4">
@@ -172,7 +165,7 @@ export default function CartPage() {
 
         {/* Right: Summary Card */}
         <div className="lg:col-span-4">
-          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-6 sticky top-24">
+          <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-6 lg:sticky lg:top-24">
             
             <h2 className="font-extrabold text-slate-900 text-lg border-b border-slate-100 pb-3">
               Ringkasan Belanja
@@ -376,6 +369,23 @@ export default function CartPage() {
           </div>
         </div>
 
+      </div>
+
+      {/* Bar checkout menempel di bawah (HP/tablet) agar tombol selalu terjangkau */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-[11px] text-slate-500 font-medium">Total Bayar ({getItemCount()} item)</div>
+            <div className="font-black text-emerald-700 text-lg leading-tight truncate">{formatRupiah(grandTotal)}</div>
+          </div>
+          <Link
+            href={`/checkout?zone=${selectedZoneId}${promoApplied ? `&promo=${encodeURIComponent(appliedPromoName)}` : ''}`}
+            className="shrink-0 inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm px-5 py-3 rounded-xl shadow-lg shadow-emerald-600/30 transition-colors"
+          >
+            <span>Checkout</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
       </div>
 
     </div>

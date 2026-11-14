@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Calculator, Sparkles, Check, ArrowDownToLine, Users, Utensils } from 'lucide-react';
+import { formatRupiah } from '@/src/utils/format';
 
 interface MenuOption {
   id: string;
@@ -133,14 +134,6 @@ export default function HajatanEstimator({ onApply }: HajatanEstimatorProps) {
 
     return { items, totalCost };
   }, [guestCount, selectedMenuIds]);
-
-  const formatRupiah = (val: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      maximumFractionDigits: 0,
-    }).format(val);
-  };
 
   const handleApplyToForm = () => {
     const budgetStr = formatRupiah(calculation.totalCost);

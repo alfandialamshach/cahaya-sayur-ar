@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export interface ToastMessage {
+interface ToastMessage {
   id: string;
   message: string;
   type: 'success' | 'info' | 'warning' | 'error';

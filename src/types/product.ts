@@ -32,11 +32,7 @@ export interface Product {
   };
 }
 
-export type CategorySlug = 
-  | 'sayuran'
-  | 'bumbu-dapur'
-  | 'kebutuhan-pokok'
-  | 'paket-hemat';
+export type CategorySlug = string;
 
 export interface CategoryInfo {
   id: string;

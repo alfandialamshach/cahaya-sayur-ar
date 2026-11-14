@@ -33,6 +33,7 @@ func main() {
 	promoRepo := repository.NewPromoRepository(db)
 	partnerRepo := repository.NewPartnerRepository(db)
 	settingRepo := repository.NewSettingRepository(db)
+	categoryRepo := repository.NewCategoryRepository(db)
 
 	// 4. Inisialisasi Services
 	waService := service.NewWAService(cfg.WAGatewayURL, cfg.WAGatewayToken)
@@ -55,6 +56,7 @@ func main() {
 	promoHandler := handler.NewPromoHandler(promoService)
 	partnerHandler := handler.NewPartnerHandler(partnerService)
 	settingHandler := handler.NewSettingHandler(settingService)
+	categoryHandler := handler.NewCategoryHandler(categoryRepo)
 	reportHandler := handler.NewReportHandler(reportService, waService, cfg.OwnerWANumber)
 
 	// 6. Router Setup
@@ -88,6 +90,9 @@ func main() {
 		// === PRODUK (PUBLIC) ===
 		apiV1.GET("/products", productHandler.GetAllProducts)
 		apiV1.GET("/products/:slug", productHandler.GetProductBySlugOrID)
+
+		// === KATEGORI (PUBLIC) ===
+		apiV1.GET("/categories", categoryHandler.GetAllCategories)
 
 		// === ORDERS (PUBLIC) ===
 		orderWriteLimit := middleware.RateLimit(20, 10*time.Minute) // per IP

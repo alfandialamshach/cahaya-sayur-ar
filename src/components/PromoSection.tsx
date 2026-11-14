@@ -1,11 +1,12 @@
 'use client';
 
 import { usePromoStore } from '@/src/store/promoStore';
-import { useToastStore } from '@/src/store/toast';
+import { useToastStore } from '@/src/store/toastStore';
 import { useHydrated } from '@/src/hooks/useHydrated';
 import { Tag, Sparkles, Copy, Check, ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 import Link from 'next/link';
+import { formatRupiah } from '@/src/utils/format';
 
 export default function PromoSection() {
   const isHydrated = useHydrated();
@@ -24,14 +25,6 @@ export default function PromoSection() {
     setCopiedId(id);
     showToast(`Kode promo "${code}" berhasil disalin!`, 'success');
     setTimeout(() => setCopiedId(null), 2500);
-  };
-
-  const formatRupiah = (amount: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      maximumFractionDigits: 0,
-    }).format(amount);
   };
 
   return (

@@ -5,9 +5,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Product, ProductVariant } from '@/src/types/product';
-import { useCartStore } from '@/src/store/cart';
-import { useFavoriteStore } from '@/src/store/favorites';
-import { useToastStore } from '@/src/store/toast';
+import { useCartStore } from '@/src/store/cartStore';
+import { useFavoriteStore } from '@/src/store/favoritesStore';
+import { useToastStore } from '@/src/store/toastStore';
 import QuantitySelector from '@/src/components/QuantitySelector';
 import ProductGrid from '@/src/components/ProductGrid';
 import Button from '@/src/components/Button';
@@ -22,6 +22,7 @@ import {
   CheckCircle2,
   Sparkles
 } from 'lucide-react';
+import { formatRupiah } from '@/src/utils/format';
 
 interface ProductDetailClientProps {
   product: Product;
@@ -45,14 +46,6 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
   const currentPrice = selectedVariant ? selectedVariant.price : product.price;
   const currentOriginalPrice = selectedVariant ? selectedVariant.originalPrice : product.originalPrice;
   const currentUnit = selectedVariant ? selectedVariant.name : product.unit;
-
-  const formatRupiah = (amount: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
 
   const handleAddToCart = () => {
     addItem(product, quantity, selectedVariant);

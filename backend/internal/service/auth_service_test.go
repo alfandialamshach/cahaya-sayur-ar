@@ -214,3 +214,38 @@ func TestGoogleAuthCannotTakeOverAdmin(t *testing.T) {
 		t.Error("email milik admin tidak boleh bisa login lewat Google")
 	}
 }
+
+func TestGoogleAuthLinksExistingCustomerByEmailAndRefreshesProfile(t *testing.T) {
+	s, repo, _, _ := newTestAuth(fakeGoogle{id: &GoogleIdentity{Sub: "g-5", Email: "Dewi@Example.com", Name: "Dewi Baru", Picture: "http://x/new.png"}})
+	_ = repo.Create(&model.User{Username: "dewi", Email: "dewi@example.com", FullName: "Dewi Lama", Role: "customer"})
+
+	res, err := s.GoogleAuth(context.Background(), model.GoogleAuthRequest{IDToken: "x"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(repo.users) != 1 {
+		t.Fatalf("akun lama harus dipakai, bukan dibuat ulang (jumlah: %d)", len(repo.users))
+	}
+	u := repo.users[0]
+	if u.GoogleID != "g-5" || u.FullName != "Dewi Baru" || u.Avatar != "http://x/new.png" {
+		t.Errorf("profil tidak diperbarui: %+v", u)
+	}
+	if res.User.ID != u.ID {
+		t.Error("respons harus untuk akun yang sama")
+	}
+}
+
+func TestGoogleAuthTokenClaims(t *testing.T) {
+	s, _, _, _ := newTestAuth(fakeGoogle{id: &GoogleIdentity{Sub: "g-7", Email: "a@example.com", Name: "A"}})
+	res, err := s.GoogleAuth(context.Background(), model.GoogleAuthRequest{IDToken: "x"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	claims, err := s.VerifyToken(res.Token)
+	if err != nil {
+		t.Fatalf("token sesi harus lolos VerifyToken: %v", err)
+	}
+	if (*claims)["role"] != "customer" || (*claims)["email"] != "a@example.com" {
+		t.Errorf("klaim salah: %v", *claims)
+	}
+}

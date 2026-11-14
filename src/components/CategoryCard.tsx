@@ -1,36 +1,20 @@
 import Link from 'next/link';
 import { CategoryInfo } from '@/src/types/product';
-import { Leaf, Apple, Sparkles, ShoppingBag, PackageCheck, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
+import DynamicIcon from '@/src/components/DynamicIcon';
 
 interface CategoryCardProps {
   category: CategoryInfo;
 }
 
 export default function CategoryCard({ category }: CategoryCardProps) {
-  const renderIcon = (name: string) => {
-    switch (name) {
-      case 'Leaf':
-        return <Leaf className="w-7 h-7" />;
-      case 'Apple':
-        return <Apple className="w-7 h-7" />;
-      case 'Sparkles':
-        return <Sparkles className="w-7 h-7" />;
-      case 'ShoppingBag':
-        return <ShoppingBag className="w-7 h-7" />;
-      case 'PackageCheck':
-        return <PackageCheck className="w-7 h-7" />;
-      default:
-        return <Leaf className="w-7 h-7" />;
-    }
-  };
-
   return (
     <Link
       href={`/kategori/${category.slug}`}
       className="group relative bg-white rounded-2xl border border-slate-100 p-5 shadow-sm hover:shadow-lg hover:border-emerald-200 transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer"
     >
       <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${category.gradient} flex items-center justify-center text-white shadow-md mb-4 group-hover:scale-110 transition-transform duration-300`}>
-        {renderIcon(category.iconName)}
+        <DynamicIcon name={category.iconName} className="w-7 h-7" />
       </div>
 
       <div>

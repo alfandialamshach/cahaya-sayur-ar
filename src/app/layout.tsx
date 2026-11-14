@@ -4,6 +4,7 @@ import './globals.css';
 import Navbar from '@/src/components/Navbar';
 import Footer from '@/src/components/Footer';
 import Toast from '@/src/components/Toast';
+import DataBootstrap from '@/src/components/DataBootstrap';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -40,6 +41,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-slate-50 text-slate-900 font-sans">
+        <DataBootstrap />
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />

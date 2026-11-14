@@ -1,4 +1,4 @@
-export interface ShippingZone {
+interface ShippingZone {
   id: string;
   name: string;
   distanceKm: string;
@@ -37,10 +37,10 @@ export const SHIPPING_ZONES: ShippingZone[] = [
   },
 ];
 
-export const FREE_SHIPPING_MIN_SUBTOTAL = 50000; // Minimal belanja untuk klaim Gratis Ongkir (Rp 50.000)
+const FREE_SHIPPING_MIN_SUBTOTAL = 50000; // Minimal belanja untuk klaim Gratis Ongkir (Rp 50.000)
 export const MAX_FREE_SHIPPING_SUBSIDY = 10000; // Batas maksimal subsidi potongan gratis ongkir (Rp 10.000)
 
-export interface ShippingCalculation {
+interface ShippingCalculation {
   subtotal: number;
   zone: ShippingZone;
   baseFee: number;

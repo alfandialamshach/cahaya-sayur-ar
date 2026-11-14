@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import Image from 'next/image';
 import { Printer, X, PhoneCall, FileText, Download } from 'lucide-react';
 

@@ -1,19 +1,16 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { CATEGORIES, ADVANTAGES } from '@/src/data/constants';
-import { getProducts } from '@/src/services/productService';
+import { ADVANTAGES } from '@/src/data/constants';
+import { getProducts, getCategories } from '@/src/services/productService';
 import ProductGrid from '@/src/components/ProductGrid';
 import CategoryCard from '@/src/components/CategoryCard';
 import Button from '@/src/components/Button';
+import DynamicIcon from '@/src/components/DynamicIcon';
 import { 
   Leaf, 
   ShoppingBag, 
   ArrowRight, 
   Sparkles, 
-  ShieldCheck, 
-  Truck, 
-  Tag, 
-  Headphones, 
   PackageCheck,
   PartyPopper
 } from 'lucide-react';
@@ -22,20 +19,10 @@ import PromoSection from '@/src/components/PromoSection';
 import PartnerSection from '@/src/components/PartnerSection';
 
 export default async function HomePage() {
-  const products = await getProducts();
+  const [products, categories] = await Promise.all([getProducts(), getCategories()]);
   const featuredProducts = products.filter((p) => p.featured).slice(0, 4);
   const newProducts = products.filter((p) => p.isNew || p.id % 2 === 0).slice(0, 4);
 
-
-  const getAdvIcon = (name: string) => {
-    switch (name) {
-      case 'ShieldCheck': return <ShieldCheck className="w-8 h-8 text-emerald-600" />;
-      case 'Truck': return <Truck className="w-8 h-8 text-emerald-600" />;
-      case 'Tag': return <Tag className="w-8 h-8 text-emerald-600" />;
-      case 'Headphones': return <Headphones className="w-8 h-8 text-emerald-600" />;
-      default: return <ShieldCheck className="w-8 h-8 text-emerald-600" />;
-    }
-  };
 
   return (
     <div className="space-y-16 pb-16">
@@ -154,7 +141,7 @@ export default async function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-          {CATEGORIES.map((category) => (
+          {categories.map((category) => (
             <CategoryCard key={category.id} category={category} />
           ))}
         </div>
@@ -291,7 +278,7 @@ export default async function HomePage() {
                 className="bg-emerald-950/60 border border-emerald-800/80 rounded-2xl p-6 flex flex-col items-center text-center space-y-3 hover:border-emerald-500/50 transition-colors"
               >
                 <div className="w-16 h-16 rounded-2xl bg-emerald-800/80 flex items-center justify-center mb-1">
-                  {getAdvIcon(adv.icon)}
+                  <DynamicIcon name={adv.icon} className="w-8 h-8 text-emerald-600" />
                 </div>
                 <h3 className="font-bold text-lg text-white">{adv.title}</h3>
                 <p className="text-xs text-emerald-200/80 leading-relaxed">
