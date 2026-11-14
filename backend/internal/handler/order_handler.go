@@ -113,7 +113,7 @@ func (h *OrderHandler) UpdateOrderStatus(c *gin.Context) {
 	}
 
 	if err := h.orderService.UpdateOrderStatus(id, req.Status); err != nil {
-		internalError(c, "Gagal update status", err)
+		writeError(c, "Gagal update status", err)
 		return
 	}
 
@@ -130,7 +130,7 @@ func (h *OrderHandler) UpdateOrderStatus(c *gin.Context) {
 func (h *OrderHandler) DeleteOrder(c *gin.Context) {
 	id := c.Param("id")
 	if err := h.orderService.DeleteOrder(id); err != nil {
-		internalError(c, "Gagal menghapus pesanan", err)
+		writeError(c, "Gagal menghapus pesanan", err)
 		return
 	}
 
@@ -161,7 +161,7 @@ func (h *OrderHandler) UpdateHajatanOrderStatus(c *gin.Context) {
 	}
 
 	if err := h.orderService.UpdateHajatanOrderStatus(id, req.Status); err != nil {
-		internalError(c, "Gagal update status hajatan", err)
+		writeError(c, "Gagal update status hajatan", err)
 		return
 	}
 
@@ -178,7 +178,7 @@ func (h *OrderHandler) UpdateHajatanOrderStatus(c *gin.Context) {
 func (h *OrderHandler) DeleteHajatanOrder(c *gin.Context) {
 	id := c.Param("id")
 	if err := h.orderService.DeleteHajatanOrder(id); err != nil {
-		internalError(c, "Gagal menghapus pesanan hajatan", err)
+		writeError(c, "Gagal menghapus pesanan hajatan", err)
 		return
 	}
 

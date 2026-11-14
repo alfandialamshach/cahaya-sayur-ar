@@ -91,3 +91,19 @@ type CreateOrderItemRequest struct {
 	Quantity  int     `json:"quantity" binding:"required,min=1,max=1000"`
 	Note      string  `json:"note" binding:"max=200"`
 }
+
+// transitions: status akhir (SELESAI, DIBATALKAN) tidak bisa diubah lagi.
+var transitions = map[OrderStatus][]OrderStatus{
+	StatusPending:  {StatusDiproses, StatusSelesai, StatusDibatalkan},
+	StatusDiproses: {StatusSelesai, StatusDibatalkan},
+}
+
+// CanBecome melaporkan apakah pesanan berstatus s boleh dipindah ke next.
+func (s OrderStatus) CanBecome(next OrderStatus) bool {
+	for _, to := range transitions[s] {
+		if to == next {
+			return true
+		}
+	}
+	return false
+}

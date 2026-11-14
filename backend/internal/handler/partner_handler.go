@@ -65,7 +65,7 @@ func (h *PartnerHandler) UpdatePartner(c *gin.Context) {
 
 	partner.ID = uint(id)
 	if err := h.partnerService.UpdatePartner(&partner); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		badRequestOrNotFound(c, err)
 		return
 	}
 
@@ -85,7 +85,7 @@ func (h *PartnerHandler) DeletePartner(c *gin.Context) {
 	}
 
 	if err := h.partnerService.DeletePartner(uint(id)); err != nil {
-		internalError(c, "Gagal menghapus mitra", err)
+		writeError(c, "Gagal menghapus mitra", err)
 		return
 	}
 

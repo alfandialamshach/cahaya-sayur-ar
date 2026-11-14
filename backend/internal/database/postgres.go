@@ -5,7 +5,6 @@ import (
 	"log"
 
 	"cahaya-sayur-backend/internal/config"
-	"cahaya-sayur-backend/internal/model"
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -27,24 +26,10 @@ func InitDB(cfg *config.Config) (*gorm.DB, error) {
 
 	log.Println("[PostgreSQL] Koneksi database berhasil!")
 
-	// Jalankan AutoMigrate untuk seluruh skema tabel
-	err = db.AutoMigrate(
-		&model.User{},
-		&model.Category{},
-		&model.Product{},
-		&model.ProductVariant{},
-		&model.Order{},
-		&model.OrderItem{},
-		&model.HajatanOrder{},
-		&model.PromoCode{},
-		&model.Partner{},
-		&model.StoreSettings{},
-	)
-	if err != nil {
-		return nil, fmt.Errorf("gagal migrasi skema tabel: %w", err)
+	// Skema dikelola migrasi berversi (lihat migrate.go), bukan AutoMigrate saat start.
+	if err := Migrate(db); err != nil {
+		return nil, fmt.Errorf("gagal migrasi skema: %w", err)
 	}
-
-	log.Println("[PostgreSQL] AutoMigrate skema tabel selesai!")
 
 	// Jalankan initial seeder
 	RunSeeder(db, cfg)

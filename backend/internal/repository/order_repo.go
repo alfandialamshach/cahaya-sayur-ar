@@ -4,6 +4,7 @@ import (
 	"cahaya-sayur-backend/internal/model"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type CustomerStat struct {
@@ -49,7 +50,7 @@ func (r *orderRepo) FindAllOrders(status string, search string) ([]model.Order, 
 	}
 
 	if search != "" {
-		pattern := "%" + search + "%"
+		pattern := likePattern(search)
 		query = query.Where("id ILIKE ? OR full_name ILIKE ? OR whats_app ILIKE ?", pattern, pattern, pattern)
 	}
 
@@ -66,12 +67,73 @@ func (r *orderRepo) FindOrderByID(id string) (*model.Order, error) {
 	return &order, nil
 }
 
-func (r *orderRepo) UpdateOrderStatus(id string, status model.OrderStatus) error {
-	return r.db.Model(&model.Order{}).Where("id = ?", id).Update("status", status).Error
+// lockOrder mengunci baris pesanan sampai transaksi selesai agar dua perubahan status tidak saling timpa.
+func lockOrder(tx *gorm.DB, id string) (*model.Order, error) {
+	var order model.Order
+	if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("id = ?", id).First(&order).Error; err != nil {
+		return nil, err
+	}
+	return &order, nil
 }
 
+// restock mengembalikan stok barang pesanan (varian bila ada, produk bila tidak).
+func restock(tx *gorm.DB, orderID string) error {
+	var items []model.OrderItem
+	if err := tx.Where("order_id = ?", orderID).Find(&items).Error; err != nil {
+		return err
+	}
+	for _, it := range items {
+		if it.ProductID == nil {
+			continue
+		}
+		var res *gorm.DB
+		if it.VariantID != nil {
+			res = tx.Model(&model.ProductVariant{}).Where("id = ? AND product_id = ?", *it.VariantID, *it.ProductID).
+				UpdateColumn("stock", gorm.Expr("stock + ?", it.Quantity))
+		} else {
+			res = tx.Model(&model.Product{}).Where("id = ?", *it.ProductID).
+				UpdateColumn("stock", gorm.Expr("stock + ?", it.Quantity))
+		}
+		if res.Error != nil {
+			return res.Error
+		}
+	}
+	return nil
+}
+
+// UpdateOrderStatus memeriksa alur status dan, bila pesanan dibatalkan, mengembalikan stok (satu transaksi).
+func (r *orderRepo) UpdateOrderStatus(id string, next model.OrderStatus) error {
+	return r.db.Transaction(func(tx *gorm.DB) error {
+		order, err := lockOrder(tx, id)
+		if err != nil {
+			return err
+		}
+		if !order.Status.CanBecome(next) {
+			return &InvalidTransitionError{From: order.Status, To: next}
+		}
+		if next == model.StatusDibatalkan {
+			if err := restock(tx, id); err != nil {
+				return err
+			}
+		}
+		return tx.Model(&model.Order{}).Where("id = ?", id).Update("status", next).Error
+	})
+}
+
+// DeleteOrder menghapus pesanan; pesanan yang masih aktif mengembalikan stoknya lebih dulu.
 func (r *orderRepo) DeleteOrder(id string) error {
-	return r.db.Where("id = ?", id).Delete(&model.Order{}).Error
+	return r.db.Transaction(func(tx *gorm.DB) error {
+		order, err := lockOrder(tx, id)
+		if err != nil {
+			return err
+		}
+		if order.Status == model.StatusPending || order.Status == model.StatusDiproses {
+			if err := restock(tx, id); err != nil {
+				return err
+			}
+		}
+		return tx.Where("id = ?", id).Delete(&model.Order{}).Error
+	})
 }
 
 func (r *orderRepo) CreateHajatanOrder(hajatan *model.HajatanOrder) error {
@@ -87,7 +149,7 @@ func (r *orderRepo) FindAllHajatanOrders(status string, search string) ([]model.
 	}
 
 	if search != "" {
-		pattern := "%" + search + "%"
+		pattern := likePattern(search)
 		query = query.Where("id ILIKE ? OR full_name ILIKE ? OR whats_app ILIKE ? OR event_type ILIKE ?", pattern, pattern, pattern, pattern)
 	}
 
@@ -104,12 +166,21 @@ func (r *orderRepo) FindHajatanOrderByID(id string) (*model.HajatanOrder, error)
 	return &order, nil
 }
 
-func (r *orderRepo) UpdateHajatanOrderStatus(id string, status model.OrderStatus) error {
-	return r.db.Model(&model.HajatanOrder{}).Where("id = ?", id).Update("status", status).Error
+func (r *orderRepo) UpdateHajatanOrderStatus(id string, next model.OrderStatus) error {
+	return r.db.Transaction(func(tx *gorm.DB) error {
+		var order model.HajatanOrder
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("id = ?", id).First(&order).Error; err != nil {
+			return err
+		}
+		if !order.Status.CanBecome(next) {
+			return &InvalidTransitionError{From: order.Status, To: next}
+		}
+		return tx.Model(&model.HajatanOrder{}).Where("id = ?", id).Update("status", next).Error
+	})
 }
 
 func (r *orderRepo) DeleteHajatanOrder(id string) error {
-	return r.db.Where("id = ?", id).Delete(&model.HajatanOrder{}).Error
+	return affected(r.db.Where("id = ?", id).Delete(&model.HajatanOrder{}))
 }
 
 func (r *orderRepo) GetCustomerStats() ([]CustomerStat, error) {

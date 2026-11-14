@@ -34,6 +34,13 @@ func (s *partnerService) CreatePartner(partner *model.Partner) error {
 }
 
 func (s *partnerService) UpdatePartner(partner *model.Partner) error {
+	if partner.Name == "" {
+		return errors.New("nama mitra wajib diisi")
+	}
+	// Save() akan membuat baris baru bila ID tidak ada, jadi pastikan mitranya memang ada.
+	if _, err := s.repo.FindByID(partner.ID); err != nil {
+		return err
+	}
 	return s.repo.Update(partner)
 }
 

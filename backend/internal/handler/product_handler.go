@@ -92,7 +92,7 @@ func (h *ProductHandler) UpdateProduct(c *gin.Context) {
 
 	product.ID = uint(id)
 	if err := h.productService.UpdateProduct(&product); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		badRequestOrNotFound(c, err)
 		return
 	}
 
@@ -111,7 +111,7 @@ func (h *ProductHandler) DeleteProduct(c *gin.Context) {
 	}
 
 	if err := h.productService.DeleteProduct(uint(id)); err != nil {
-		internalError(c, "Gagal menghapus produk", err)
+		writeError(c, "Gagal menghapus produk", err)
 		return
 	}
 

@@ -149,6 +149,10 @@ func (s *promoService) UpdatePromo(promo *model.PromoCode) error {
 	}
 
 	promo.Code = strings.ToUpper(strings.TrimSpace(promo.Code))
+	// Save() akan membuat baris baru bila ID tidak ada, jadi pastikan promonya memang ada.
+	if _, err := s.repo.FindByID(promo.ID); err != nil {
+		return err
+	}
 	return s.repo.Update(promo)
 }
 

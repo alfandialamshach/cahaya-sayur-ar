@@ -75,7 +75,7 @@ func (h *PromoHandler) UpdatePromo(c *gin.Context) {
 
 	promo.ID = id
 	if err := h.promoService.UpdatePromo(&promo); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		badRequestOrNotFound(c, err)
 		return
 	}
 
@@ -89,7 +89,7 @@ func (h *PromoHandler) UpdatePromo(c *gin.Context) {
 func (h *PromoHandler) ToggleActive(c *gin.Context) {
 	id := c.Param("id")
 	if err := h.promoService.ToggleActive(id); err != nil {
-		internalError(c, "Gagal mengubah status promo", err)
+		writeError(c, "Gagal mengubah status promo", err)
 		return
 	}
 
@@ -100,7 +100,7 @@ func (h *PromoHandler) ToggleActive(c *gin.Context) {
 func (h *PromoHandler) DeletePromo(c *gin.Context) {
 	id := c.Param("id")
 	if err := h.promoService.DeletePromo(id); err != nil {
-		internalError(c, "Gagal menghapus promo", err)
+		writeError(c, "Gagal menghapus promo", err)
 		return
 	}
 

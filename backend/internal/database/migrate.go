@@ -1,0 +1,88 @@
+package database
+
+import (
+	"fmt"
+	"log"
+	"time"
+
+	"cahaya-sayur-backend/internal/model"
+
+	"gorm.io/gorm"
+)
+
+// migration adalah satu langkah skema yang dijalankan tepat sekali, berurutan, dan dicatat di schema_migrations.
+// Aturan: JANGAN ubah migrasi yang sudah dirilis; tambahkan migrasi baru di akhir daftar (SQL eksplisit
+// lewat tx.Exec). Hanya maju: untuk mundur, pulihkan dari backup database.
+type migration struct {
+	ID string
+	Up func(tx *gorm.DB) error
+}
+
+var migrations = []migration{
+	{
+		// Baseline: skema awal yang sebelumnya dibuat AutoMigrate. Aman dijalankan di database lama
+		// (hanya menambah yang belum ada). Jangan tambah model baru ke sini; buat migrasi baru.
+		ID: "0001_baseline",
+		Up: func(tx *gorm.DB) error {
+			return tx.AutoMigrate(
+				&model.User{},
+				&model.Category{},
+				&model.Product{},
+				&model.ProductVariant{},
+				&model.Order{},
+				&model.OrderItem{},
+				&model.HajatanOrder{},
+				&model.PromoCode{},
+				&model.Partner{},
+				&model.StoreSettings{},
+			)
+		},
+	},
+}
+
+type schemaMigration struct {
+	ID        string `gorm:"primaryKey;size:100"`
+	AppliedAt time.Time
+}
+
+func (schemaMigration) TableName() string { return "schema_migrations" }
+
+// migrationLockKey: kunci advisory Postgres agar dua instance yang start bersamaan tidak migrasi berbarengan.
+const migrationLockKey = 727274
+
+// Migrate menjalankan migrasi yang belum tercatat. Tiap migrasi berjalan dalam satu transaksi
+// (DDL Postgres transaksional), sehingga gagal di tengah tidak meninggalkan skema setengah jadi.
+func Migrate(db *gorm.DB) error {
+	return db.Connection(func(conn *gorm.DB) error {
+		// Session baru: tanpa ini Model/Where/Exec pertama menempel di statement bersama dan merusak query berikutnya.
+		conn = conn.Session(&gorm.Session{NewDB: true})
+		if err := conn.Exec("SELECT pg_advisory_lock(?)", migrationLockKey).Error; err != nil {
+			return fmt.Errorf("gagal mengunci migrasi: %w", err)
+		}
+		defer conn.Exec("SELECT pg_advisory_unlock(?)", migrationLockKey)
+
+		if err := conn.AutoMigrate(&schemaMigration{}); err != nil {
+			return fmt.Errorf("gagal menyiapkan schema_migrations: %w", err)
+		}
+		for _, m := range migrations {
+			var n int64
+			if err := conn.Model(&schemaMigration{}).Where("id = ?", m.ID).Count(&n).Error; err != nil {
+				return err
+			}
+			if n > 0 {
+				continue
+			}
+			err := conn.Transaction(func(tx *gorm.DB) error {
+				if err := m.Up(tx); err != nil {
+					return err
+				}
+				return tx.Create(&schemaMigration{ID: m.ID, AppliedAt: time.Now()}).Error
+			})
+			if err != nil {
+				return fmt.Errorf("migrasi %s gagal: %w", m.ID, err)
+			}
+			log.Printf("[Migrate] %s diterapkan", m.ID)
+		}
+		return nil
+	})
+}

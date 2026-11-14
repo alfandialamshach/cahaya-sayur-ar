@@ -29,7 +29,7 @@ func (r *productRepo) FindAll(search string, category string, sort string) ([]mo
 	query := r.db.Preload("Variants")
 
 	if search != "" {
-		searchPattern := "%" + search + "%"
+		searchPattern := likePattern(search)
 		query = query.Where("name ILIKE ? OR description ILIKE ?", searchPattern, searchPattern)
 	}
 
@@ -79,7 +79,7 @@ func (r *productRepo) Update(product *model.Product) error {
 }
 
 func (r *productRepo) Delete(id uint) error {
-	return r.db.Delete(&model.Product{}, id).Error
+	return affected(r.db.Delete(&model.Product{}, id))
 }
 
 func (r *productRepo) Count() (int64, error) {

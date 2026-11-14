@@ -3,6 +3,7 @@ package service
 import (
 	"errors"
 	"fmt"
+	"net/url"
 	"regexp"
 	"strings"
 
@@ -20,11 +21,51 @@ type ProductService interface {
 }
 
 type productService struct {
-	repo repository.ProductRepository
+	repo       repository.ProductRepository
+	categories repository.CategoryRepository
 }
 
-func NewProductService(repo repository.ProductRepository) ProductService {
-	return &productService{repo: repo}
+func NewProductService(repo repository.ProductRepository, categories repository.CategoryRepository) ProductService {
+	return &productService{repo: repo, categories: categories}
+}
+
+// validate memeriksa field yang tidak boleh dipercaya dari klien dan mengisi nama kategori dari DB.
+func (s *productService) validate(p *model.Product) error {
+	if strings.TrimSpace(p.Name) == "" {
+		return errors.New("nama produk wajib diisi")
+	}
+	if p.Price <= 0 {
+		return errors.New("harga produk harus lebih besar dari Rp 0")
+	}
+	if p.Stock < 0 {
+		return errors.New("stok produk tidak boleh negatif")
+	}
+	if !validImageURL(p.Image) {
+		return errors.New("URL gambar harus diawali http:// atau https:// (atau path / di situs ini)")
+	}
+	cats, err := s.categories.FindAll()
+	if err != nil {
+		return fmt.Errorf("gagal memeriksa kategori: %w", err)
+	}
+	for _, c := range cats {
+		if c.Slug == p.Category {
+			p.CategoryName = c.Name
+			return nil
+		}
+	}
+	return errors.New("kategori tidak dikenal")
+}
+
+// validImageURL: kosong boleh; selain itu hanya http(s) atau path lokal (menolak javascript:, data:, dst).
+func validImageURL(raw string) bool {
+	if raw == "" {
+		return true
+	}
+	if strings.HasPrefix(raw, "/") && !strings.HasPrefix(raw, "//") {
+		return true
+	}
+	u, err := url.Parse(raw)
+	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
 }
 
 func (s *productService) GetAllProducts(search, category, sort string) ([]model.Product, error) {
@@ -40,14 +81,8 @@ func (s *productService) GetProductByID(id uint) (*model.Product, error) {
 }
 
 func (s *productService) CreateProduct(product *model.Product) error {
-	if product.Name == "" {
-		return errors.New("nama produk wajib diisi")
-	}
-	if product.Price <= 0 {
-		return errors.New("harga produk harus lebih besar dari Rp 0")
-	}
-	if product.Stock < 0 {
-		return errors.New("stok produk tidak boleh negatif")
+	if err := s.validate(product); err != nil {
+		return err
 	}
 
 	if product.Slug == "" {
@@ -66,14 +101,10 @@ func (s *productService) CreateProduct(product *model.Product) error {
 func (s *productService) UpdateProduct(product *model.Product) error {
 	existing, err := s.repo.FindByID(product.ID)
 	if err != nil {
-		return errors.New("produk tidak ditemukan")
+		return err
 	}
-
-	if product.Price <= 0 {
-		return errors.New("harga produk harus lebih besar dari Rp 0")
-	}
-	if product.Stock < 0 {
-		return errors.New("stok produk tidak boleh negatif")
+	if err := s.validate(product); err != nil {
+		return err
 	}
 
 	if product.Slug == "" {

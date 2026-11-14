@@ -49,7 +49,17 @@ func (r *promoRepo) FindByID(id string) (*model.PromoCode, error) {
 }
 
 func (r *promoRepo) Create(promo *model.PromoCode) error {
-	return r.db.Create(promo).Error
+	// GORM mengganti bool false dengan default:true saat insert (Select("*") pun tidak membantu),
+	// sehingga promo yang dibuat nonaktif tersimpan aktif. Tulis ulang nilainya setelah insert.
+	wantActive := promo.IsActive
+	if err := r.db.Create(promo).Error; err != nil {
+		return err
+	}
+	if wantActive {
+		return nil
+	}
+	promo.IsActive = false
+	return r.db.Model(promo).UpdateColumn("is_active", false).Error
 }
 
 func (r *promoRepo) Update(promo *model.PromoCode) error {
@@ -57,7 +67,7 @@ func (r *promoRepo) Update(promo *model.PromoCode) error {
 }
 
 func (r *promoRepo) Delete(id string) error {
-	return r.db.Where("id = ?", id).Delete(&model.PromoCode{}).Error
+	return affected(r.db.Where("id = ?", id).Delete(&model.PromoCode{}))
 }
 
 func (r *promoRepo) ToggleActive(id string) error {

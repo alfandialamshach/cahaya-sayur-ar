@@ -38,7 +38,7 @@ func main() {
 	// 4. Inisialisasi Services
 	waService := service.NewWAService(cfg.WAGatewayURL, cfg.WAGatewayToken)
 	authService := service.NewAuthService(userRepo, cfg, waService, service.NewGoogleVerifier(cfg.GoogleClientID))
-	productService := service.NewProductService(productRepo)
+	productService := service.NewProductService(productRepo, categoryRepo)
 	promoService := service.NewPromoService(promoRepo)
 	orderService := service.NewOrderService(orderRepo, productRepo, promoService)
 	partnerService := service.NewPartnerService(partnerRepo)
