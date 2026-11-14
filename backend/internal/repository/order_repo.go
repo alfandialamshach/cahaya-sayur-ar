@@ -29,6 +29,9 @@ type OrderRepository interface {
 	UpdateHajatanOrderStatus(id string, status model.OrderStatus) error
 	DeleteHajatanOrder(id string) error
 
+	FindOrdersByUser(userID uint) ([]model.Order, error)
+	FindHajatanOrdersByUser(userID uint) ([]model.HajatanOrder, error)
+
 	GetCustomerStats() ([]CustomerStat, error)
 	CountOrders() (int64, error)
 }
@@ -55,6 +58,21 @@ func (r *orderRepo) FindAllOrders(status string, search string) ([]model.Order, 
 	}
 
 	err := query.Find(&orders).Error
+	return orders, err
+}
+
+// maxOrdersPerUser membatasi riwayat yang dikembalikan agar respons tetap kecil.
+const maxOrdersPerUser = 100
+
+func (r *orderRepo) FindOrdersByUser(userID uint) ([]model.Order, error) {
+	var orders []model.Order
+	err := r.db.Preload("Items").Where("user_id = ?", userID).Order("created_at DESC").Limit(maxOrdersPerUser).Find(&orders).Error
+	return orders, err
+}
+
+func (r *orderRepo) FindHajatanOrdersByUser(userID uint) ([]model.HajatanOrder, error) {
+	var orders []model.HajatanOrder
+	err := r.db.Where("user_id = ?", userID).Order("created_at DESC").Limit(maxOrdersPerUser).Find(&orders).Error
 	return orders, err
 }
 

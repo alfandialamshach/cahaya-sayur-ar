@@ -8,20 +8,24 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"cahaya-sayur-backend/internal/config"
 	"cahaya-sayur-backend/internal/database"
+	"cahaya-sayur-backend/internal/middleware"
 	"cahaya-sayur-backend/internal/model"
 	"cahaya-sayur-backend/internal/repository"
 	"cahaya-sayur-backend/internal/service"
 	"cahaya-sayur-backend/internal/testdb"
 
 	"github.com/gin-gonic/gin"
+	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 )
 
 // Tes integrasi: router + service + repository asli di atas Postgres terisolasi (butuh TEST_DATABASE_URL).
 type stack struct {
-	r  *gin.Engine
-	db *gorm.DB
+	r       *gin.Engine
+	db      *gorm.DB
+	authSvc service.AuthService
 }
 
 func newStack(t *testing.T) *stack {
@@ -39,9 +43,13 @@ func newStack(t *testing.T) *stack {
 	productH := NewProductHandler(service.NewProductService(productRepo, repository.NewCategoryRepository(db)))
 	partnerH := NewPartnerHandler(service.NewPartnerService(repository.NewPartnerRepository(db)))
 	promoH := NewPromoHandler(promoSvc)
+	cfg := &config.Config{JWTSecret: "0123456789abcdef0123456789abcdef", JWTExpirationHours: 1}
+	authSvc := service.NewAuthService(repository.NewUserRepository(db), cfg, stubWA{}, stubGoogle{})
 
 	r := gin.New() // tanpa middleware auth: ditangani tes terpisah
-	r.POST("/orders", orderH.CreateOrder)
+	r.POST("/orders", middleware.OptionalAuth(cfg, authSvc.SessionValid), orderH.CreateOrder)
+	r.POST("/orders/hajatan", middleware.OptionalAuth(cfg, authSvc.SessionValid), orderH.CreateHajatanOrder)
+	r.GET("/account/orders", middleware.AuthMiddleware(cfg, authSvc.SessionValid), orderH.GetMyOrders)
 	r.PATCH("/admin/orders/:id/status", orderH.UpdateOrderStatus)
 	r.DELETE("/admin/orders/:id", orderH.DeleteOrder)
 	r.POST("/admin/products", productH.CreateProduct)
@@ -50,16 +58,25 @@ func newStack(t *testing.T) *stack {
 	r.POST("/admin/promos", promoH.CreatePromo)
 
 	db.Create(&model.Category{ID: "sayur", Name: "Sayur Segar", Slug: "sayur"})
-	return &stack{r: r, db: db}
+	return &stack{r: r, db: db, authSvc: authSvc}
 }
 
 func (s *stack) do(method, path string, body any) (int, map[string]any) {
+	return s.doAs(nil, method, path, body)
+}
+
+// doAs mengirim request dengan cookie sesi (nil = tamu).
+func (s *stack) doAs(session *http.Cookie, method, path string, body any) (int, map[string]any) {
 	var buf bytes.Buffer
 	if body != nil {
 		_ = json.NewEncoder(&buf).Encode(body)
 	}
 	req := httptest.NewRequest(method, path, &buf)
 	req.Header.Set("Content-Type", "application/json")
+	if session != nil {
+		req.AddCookie(session)
+		req.Header.Set(middleware.CSRFHeader, "XMLHttpRequest")
+	}
 	w := httptest.NewRecorder()
 	s.r.ServeHTTP(w, req)
 	var out map[string]any
@@ -238,5 +255,75 @@ func TestPartnerUpdateMissingAndInactivePromo(t *testing.T) {
 	s.db.First(&promo, "code = ?", "MATI10")
 	if promo.IsActive {
 		t.Error("promo dibuat dengan isActive=false harus tetap nonaktif")
+	}
+}
+
+// login membuat akun pembeli dan mengembalikan cookie sesinya.
+func (s *stack) login(t *testing.T, email string) *http.Cookie {
+	t.Helper()
+	hash, _ := bcrypt.GenerateFromPassword([]byte("rahasia-123"), bcrypt.MinCost)
+	if err := s.db.Create(&model.User{Username: email, Email: email, Password: string(hash), Role: "customer"}).Error; err != nil {
+		t.Fatal(err)
+	}
+	res, err := s.authSvc.Login(model.LoginRequest{Username: email, Password: "rahasia-123"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return &http.Cookie{Name: middleware.SessionCookie, Value: res.Token}
+}
+
+func TestMyOrdersAreLinkedToLoggedInAccountOnly(t *testing.T) {
+	s := newStack(t)
+	p := s.product(t, 50)
+	siti := s.login(t, "siti@example.com")
+	budi := s.login(t, "budi@example.com")
+
+	order := func(c *http.Cookie, extra map[string]any) string {
+		body := orderBody(p.ID, nil, 1)
+		for k, v := range extra {
+			body[k] = v
+		}
+		code, res := s.doAs(c, "POST", "/orders", body)
+		if code != http.StatusCreated {
+			t.Fatalf("pesan: %d %v", code, res)
+		}
+		return res["data"].(map[string]any)["id"].(string)
+	}
+	sitiOrder := order(siti, nil)
+	order(budi, nil)
+	guestOrder := order(nil, nil)
+	spoof := order(nil, map[string]any{"userId": 1, "UserID": 1}) // klien tidak boleh menentukan pemilik
+	code, _ := s.doAs(siti, "POST", "/orders/hajatan", map[string]any{"fullName": "Siti", "whatsapp": "081234567890", "eventType": "Hajatan", "eventDate": "2026-12-01", "address": "Wangon", "requestDetails": "10 kg bayam", "UserID": 2})
+	if code != http.StatusCreated {
+		t.Fatalf("hajatan: %d", code)
+	}
+
+	mine := func(c *http.Cookie) (ids []string, hajatan int, status int) {
+		status, res := s.doAs(c, "GET", "/account/orders", nil)
+		if status != http.StatusOK {
+			return nil, 0, status
+		}
+		data := res["data"].(map[string]any)
+		for _, o := range data["orders"].([]any) {
+			ids = append(ids, o.(map[string]any)["id"].(string))
+		}
+		return ids, len(data["hajatan"].([]any)), status
+	}
+
+	ids, hajatan, _ := mine(siti)
+	if len(ids) != 1 || ids[0] != sitiOrder || hajatan != 1 {
+		t.Errorf("riwayat Siti = %v hajatan=%d, want hanya %s dan 1 hajatan", ids, hajatan, sitiOrder)
+	}
+	ids, hajatan, _ = mine(budi)
+	if len(ids) != 1 || hajatan != 0 {
+		t.Errorf("riwayat Budi = %v hajatan=%d, tidak boleh memuat pesanan orang lain", ids, hajatan)
+	}
+	for _, id := range ids {
+		if id == guestOrder || id == spoof || id == sitiOrder {
+			t.Errorf("riwayat Budi memuat pesanan yang bukan miliknya: %s", id)
+		}
+	}
+	if _, _, status := mine(nil); status != http.StatusUnauthorized {
+		t.Errorf("tanpa sesi = %d, want 401", status)
 	}
 }

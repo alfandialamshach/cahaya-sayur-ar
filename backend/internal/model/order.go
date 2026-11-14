@@ -31,9 +31,11 @@ type Order struct {
 	PromoCode           string      `gorm:"size:50" json:"promoCode,omitempty"`
 	PromoDiscount       float64     `json:"promoDiscount,omitempty"`
 	Notes               string      `gorm:"type:text" json:"notes"`
-	Items               []OrderItem `gorm:"foreignKey:OrderID;constraint:OnDelete:CASCADE" json:"items"`
-	CreatedAt           time.Time   `json:"createdAt"`
-	UpdatedAt           time.Time   `json:"updatedAt"`
+	// UserID: akun pembeli yang sedang masuk saat memesan (nil = tamu). Tidak pernah dari klien.
+	UserID    *uint       `gorm:"index" json:"-"`
+	Items     []OrderItem `gorm:"foreignKey:OrderID;constraint:OnDelete:CASCADE" json:"items"`
+	CreatedAt time.Time   `json:"createdAt"`
+	UpdatedAt time.Time   `json:"updatedAt"`
 }
 
 type OrderItem struct {
@@ -61,6 +63,7 @@ type HajatanOrder struct {
 	Address        string      `gorm:"type:text;not null" json:"address" binding:"max=500"`
 	RequestDetails string      `gorm:"type:text;not null" json:"requestDetails" binding:"max=4000"`
 	Notes          string      `gorm:"type:text" json:"notes" binding:"max=1000"`
+	UserID         *uint       `gorm:"index" json:"-"`
 	CreatedAt      time.Time   `json:"createdAt"`
 	UpdatedAt      time.Time   `json:"updatedAt"`
 }
@@ -72,17 +75,19 @@ type UpdateStatusRequest struct {
 // CreateOrderRequest adalah satu-satunya input pembuatan pesanan dari klien.
 // Harga, nama produk, ongkir, diskon, total, status, dan ID dihitung server.
 type CreateOrderRequest struct {
-	FullName       string                   `json:"fullName" binding:"required,max=150"`
-	WhatsApp       string                   `json:"whatsapp" binding:"required,max=50"`
-	Address        string                   `json:"address" binding:"required,max=500"`
-	SubDistrict    string                   `json:"subDistrict" binding:"max=100"`
-	City           string                   `json:"city" binding:"max=100"`
-	DeliveryTime   string                   `json:"deliveryTime" binding:"max=100"`
-	PaymentMethod  string                   `json:"paymentMethod" binding:"max=50"`
-	ShippingZoneID string                   `json:"shippingZoneId" binding:"required,max=50"`
-	PromoCode      string                   `json:"promoCode" binding:"max=50"`
-	Notes          string                   `json:"notes" binding:"max=1000"`
-	Items          []CreateOrderItemRequest `json:"items" binding:"required,min=1,max=100,dive"`
+	FullName       string `json:"fullName" binding:"required,max=150"`
+	WhatsApp       string `json:"whatsapp" binding:"required,max=50"`
+	Address        string `json:"address" binding:"required,max=500"`
+	SubDistrict    string `json:"subDistrict" binding:"max=100"`
+	City           string `json:"city" binding:"max=100"`
+	DeliveryTime   string `json:"deliveryTime" binding:"max=100"`
+	PaymentMethod  string `json:"paymentMethod" binding:"max=50"`
+	ShippingZoneID string `json:"shippingZoneId" binding:"required,max=50"`
+	PromoCode      string `json:"promoCode" binding:"max=50"`
+	Notes          string `json:"notes" binding:"max=1000"`
+	// UserID diisi handler dari sesi, bukan dari body.
+	UserID *uint                    `json:"-"`
+	Items  []CreateOrderItemRequest `json:"items" binding:"required,min=1,max=100,dive"`
 }
 
 type CreateOrderItemRequest struct {

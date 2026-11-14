@@ -54,6 +54,23 @@ var migrations = []migration{
 				"%photo-1588252303782-7ee9653f7c3e%").Error
 		},
 	},
+	{
+		// Riwayat pesanan per akun: pesanan yang dibuat saat masuk dikaitkan ke user_id.
+		ID: "0004_orders_user_id",
+		Up: func(tx *gorm.DB) error {
+			for _, stmt := range []string{
+				"ALTER TABLE orders ADD COLUMN IF NOT EXISTS user_id bigint",
+				"ALTER TABLE hajatan_orders ADD COLUMN IF NOT EXISTS user_id bigint",
+				"CREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders (user_id)",
+				"CREATE INDEX IF NOT EXISTS idx_hajatan_orders_user_id ON hajatan_orders (user_id)",
+			} {
+				if err := tx.Exec(stmt).Error; err != nil {
+					return err
+				}
+			}
+			return nil
+		},
+	},
 }
 
 type schemaMigration struct {

@@ -34,6 +34,9 @@ type OrderService interface {
 	DeleteHajatanOrder(id string) error
 
 	GetCustomerStats() ([]repository.CustomerStat, error)
+
+	// GetMyOrders: riwayat pesanan (checkout dan hajatan) milik satu akun.
+	GetMyOrders(userID uint) ([]model.Order, []model.HajatanOrder, error)
 }
 
 type orderService struct {
@@ -81,6 +84,7 @@ func (s *orderService) CreateOrder(req model.CreateOrderRequest) (*model.Order, 
 		PaymentMethod:    req.PaymentMethod,
 		ShippingZoneName: zone.Name,
 		Notes:            req.Notes,
+		UserID:           req.UserID,
 		CreatedAt:        time.Now(),
 	}
 	if len(phone.Normalize(order.WhatsApp)) < 9 {
@@ -233,6 +237,18 @@ func (s *orderService) UpdateHajatanOrderStatus(id string, status model.OrderSta
 
 func (s *orderService) DeleteHajatanOrder(id string) error {
 	return s.orderRepo.DeleteHajatanOrder(id)
+}
+
+func (s *orderService) GetMyOrders(userID uint) ([]model.Order, []model.HajatanOrder, error) {
+	orders, err := s.orderRepo.FindOrdersByUser(userID)
+	if err != nil {
+		return nil, nil, err
+	}
+	hajatan, err := s.orderRepo.FindHajatanOrdersByUser(userID)
+	if err != nil {
+		return nil, nil, err
+	}
+	return orders, hajatan, nil
 }
 
 func (s *orderService) GetCustomerStats() ([]repository.CustomerStat, error) {

@@ -10,63 +10,74 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-// AuthMiddleware memvalidasi token JWT dan menyuntikkan data identitas & hak akses ke gin.Context
+// authenticate memeriksa sesi (header Bearer atau cookie) dan mengembalikan klaimnya.
+// Bila gagal, status HTTP != 0 dan pesan untuk klien diisi. valid (opsional) memeriksa pencabutan sesi.
+func authenticate(c *gin.Context, cfg *config.Config, valid func(jwt.MapClaims) bool) (jwt.MapClaims, int, string) {
+	tokenString, ok := bearerToken(c)
+	if !ok {
+		cookie, err := c.Cookie(SessionCookie)
+		if err != nil || cookie == "" {
+			return nil, http.StatusUnauthorized, "Sesi tidak ditemukan. Silakan masuk."
+		}
+		tokenString = cookie
+		// Sesi lewat cookie dikirim otomatis oleh browser: request tulis wajib membawa header anti-CSRF.
+		if !isSafeMethod(c.Request.Method) && c.GetHeader(CSRFHeader) == "" {
+			return nil, http.StatusForbidden, "Header keamanan permintaan tidak ada"
+		}
+	}
+
+	token, err := jwt.Parse(tokenString, func(t *jwt.Token) (any, error) {
+		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
+			return nil, jwt.ErrSignatureInvalid
+		}
+		return []byte(cfg.JWTSecret), nil
+	})
+	if err != nil || !token.Valid {
+		return nil, http.StatusUnauthorized, "Token tidak valid atau telah kedaluwarsa. Silakan masuk kembali."
+	}
+	claims, ok := token.Claims.(jwt.MapClaims)
+	if !ok {
+		return nil, http.StatusUnauthorized, "Klaim token tidak valid"
+	}
+	if valid != nil && !valid(claims) {
+		return nil, http.StatusUnauthorized, "Sesi sudah berakhir. Silakan masuk kembali."
+	}
+	return claims, 0, ""
+}
+
+func setIdentity(c *gin.Context, claims jwt.MapClaims) {
+	c.Set("userID", claims["sub"])
+	c.Set("username", claims["username"])
+	c.Set("role", claims["role"])
+	if phone, exists := claims["phone"]; exists {
+		c.Set("phone", phone)
+	}
+	if email, exists := claims["email"]; exists {
+		c.Set("email", email)
+	}
+}
+
+// AuthMiddleware memvalidasi token JWT dan menyuntikkan data identitas & hak akses ke gin.Context.
 // valid (opsional) memeriksa pencabutan sesi; nil = lewati (hanya untuk tes).
 func AuthMiddleware(cfg *config.Config, valid func(jwt.MapClaims) bool) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		tokenString, ok := bearerToken(c)
-		if !ok {
-			cookie, err := c.Cookie(SessionCookie)
-			if err != nil || cookie == "" {
-				c.JSON(http.StatusUnauthorized, gin.H{"error": "Sesi tidak ditemukan. Silakan masuk."})
-				c.Abort()
-				return
-			}
-			tokenString = cookie
-			// Sesi lewat cookie dikirim otomatis oleh browser: request tulis wajib membawa header anti-CSRF.
-			if !isSafeMethod(c.Request.Method) && c.GetHeader(CSRFHeader) == "" {
-				c.JSON(http.StatusForbidden, gin.H{"error": "Header keamanan permintaan tidak ada"})
-				c.Abort()
-				return
-			}
-		}
-
-		token, err := jwt.Parse(tokenString, func(t *jwt.Token) (interface{}, error) {
-			if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
-				return nil, jwt.ErrSignatureInvalid
-			}
-			return []byte(cfg.JWTSecret), nil
-		})
-
-		if err != nil || !token.Valid {
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "Token tidak valid atau telah kedaluwarsa. Silakan masuk kembali."})
+		claims, status, msg := authenticate(c, cfg, valid)
+		if status != 0 {
+			c.JSON(status, gin.H{"error": msg})
 			c.Abort()
 			return
 		}
+		setIdentity(c, claims)
+		c.Next()
+	}
+}
 
-		claims, ok := token.Claims.(jwt.MapClaims)
-		if !ok {
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "Klaim token tidak valid"})
-			c.Abort()
-			return
+// OptionalAuth mengisi identitas bila ada sesi yang sah, dan membiarkan request lanjut sebagai tamu bila tidak.
+func OptionalAuth(cfg *config.Config, valid func(jwt.MapClaims) bool) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if claims, status, _ := authenticate(c, cfg, valid); status == 0 {
+			setIdentity(c, claims)
 		}
-
-		if valid != nil && !valid(claims) {
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "Sesi sudah berakhir. Silakan masuk kembali."})
-			c.Abort()
-			return
-		}
-
-		c.Set("userID", claims["sub"])
-		c.Set("username", claims["username"])
-		c.Set("role", claims["role"])
-		if phone, exists := claims["phone"]; exists {
-			c.Set("phone", phone)
-		}
-		if email, exists := claims["email"]; exists {
-			c.Set("email", email)
-		}
-
 		c.Next()
 	}
 }

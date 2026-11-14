@@ -128,9 +128,11 @@ func main() {
 		// === ORDERS (PUBLIC) ===
 		orderWriteLimit := middleware.RateLimit(20, 10*time.Minute) // per IP
 		trackLimit := middleware.RateLimit(30, time.Minute)         // cegah tebak ID + nomor WA
-		apiV1.POST("/orders", orderWriteLimit, orderHandler.CreateOrder)
+		optionalAuth := middleware.OptionalAuth(cfg, authService.SessionValid)
+		apiV1.POST("/orders", orderWriteLimit, optionalAuth, orderHandler.CreateOrder)
 		apiV1.GET("/orders/:id", trackLimit, orderHandler.GetOrderByID)
-		apiV1.POST("/orders/hajatan", orderWriteLimit, orderHandler.CreateHajatanOrder)
+		apiV1.POST("/orders/hajatan", orderWriteLimit, optionalAuth, orderHandler.CreateHajatanOrder)
+		apiV1.GET("/account/orders", middleware.AuthMiddleware(cfg, authService.SessionValid), orderHandler.GetMyOrders)
 		apiV1.GET("/orders/hajatan/:id", trackLimit, orderHandler.GetHajatanOrderByID)
 
 		// === PROMOS (PUBLIC) ===

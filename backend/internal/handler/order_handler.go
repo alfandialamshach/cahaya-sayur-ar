@@ -27,6 +27,10 @@ func (h *OrderHandler) CreateOrder(c *gin.Context) {
 		return
 	}
 
+	if uid, ok := sessionUserID(c); ok {
+		req.UserID = &uid // pesanan tercatat di akun yang sedang masuk (tamu = nil)
+	}
+
 	created, err := h.orderService.CreateOrder(req)
 	if err != nil {
 		var invalid *service.ErrOrderInvalid
@@ -63,6 +67,11 @@ func (h *OrderHandler) CreateHajatanOrder(c *gin.Context) {
 	if err := c.ShouldBindJSON(&hajatan); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Format pesanan hajatan tidak valid"})
 		return
+	}
+
+	hajatan.UserID = nil // tidak boleh dari klien
+	if uid, ok := sessionUserID(c); ok {
+		hajatan.UserID = &uid
 	}
 
 	created, err := h.orderService.CreateHajatanOrder(&hajatan)
@@ -183,6 +192,21 @@ func (h *OrderHandler) DeleteHajatanOrder(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Pesanan hajatan berhasil dihapus"})
+}
+
+// GET /api/v1/account/orders (pembeli yang sedang masuk)
+func (h *OrderHandler) GetMyOrders(c *gin.Context) {
+	uid, ok := sessionUserID(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Sesi tidak valid"})
+		return
+	}
+	orders, hajatan, err := h.orderService.GetMyOrders(uid)
+	if err != nil {
+		internalError(c, "Gagal mengambil riwayat pesanan", err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": gin.H{"orders": orders, "hajatan": hajatan}})
 }
 
 // GET /api/v1/admin/customers (Admin)

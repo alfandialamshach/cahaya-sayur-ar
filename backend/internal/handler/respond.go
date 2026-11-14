@@ -16,6 +16,19 @@ func internalError(c *gin.Context, msg string, err error) {
 	c.JSON(http.StatusInternalServerError, gin.H{"error": msg})
 }
 
+// sessionUserID membaca ID akun dari konteks (diisi AuthMiddleware/OptionalAuth); klaim "sub" berupa angka JSON.
+func sessionUserID(c *gin.Context) (uint, bool) {
+	v, exists := c.Get("userID")
+	if !exists {
+		return 0, false
+	}
+	f, ok := v.(float64)
+	if !ok || f <= 0 {
+		return 0, false
+	}
+	return uint(f), true
+}
+
 // writeError memetakan error repository ke status HTTP: tidak ada -> 404, alur status salah -> 409, lainnya 500.
 func writeError(c *gin.Context, msg string, err error) {
 	var transition *repository.InvalidTransitionError
