@@ -75,8 +75,12 @@ openssl rand -hex 32   # untuk JWT_SECRET
 
 Penting:
 - `ADMIN_OTP_PIN` dan `ADMIN_ALLOWED_PHONES` mengatur siapa yang bisa login admin (PIN + OTP WhatsApp).
-- Isi `WA_GATEWAY_URL` agar OTP admin terkirim lewat WhatsApp. Bila kosong, OTP hanya tercetak di
-  log backend (hanya untuk pengembangan).
+- Isi `WA_GATEWAY_URL` agar OTP admin terkirim lewat WhatsApp. Di production (`APP_ENV` default
+  `production`) permintaan OTP **ditolak** bila gateway kosong; OTP hanya dicetak ke log bila
+  `APP_ENV=development`.
+- Sesi login memakai cookie `HttpOnly` + `Secure`, jadi situs harus diakses lewat HTTPS dan API harus
+  satu domain induk dengan frontend (reverse proxy yang sama). `SENTRY_DSN` opsional untuk pelaporan error.
+- Health check: `/health` (hidup) dan `/ready` (database terjangkau).
 - `NEXT_PUBLIC_API_URL` di-inline ke aplikasi saat build. Ubah nilainya berarti harus build ulang
   (`docker compose -f docker-compose.prod.yml up -d --build`).
 - Port 3000 dan 8080 hanya di-bind ke `127.0.0.1`; akses publik hanya lewat Nginx (bagian 5).

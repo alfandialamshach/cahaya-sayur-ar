@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
 	"time"
@@ -13,6 +14,8 @@ import (
 	"cahaya-sayur-backend/internal/scheduler"
 	"cahaya-sayur-backend/internal/service"
 
+	"github.com/getsentry/sentry-go"
+	sentrygin "github.com/getsentry/sentry-go/gin"
 	"github.com/gin-gonic/gin"
 )
 
@@ -61,6 +64,15 @@ func main() {
 
 	// 6. Router Setup
 	r := gin.New()
+	if cfg.SentryDSN != "" {
+		// Tanpa SendDefaultPII: cookie dan header Authorization tidak ikut terkirim ke Sentry.
+		if err := sentry.Init(sentry.ClientOptions{Dsn: cfg.SentryDSN, Environment: cfg.AppEnv}); err != nil {
+			log.Printf("[Sentry] gagal inisialisasi: %v", err)
+		} else {
+			defer sentry.Flush(2 * time.Second)
+			r.Use(sentrygin.New(sentrygin.Options{Repanic: true}))
+		}
+	}
 	r.Use(gin.Recovery(), middleware.RequestLogger(), middleware.SecurityHeaders(cfg))
 	if err := r.SetTrustedProxies(cfg.TrustedProxies); err != nil {
 		log.Fatalf("TRUSTED_PROXIES tidak valid: %v", err)
@@ -76,6 +88,21 @@ func main() {
 			"status":  "healthy",
 			"service": "Cahaya Sayur Backend API (Go)",
 		})
+	})
+
+	// Readiness: 200 hanya bila database terjangkau (untuk load balancer/orkestrator; /health = liveness).
+	r.GET("/ready", func(c *gin.Context) {
+		sqlDB, err := db.DB()
+		if err == nil {
+			ctx, cancel := context.WithTimeout(c.Request.Context(), 2*time.Second)
+			defer cancel()
+			err = sqlDB.PingContext(ctx)
+		}
+		if err != nil {
+			c.JSON(http.StatusServiceUnavailable, gin.H{"status": "database tidak siap"})
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{"status": "ready"})
 	})
 
 	apiV1 := r.Group("/api/v1")

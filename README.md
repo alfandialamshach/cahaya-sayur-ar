@@ -37,7 +37,7 @@ docker compose up -d --build
 * **PostgreSQL:** `127.0.0.1:5432`
 * **Backend REST API:** `http://localhost:8080`
 * **Login admin:** nomor WhatsApp di `ADMIN_ALLOWED_PHONES` + `ADMIN_OTP_PIN`, lalu kode OTP.
-  Tanpa `WA_GATEWAY_URL`, OTP hanya tercetak di log backend (khusus pengembangan).
+  Tanpa `WA_GATEWAY_URL`, OTP hanya dibuat bila `APP_ENV=development` (dicetak di log backend; lokal saja).
 
 ### 2. Jalankan Frontend Next.js
 Buka terminal baru di root direktori project:
@@ -52,7 +52,9 @@ Buka browser di **`http://localhost:3000`**.
 ### 3. Test & Lint
 ```bash
 npm test && npx tsc --noEmit && npx eslint     # frontend
-cd backend && go vet ./... && go test ./...    # backend
+cd backend && go vet ./... && go test ./...    # backend (tes integrasi dilewati tanpa TEST_DATABASE_URL)
+# tes integrasi butuh Postgres kosong, mis.: docker run -d --rm -p 55432:5432 -e POSTGRES_PASSWORD=test -e POSTGRES_DB=cs_test postgres:16-alpine
+# lalu: TEST_DATABASE_URL="host=127.0.0.1 port=55432 user=postgres password=test dbname=cs_test sslmode=disable" go test ./...
 ```
 CI (GitHub Actions) menjalankan semuanya di `.github/workflows/ci.yml`.
 

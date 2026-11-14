@@ -63,7 +63,9 @@ dengan pesan jelas bila ada yang kosong atau `JWT_SECRET` < 32 karakter. Variabe
 | `ADMIN_DEFAULT_PASSWORD` | Password akun admin saat seeding pertama |
 | `ADMIN_OTP_PIN`, `ADMIN_ALLOWED_PHONES` | PIN + daftar nomor WA yang boleh login admin (OTP dikirim via WhatsApp) |
 | `GOOGLE_CLIENT_ID` | Client ID untuk verifikasi login Google pembeli (opsional) |
-| `WA_GATEWAY_URL`, `WA_GATEWAY_TOKEN` | Gateway pengirim WhatsApp; kosong = OTP hanya di log server (dev) |
+| `WA_GATEWAY_URL`, `WA_GATEWAY_TOKEN` | Gateway pengirim WhatsApp; kosong = OTP ditolak di production, hanya dicetak ke log bila `APP_ENV=development` |
+| `APP_ENV` | `production` (default: cookie `Secure`, HSTS) atau `development` (hanya mesin lokal) |
+| `SENTRY_DSN` | Pelaporan error ke Sentry (opsional, kosong = nonaktif) |
 | `CORS_ALLOWED_ORIGINS` | Origin frontend yang diizinkan |
 | `TRUSTED_PROXIES` | Proxy tepercaya untuk `X-Forwarded-For` (default: jaringan privat) |
 
@@ -74,11 +76,12 @@ dengan pesan jelas bila ada yang kosong atau `JWT_SECRET` < 32 karakter. Variabe
 ### 1. Publik (Client/Frontend)
 | Method | Endpoint | Deskripsi |
 |---|---|---|
-| `GET` | `/health` | Health check server |
+| `GET` | `/health` | Liveness server |
+| `GET` | `/ready` | Readiness: 200 bila database terjangkau |
 | `POST` | `/api/v1/auth/login` | Login pembeli (email/HP + password) |
 | `POST` | `/api/v1/auth/google` | Login pembeli lewat Google (`idToken`) |
 | `POST` | `/api/v1/auth/admin/request-otp` | Minta OTP admin (nomor + PIN; OTP dikirim via WhatsApp) |
-| `POST` | `/api/v1/auth/admin/verify-otp` | Verifikasi OTP admin, mendapatkan JWT |
+| `POST` | `/api/v1/auth/admin/verify-otp` | Verifikasi OTP admin; JWT dikirim sebagai cookie `HttpOnly` (bukan di body) |
 | `GET` | `/api/v1/products` | Ambil semua produk (filter: `search`, `category`, `sort`) |
 | `GET` | `/api/v1/products/:slug` | Ambil detail produk by slug atau ID |
 | `POST` | `/api/v1/orders` | Checkout: kirim `productId`/`variantId`/`quantity`/`promoCode`/`shippingZoneId`; server menghitung harga, ongkir, promo, total, dan mengurangi stok |
@@ -90,7 +93,10 @@ dengan pesan jelas bila ada yang kosong atau `JWT_SECRET` < 32 karakter. Variabe
 | `GET` | `/api/v1/partners` | Ambil daftar mitra usaha / pemasok |
 | `GET` | `/api/v1/settings/store` | Ambil status buka/tutup toko & pengumuman libur |
 
-### 2. Admin (Wajib Header `Authorization: Bearer <token>`)
+### 2. Admin (wajib sesi: cookie `cs_session`, atau header `Authorization: Bearer <token>`)
+Request tulis (POST/PUT/PATCH/DELETE) yang memakai cookie wajib menyertakan header `X-Requested-With: XMLHttpRequest` (anti-CSRF).
+Skema database dikelola migrasi berversi di `internal/database/migrate.go` (tabel `schema_migrations`, hanya maju;
+tambah migrasi baru di akhir daftar, jangan ubah yang sudah dirilis).
 | Method | Endpoint | Deskripsi |
 |---|---|---|
 | `GET` | `/api/v1/admin/auth/me` | Cek profil token admin |
