@@ -75,6 +75,8 @@ describe('fetchMyOrders', () => {
     expect(fetchMock.mock.calls[0][1].credentials).toBe('include');
     expect(list.map((o) => o.id)).toEqual(['HAJATAN-1', 'CS-AR-1']);
     expect(list[1].checkoutData?.discountAmount).toBe(500);
+    expect(list[1].checkoutData?.date).toMatch(/2026/);
+    expect(list[1].checkoutData?.date).not.toContain('T07:00');
     expect(list[0].hajatanData?.requestId).toBe('HAJATAN-1');
   });
 

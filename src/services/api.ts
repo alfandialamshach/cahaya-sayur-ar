@@ -311,6 +311,12 @@ export async function adminVerifyPhoneOTP(phone: string, otpCode: string): Promi
 
 // ---- Pemetaan respons pesanan server -> OrderRecord (dipakai admin dan riwayat pembeli) ----
 /* eslint-disable @typescript-eslint/no-explicit-any */
+function formatOrderDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
 function toCheckoutRecord(item: any): OrderRecord {
   return {
     id: item.id,
@@ -319,7 +325,7 @@ function toCheckoutRecord(item: any): OrderRecord {
     status: item.status,
     checkoutData: {
       orderId: item.id,
-      date: item.createdAt,
+      date: formatOrderDate(item.createdAt),
       fullName: item.fullName,
       whatsapp: item.whatsapp,
       address: item.address,
@@ -348,7 +354,7 @@ function toHajatanRecord(item: any): OrderRecord {
     status: item.status,
     hajatanData: {
       requestId: item.id,
-      date: item.createdAt,
+      date: formatOrderDate(item.createdAt),
       fullName: item.fullName,
       whatsapp: item.whatsapp,
       eventType: item.eventType,

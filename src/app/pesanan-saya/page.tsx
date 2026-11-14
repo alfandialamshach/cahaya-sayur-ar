@@ -181,7 +181,7 @@ export default function PesananSayaPage() {
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-500/30 text-emerald-200 px-2.5 py-0.5 rounded-full border border-emerald-400/30 flex items-center gap-1">
                       <Sparkles className="w-3 h-3 text-amber-300" />
-                      Akun Google Terverifikasi
+                      {customer?.googleId ? 'Akun Google Terverifikasi' : 'Akun Terdaftar'}
                     </span>
                   </div>
                   <h1 className="text-2xl font-black">{customer.fullName}</h1>
@@ -207,7 +207,7 @@ export default function PesananSayaPage() {
                   <h2 className="text-xl font-black text-slate-900">Daftar Pesanan Belanja</h2>
                   <p className="text-xs text-slate-500">Semua pesanan sayur segar Anda yang tercatat di toko</p>
                 </div>
-                <span className="text-xs font-bold text-slate-500 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-sm">
+                <span className="text-xs font-bold text-slate-500 bg-white px-3 py-1.5 whitespace-nowrap shrink-0 rounded-xl border border-slate-200 shadow-sm">
                   {loadState === 'ready' ? customerOrders.length : '–'} Pesanan
                 </span>
               </div>
