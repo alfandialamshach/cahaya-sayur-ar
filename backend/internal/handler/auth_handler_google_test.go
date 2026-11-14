@@ -89,6 +89,7 @@ func newGoogleRouter(google service.GoogleVerifier) (*gin.Engine, *memUserRepo) 
 	r := gin.New()
 	r.POST("/api/v1/auth/google", h.GoogleLogin)
 	r.POST("/api/v1/auth/logout", h.Logout)
+	r.GET("/api/v1/auth/session", h.Session)
 	r.GET("/api/v1/auth/me", middleware.AuthMiddleware(cfg, svc.SessionValid), h.Me)
 	admin := r.Group("/api/v1/admin")
 	admin.Use(middleware.AuthMiddleware(cfg, svc.SessionValid), middleware.RequireRole("admin"))
@@ -210,5 +211,37 @@ func TestLogoutRevokesSessionCookie(t *testing.T) {
 	}
 	if got := me(); got != http.StatusUnauthorized {
 		t.Errorf("cookie lama setelah logout = %d, harus 401 (token tercuri tidak boleh tetap berlaku)", got)
+	}
+}
+
+func TestSessionEndpointGuestAndLoggedIn(t *testing.T) {
+	r, _ := newGoogleRouter(stubGoogle{id: &service.GoogleIdentity{Sub: "g-4", Email: "eka@example.com", Name: "Eka"}})
+	session := func(cookie *http.Cookie) (int, string) {
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/auth/session", nil)
+		if cookie != nil {
+			req.AddCookie(cookie)
+		}
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, req)
+		return w.Code, w.Body.String()
+	}
+
+	if code, body := session(nil); code != http.StatusOK || body != `{"data":null}` {
+		t.Errorf("tamu: %d %s, harus 200 dengan data null (bukan 401)", code, body)
+	}
+	if code, body := session(&http.Cookie{Name: middleware.SessionCookie, Value: "token-palsu"}); code != http.StatusOK || body != `{"data":null}` {
+		t.Errorf("token palsu: %d %s", code, body)
+	}
+
+	login := postGoogle(r, `{"idToken":"x"}`)
+	var cookie *http.Cookie
+	for _, ck := range login.Result().Cookies() {
+		if ck.Name == middleware.SessionCookie {
+			cookie = ck
+		}
+	}
+	code, body := session(cookie)
+	if code != http.StatusOK || !bytes.Contains([]byte(body), []byte("eka@example.com")) {
+		t.Errorf("login: %d %s", code, body)
 	}
 }

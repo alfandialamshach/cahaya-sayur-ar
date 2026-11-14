@@ -59,7 +59,7 @@ export default async function HomePage() {
                   </Button>
                 </Link>
                 <Link href="/produk" className="w-full sm:w-auto">
-                  <Button variant="outline" size="lg" fullWidth className="border-emerald-400 text-emerald-100 hover:bg-emerald-800/60">
+                  <Button variant="outline" size="lg" fullWidth className="!border-emerald-400 !text-emerald-100 hover:bg-emerald-800/60">
                     <span>Lihat Katalog Produk</span>
                     <ArrowRight className="w-5 h-5" />
                   </Button>
@@ -97,7 +97,7 @@ export default async function HomePage() {
                 
                 {/* Floating Glassmorphic Badge 1 */}
                 <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-md p-3.5 rounded-2xl shadow-xl border border-white/40 flex items-center gap-3 animate-float">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-bold">
                     <Leaf className="w-6 h-6" />
                   </div>
                   <div>
@@ -127,7 +127,7 @@ export default async function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 gap-4">
           <div>
-            <div className="text-xs font-extrabold text-emerald-600 uppercase tracking-widest mb-1">
+            <div className="text-xs font-extrabold text-emerald-700 uppercase tracking-widest mb-1">
               Pilihan Pangan Harian
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
@@ -240,7 +240,7 @@ export default async function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 gap-4">
           <div>
-            <div className="text-xs font-extrabold text-emerald-600 uppercase tracking-widest mb-1">
+            <div className="text-xs font-extrabold text-emerald-700 uppercase tracking-widest mb-1">
               Stok Pilihan
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
@@ -278,7 +278,7 @@ export default async function HomePage() {
                 className="bg-emerald-950/60 border border-emerald-800/80 rounded-2xl p-6 flex flex-col items-center text-center space-y-3 hover:border-emerald-500/50 transition-colors"
               >
                 <div className="w-16 h-16 rounded-2xl bg-emerald-800/80 flex items-center justify-center mb-1">
-                  <DynamicIcon name={adv.icon} className="w-8 h-8 text-emerald-600" />
+                  <DynamicIcon name={adv.icon} className="w-8 h-8 text-emerald-700" />
                 </div>
                 <h3 className="font-bold text-lg text-white">{adv.title}</h3>
                 <p className="text-xs text-emerald-200/80 leading-relaxed">
@@ -298,7 +298,7 @@ export default async function HomePage() {
       {/* 7. CALL-TO-ACTION */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-gradient-to-tr from-emerald-100 via-green-50 to-teal-100 rounded-3xl p-8 sm:p-12 text-center max-w-4xl mx-auto border border-emerald-200/80 shadow-md">
-          <div className="w-14 h-14 bg-emerald-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-md">
+          <div className="w-14 h-14 bg-emerald-700 text-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-md">
             <Leaf className="w-7 h-7" />
           </div>
           <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mb-3">

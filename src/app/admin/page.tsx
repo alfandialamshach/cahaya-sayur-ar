@@ -109,7 +109,7 @@ export default function AdminPage() {
             </Link>
             <button
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-400 hover:bg-rose-500 hover:text-white text-xs font-bold transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-xl bg-rose-600/20 border border-rose-500/30 text-rose-400 hover:bg-rose-600 hover:text-white text-xs font-bold transition-all cursor-pointer"
               title="Keluar"
             >
               <LogOut className="w-4 h-4" />
@@ -146,7 +146,7 @@ export default function AdminPage() {
                   aria-current={isActive ? 'page' : undefined}
                   className={`shrink-0 px-4 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30'
+                      ? 'bg-emerald-700 text-white shadow-lg shadow-emerald-600/30'
                       : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white'
                   }`}
                 >

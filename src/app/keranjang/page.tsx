@@ -85,11 +85,12 @@ export default function CartPage() {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <EmptyState
+          headingLevel={1}
           title="Keranjang Belanja Masih Kosong"
           description="Anda belum menambahkan produk sayuran segar atau kebutuhan harian ke dalam keranjang. Yuk jelajahi pilihan produk segar kami!"
           actionLabel="Mulai Belanja Sekarang"
           actionHref="/produk"
-          icon={<ShoppingBag className="w-12 h-12 text-emerald-600" />}
+          icon={<ShoppingBag className="w-12 h-12 text-emerald-700" />}
         />
       </div>
     );
@@ -174,7 +175,7 @@ export default function CartPage() {
             {/* Shipping Zone Selector */}
             <div className="space-y-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
               <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                <MapPin className="w-4 h-4 text-emerald-600" />
+                <MapPin className="w-4 h-4 text-emerald-700" />
                 <span>Pilih Wilayah / Jarak Pengiriman:</span>
               </label>
               <select
@@ -243,7 +244,7 @@ export default function CartPage() {
                 />
                 <button
                   type="submit"
-                  className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
+                  className="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
                 >
                   Pakai
                 </button>
@@ -251,7 +252,7 @@ export default function CartPage() {
               {promoApplied && (
                 <div className="text-[11px] font-bold text-emerald-700 flex items-center justify-between bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
                   <div className="flex items-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                    <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
                     <span>Kupon {appliedPromoName} Aktif</span>
                   </div>
                   <span>-{formatRupiah(discountAmount)}</span>
@@ -347,7 +348,7 @@ export default function CartPage() {
                 variant="primary"
                 size="lg"
                 fullWidth
-                className="font-extrabold bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-600/30"
+                className="font-extrabold bg-emerald-700 hover:bg-emerald-800 shadow-lg shadow-emerald-600/30"
               >
                 <span>Lanjut ke Checkout</span>
                 <ArrowRight className="w-5 h-5" />
@@ -357,11 +358,11 @@ export default function CartPage() {
             {/* Trust Info */}
             <div className="space-y-2 text-xs text-slate-500 pt-2 border-t border-slate-100">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
                 <span>Transaksi Aman &amp; Data Terlindungi</span>
               </div>
               <div className="flex items-center gap-2">
-                <Truck className="w-4 h-4 text-emerald-600 shrink-0" />
+                <Truck className="w-4 h-4 text-emerald-700 shrink-0" />
                 <span>Garansi Pengiriman Segar Sampai Rumah</span>
               </div>
             </div>
@@ -380,7 +381,7 @@ export default function CartPage() {
           </div>
           <Link
             href={`/checkout?zone=${selectedZoneId}${promoApplied ? `&promo=${encodeURIComponent(appliedPromoName)}` : ''}`}
-            className="shrink-0 inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm px-5 py-3 rounded-xl shadow-lg shadow-emerald-600/30 transition-colors"
+            className="shrink-0 inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-sm px-5 py-3 rounded-xl shadow-lg shadow-emerald-600/30 transition-colors"
           >
             <span>Checkout</span>
             <ArrowRight className="w-4 h-4" />

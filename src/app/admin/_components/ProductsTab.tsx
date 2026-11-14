@@ -242,7 +242,7 @@ export default function ProductsTab({ products, setProducts, loading, fetchProdu
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={() => openModal()}
-            className="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-md shadow-emerald-600/30 transition-all cursor-pointer"
+            className="bg-emerald-700 hover:bg-emerald-500 text-white font-extrabold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-md shadow-emerald-600/30 transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Tambah Produk Baru</span>
@@ -341,7 +341,7 @@ export default function ProductsTab({ products, setProducts, loading, fetchProdu
                       <div className="flex items-center md:justify-end gap-2">
                         <button
                           onClick={() => openModal(p)}
-                          className="p-2 bg-slate-700 hover:bg-emerald-600 text-slate-200 hover:text-white rounded-xl transition-colors cursor-pointer"
+                          className="p-2 bg-slate-700 hover:bg-emerald-700 text-slate-200 hover:text-white rounded-xl transition-colors cursor-pointer"
                           title="Edit Produk"
                         >
                           <Edit3 className="w-4 h-4" />
@@ -519,7 +519,7 @@ export default function ProductsTab({ products, setProducts, loading, fetchProdu
             </button>
             <button
               type="submit"
-              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-lg shadow-emerald-600/30 transition-all cursor-pointer flex items-center gap-1.5"
+              className="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-lg shadow-emerald-600/30 transition-all cursor-pointer flex items-center gap-1.5"
             >
               <Check className="w-4 h-4" />
               <span>Simpan Produk</span>

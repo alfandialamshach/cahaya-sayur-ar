@@ -32,7 +32,7 @@ export interface SessionUser {
 /** Akun dari cookie sesi saat ini, atau null bila belum masuk / sesi tidak valid. */
 export async function fetchSessionUser(): Promise<SessionUser | null> {
   try {
-    const res = await apiFetch(`${API_BASE_URL}/auth/me`, { cache: 'no-store' });
+    const res = await apiFetch(`${API_BASE_URL}/auth/session`, { cache: 'no-store' });
     if (!res.ok) return null;
     return (await res.json()).data ?? null;
   } catch {

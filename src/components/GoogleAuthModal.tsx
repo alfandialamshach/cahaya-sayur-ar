@@ -138,7 +138,7 @@ export default function GoogleAuthModal({ isOpen, onClose, onSuccess }: GoogleAu
             {['Checkout 1-Klik Otomatis', 'Pantau Status Kirim', 'Simpan Alamat Antar', 'Akses Promo Khusus Akun'].map(
               (label) => (
                 <div key={label} className="flex items-center gap-1.5 font-semibold text-emerald-900">
-                  <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <CheckCircle className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                   <span>{label}</span>
                 </div>
               )
@@ -160,8 +160,8 @@ export default function GoogleAuthModal({ isOpen, onClose, onSuccess }: GoogleAu
             </div>
           )}
 
-          <div className="pt-2 text-center text-[10px] text-slate-400 flex items-center justify-center gap-1">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+          <div className="pt-2 text-center text-[10px] text-slate-500 flex items-center justify-center gap-1">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
             <span>Data terlindungi aman &amp; tidak disebarluaskan.</span>
           </div>
         </div>

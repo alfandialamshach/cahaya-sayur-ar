@@ -122,7 +122,7 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden md:flex items-center gap-1 lg:gap-2">
+          <nav aria-label="Navigasi utama" className="hidden md:flex items-center gap-1 lg:gap-2">
             {navLinks.map((link) => {
               const isActive = pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href));
               return (
@@ -162,7 +162,7 @@ export default function Navbar() {
             >
               <Heart className="w-5 h-5" />
               {favoriteCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center animate-pulse">
+                <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-rose-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center animate-pulse">
                   {favoriteCount}
                 </span>
               )}
@@ -171,11 +171,10 @@ export default function Navbar() {
             {/* Cart Counter Button */}
             <Link
               href="/keranjang"
-              className="relative flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl shadow-md shadow-emerald-600/20 transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              aria-label="Keranjang Belanja"
+              className="relative flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl shadow-md shadow-emerald-600/20 transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             >
               <ShoppingBag className="w-5 h-5" />
-              <span className="font-bold text-sm hidden lg:inline">Keranjang</span>
+              <span className="font-bold text-sm sr-only lg:not-sr-only">Keranjang</span>
               <span className="w-5 h-5 bg-white text-emerald-800 text-xs font-extrabold rounded-full flex items-center justify-center shadow-inner">
                 {itemCount}
               </span>
@@ -201,7 +200,7 @@ export default function Navbar() {
                         unoptimized
                       />
                     ) : (
-                      <div className="w-full h-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">
+                      <div className="w-full h-full bg-emerald-700 text-white text-xs font-bold flex items-center justify-center">
                         {customer.fullName.charAt(0).toUpperCase()}
                       </div>
                     )}
@@ -230,7 +229,7 @@ export default function Navbar() {
                         onClick={() => setUserDropdownOpen(false)}
                         className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition-colors"
                       >
-                        <PackageCheck className="w-4 h-4 text-emerald-600" />
+                        <PackageCheck className="w-4 h-4 text-emerald-700" />
                         <span>Pesanan Saya</span>
                       </Link>
                       <Link
@@ -238,7 +237,7 @@ export default function Navbar() {
                         onClick={() => setUserDropdownOpen(false)}
                         className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition-colors"
                       >
-                        <Search className="w-4 h-4 text-slate-400" />
+                        <Search className="w-4 h-4 text-slate-500" />
                         <span>Lacak Pengiriman</span>
                       </Link>
                     </div>
@@ -263,7 +262,7 @@ export default function Navbar() {
               /* State 2: BELUM LOGIN -> Tombol Masuk Standar E-Commerce */
               <Link
                 href="/login"
-                className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm hover:shadow cursor-pointer"
+                className="flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm hover:shadow cursor-pointer"
                 title="Masuk ke Akun Pembeli"
               >
                 <User className="w-4 h-4" />
@@ -288,7 +287,7 @@ export default function Navbar() {
         <div className="border-t border-emerald-100 bg-emerald-50/70 p-4 transition-all duration-200">
           <div className="max-w-3xl mx-auto">
             <form onSubmit={handleSearchSubmit} className="relative flex items-center">
-              <Search className="w-5 h-5 text-emerald-600 absolute left-3.5 pointer-events-none" />
+              <Search className="w-5 h-5 text-emerald-700 absolute left-3.5 pointer-events-none" />
               <input
                 type="text"
                 placeholder="Cari sayuran segar atau bumbu dapur..."
@@ -299,7 +298,7 @@ export default function Navbar() {
               />
               <button
                 type="submit"
-                className="absolute right-2 px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs rounded-lg transition-colors cursor-pointer"
+                className="absolute right-2 px-4 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-xs rounded-lg transition-colors cursor-pointer"
               >
                 Cari
               </button>
@@ -327,7 +326,7 @@ export default function Navbar() {
                         unoptimized
                       />
                     ) : (
-                      <div className="w-full h-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">
+                      <div className="w-full h-full bg-emerald-700 text-white text-xs font-bold flex items-center justify-center">
                         {customer.fullName.charAt(0).toUpperCase()}
                       </div>
                     )}
@@ -352,7 +351,7 @@ export default function Navbar() {
               <Link
                 href="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-3 rounded-xl text-xs font-bold shadow-sm cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white py-2.5 px-3 rounded-xl text-xs font-bold shadow-sm cursor-pointer"
               >
                 <User className="w-4 h-4" />
                 <span>Masuk / Bikin Akun</span>
@@ -379,7 +378,7 @@ export default function Navbar() {
           })}
           <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium px-4">
             <div className="flex items-center gap-2">
-              <PhoneCall className="w-4 h-4 text-emerald-600" />
+              <PhoneCall className="w-4 h-4 text-emerald-700" />
               <span>WhatsApp CS: 0813-2999-0699</span>
             </div>
           </div>

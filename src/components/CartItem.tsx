@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import SafeImage from '@/src/components/SafeImage';
 import { CartItem as CartItemType } from '@/src/types/product';
 import { useCartStore } from '@/src/store/cartStore';
 import { useToastStore } from '@/src/store/toastStore';
@@ -40,7 +40,7 @@ export default function CartItem({ item }: CartItemProps) {
               <Sparkles className="w-6 h-6" />
             </div>
           ) : (
-            <Image
+            <SafeImage
               src={product.image}
               alt={product.name}
               fill
@@ -91,7 +91,7 @@ export default function CartItem({ item }: CartItemProps) {
         />
 
         <div className="text-right sm:min-w-[90px]">
-          <div className="text-[11px] text-slate-400 font-medium">Subtotal</div>
+          <div className="text-[11px] text-slate-500 font-medium">Subtotal</div>
           <div className="font-extrabold text-emerald-700 text-base">
             {formatRupiah(price * quantity)}
           </div>
@@ -116,7 +116,7 @@ export default function CartItem({ item }: CartItemProps) {
         ) : (
           <button
             onClick={() => setShowConfirm(true)}
-            className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+            className="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
             aria-label="Hapus item dari keranjang"
             title="Hapus item"
           >

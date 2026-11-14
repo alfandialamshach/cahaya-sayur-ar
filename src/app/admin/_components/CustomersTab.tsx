@@ -68,7 +68,7 @@ export default function CustomersTab({ orders, customers }: { orders: OrderRecor
           <div className="pt-1">
             <button
               onClick={handleExportCustomersCSV}
-              className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs py-2.5 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full bg-emerald-700 hover:bg-emerald-500 text-white font-extrabold text-xs py-2.5 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>Download File Excel (CSV)</span>
@@ -153,7 +153,7 @@ export default function CustomersTab({ orders, customers }: { orders: OrderRecor
                           href={waLink}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-md transition-all"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-md transition-all"
                         >
                           <PhoneCall className="w-3.5 h-3.5" />
                           <span>Sapa via WA</span>

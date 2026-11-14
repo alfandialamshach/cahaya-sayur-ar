@@ -27,7 +27,7 @@ export default function Footer() {
 
             {/* Layanan Pelanggan */}
             <div className="space-y-3">
-              <h3 className="text-white font-bold text-base tracking-wide">Layanan Pelanggan &amp; Kemitraan</h3>
+              <h2 className="text-white font-bold text-base tracking-wide">Layanan Pelanggan &amp; Kemitraan</h2>
               <ul className="space-y-3 text-sm text-slate-400">
                 <li className="flex items-start gap-2.5">
                   <MapPin className="w-4 h-4 text-emerald-400 shrink-0 mt-1" />
@@ -48,14 +48,14 @@ export default function Footer() {
             <div className="pt-2">
               <p className="text-xs uppercase tracking-wider text-slate-400 font-bold mb-2">Navigasi Utama</p>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-400">
-                <Link href="/" className="hover:text-emerald-400 transition-colors">Beranda</Link>
-                <Link href="/produk" className="hover:text-emerald-400 transition-colors">Katalog Sayur</Link>
-                <Link href="/pesanan-hajatan" className="hover:text-emerald-400 transition-colors">Paket Hajatan</Link>
-                <Link href="/lacak" className="hover:text-emerald-400 transition-colors text-emerald-400 font-semibold inline-flex items-center gap-1">
+                <Link href="/" className="inline-block py-1.5 hover:text-emerald-400 transition-colors">Beranda</Link>
+                <Link href="/produk" className="inline-block py-1.5 hover:text-emerald-400 transition-colors">Katalog Sayur</Link>
+                <Link href="/pesanan-hajatan" className="inline-block py-1.5 hover:text-emerald-400 transition-colors">Paket Hajatan</Link>
+                <Link href="/lacak" className="py-1.5 hover:text-emerald-400 transition-colors text-emerald-400 font-semibold inline-flex items-center gap-1">
                   <Search className="w-3.5 h-3.5" /> Lacak Pesanan
                 </Link>
-                <Link href="/tentang" className="hover:text-emerald-400 transition-colors">Tentang Kami</Link>
-                <Link href="/admin/login" className="hover:text-slate-300 transition-colors text-slate-500">Portal Petugas</Link>
+                <Link href="/tentang" className="inline-block py-1.5 hover:text-emerald-400 transition-colors">Tentang Kami</Link>
+                <Link href="/admin" className="inline-block py-1.5 hover:text-slate-300 transition-colors text-slate-400">Portal Petugas</Link>
               </div>
             </div>
 
@@ -78,10 +78,10 @@ export default function Footer() {
           {/* Right Column: Maps Section */}
           <div className="lg:col-span-6 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-white font-bold text-base tracking-wide flex items-center gap-2">
+              <h2 className="text-white font-bold text-base tracking-wide flex items-center gap-2">
                 <Navigation className="w-4 h-4 text-emerald-400" />
                 <span>Lokasi Toko Cahaya Sayur AR</span>
-              </h3>
+              </h2>
               <a
                 href={mapDirectUrl}
                 target="_blank"
@@ -106,7 +106,7 @@ export default function Footer() {
                 className="w-full h-full grayscale-[20%] contrast-[105%] hover:grayscale-0 transition-all duration-300"
               />
             </div>
-            <p className="text-[11px] text-slate-500 font-medium flex items-center gap-1">
+            <p className="text-[11px] text-slate-400 font-medium flex items-center gap-1">
               <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
               <span>Lokasi: Kalipetung, Klapagading, Kec. Wangon, Banyumas</span>
             </p>
@@ -115,7 +115,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom copyright */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
           <p>&copy; {new Date().getFullYear()} Cahaya Sayur AR. Hak Cipta Dilindungi Undang-Undang.</p>
           <div className="flex items-center gap-1">
             <span>Dibuat dengan</span>

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import SafeImage from '@/src/components/SafeImage';
 import { useSearchParams } from 'next/navigation';
 import { useCartStore } from '@/src/store/cartStore';
 import { useToastStore } from '@/src/store/toastStore';
@@ -243,7 +243,7 @@ function CheckoutContent() {
   if (items.length === 0 && !orderSuccess) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-20 text-center space-y-4">
-        <h2 className="text-2xl font-bold text-slate-900">Keranjang Belanja Anda Kosong</h2>
+        <h1 className="text-2xl font-bold text-slate-900">Keranjang Belanja Anda Kosong</h1>
         <p className="text-slate-500 text-sm">Tambahkan beberapa produk terlebih dahulu sebelum melakukan checkout.</p>
         <Link href="/produk">
           <Button variant="primary" size="md">Lihat Produk</Button>
@@ -302,7 +302,7 @@ function CheckoutContent() {
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-2xl overflow-hidden border border-emerald-400 bg-white shrink-0 shadow-sm">
                   {customer.avatar ? (
-                    <Image
+                    <SafeImage
                       src={customer.avatar}
                       alt={customer.fullName}
                       width={44}
@@ -311,7 +311,7 @@ function CheckoutContent() {
                       unoptimized
                     />
                   ) : (
-                    <div className="w-full h-full bg-emerald-600 text-white font-bold flex items-center justify-center text-sm">
+                    <div className="w-full h-full bg-emerald-700 text-white font-bold flex items-center justify-center text-sm">
                       {customer.fullName.charAt(0)}
                     </div>
                   )}
@@ -358,7 +358,7 @@ function CheckoutContent() {
           {/* Shipping Info Card */}
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
             <h2 className="font-extrabold text-slate-900 text-lg border-b border-slate-100 pb-3 flex items-center gap-2">
-              <Truck className="w-5 h-5 text-emerald-600" />
+              <Truck className="w-5 h-5 text-emerald-700" />
               <span>Alamat Pengiriman &amp; Penerima</span>
             </h2>
 
@@ -369,6 +369,7 @@ function CheckoutContent() {
                   type="text"
                   required
                   placeholder="Contoh: Budi Santoso"
+                  autoComplete="name"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 text-sm rounded-xl font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -381,6 +382,7 @@ function CheckoutContent() {
                   type="tel"
                   required
                   placeholder="Contoh: 081329990699"
+                  autoComplete="tel" inputMode="tel"
                   value={whatsapp}
                   onChange={(e) => setWhatsapp(e.target.value)}
                   className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 text-sm rounded-xl font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -414,6 +416,7 @@ function CheckoutContent() {
                 required
                 rows={2}
                 placeholder="Contoh: Kalipetung, RT 01/RW 02, Klapagading"
+                autoComplete="street-address"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 text-sm rounded-xl font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
@@ -427,6 +430,7 @@ function CheckoutContent() {
                   type="text"
                   required
                   placeholder="Contoh: Wangon"
+                  autoComplete="address-level3"
                   value={subDistrict}
                   onChange={(e) => setSubDistrict(e.target.value)}
                   className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 text-sm rounded-xl font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -439,6 +443,7 @@ function CheckoutContent() {
                   type="text"
                   required
                   placeholder="Contoh: Kabupaten Banyumas"
+                  autoComplete="address-level2"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 text-sm rounded-xl font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -462,7 +467,7 @@ function CheckoutContent() {
           {/* Delivery Schedule Card */}
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
             <h2 className="font-extrabold text-slate-900 text-lg border-b border-slate-100 pb-3 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-emerald-600" />
+              <Clock className="w-5 h-5 text-emerald-700" />
               <span>Pilihan Slot Jam Pengantaran</span>
             </h2>
 
@@ -477,7 +482,7 @@ function CheckoutContent() {
                 }`}
               >
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-sm">
                     <Sun className="w-4 h-4" />
                   </div>
                   <span className="text-[11px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md">
@@ -564,7 +569,7 @@ function CheckoutContent() {
           {/* Payment Method Card */}
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
             <h2 className="font-extrabold text-slate-900 text-lg border-b border-slate-100 pb-3 flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-emerald-600" />
+              <CreditCard className="w-5 h-5 text-emerald-700" />
               <span>Metode Pembayaran</span>
             </h2>
 
@@ -734,12 +739,12 @@ function CheckoutContent() {
               size="lg"
               fullWidth
               disabled={loading}
-              className="font-extrabold bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-600/30 text-base"
+              className="font-extrabold bg-emerald-700 hover:bg-emerald-800 shadow-lg shadow-emerald-600/30 text-base"
             >
               {loading ? 'Memproses Pesanan...' : 'Buat Pesanan Sekarang'}
             </Button>
 
-            <p className="text-[11px] text-center text-slate-400">
+            <p className="text-[11px] text-center text-slate-500">
               Dengan mengklik tombol di atas, Anda menyetujui syarat &amp; ketentuan transaksi Cahaya Sayur AR.
             </p>
 
@@ -753,7 +758,7 @@ function CheckoutContent() {
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 text-center shadow-2xl relative border border-emerald-100 animate-in fade-in zoom-in duration-300">
             
-            <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-md">
+            <div className="w-16 h-16 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto shadow-md">
               <CheckCircle2 className="w-10 h-10" />
             </div>
 
@@ -825,7 +830,7 @@ function CheckoutContent() {
                 href={constructWhatsappUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 px-6 rounded-xl shadow-lg shadow-emerald-600/30 text-sm transition-all"
+                className="w-full inline-flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold py-3.5 px-6 rounded-xl shadow-lg shadow-emerald-600/30 text-sm transition-all"
               >
                 <PhoneCall className="w-5 h-5" />
                 <span>Konfirmasi via WhatsApp</span>

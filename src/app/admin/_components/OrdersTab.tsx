@@ -224,7 +224,7 @@ export default function OrdersTab({ orders, setOrders }: { orders: OrderRecord[]
                         <div className="flex items-center md:justify-end gap-2">
                           <button
                             onClick={() => handleViewInvoice(ord)}
-                            className="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                            className="bg-emerald-700 hover:bg-emerald-500 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
                             title="Lihat & Cetak Nota Resmi"
                           >
                             <Eye className="w-3.5 h-3.5" />
@@ -237,7 +237,7 @@ export default function OrdersTab({ orders, setOrders }: { orders: OrderRecord[]
                             )}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-2 bg-slate-700 hover:bg-emerald-600 text-slate-200 hover:text-white rounded-xl transition-colors cursor-pointer"
+                            className="p-2 bg-slate-700 hover:bg-emerald-700 text-slate-200 hover:text-white rounded-xl transition-colors cursor-pointer"
                             title="Hubungi via WhatsApp"
                           >
                             <PhoneCall className="w-3.5 h-3.5" />

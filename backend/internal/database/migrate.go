@@ -45,6 +45,15 @@ var migrations = []migration{
 			return tx.Exec("ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version integer NOT NULL DEFAULT 0").Error
 		},
 	},
+	{
+		// Gambar seed Cabai Merah Keriting sudah 404 di Unsplash; ganti di database yang sudah berisi data.
+		ID: "0003_fix_dead_chili_image",
+		Up: func(tx *gorm.DB) error {
+			return tx.Exec("UPDATE products SET image = ? WHERE image LIKE ?",
+				"https://images.unsplash.com/photo-1526346698789-22fd84314424?auto=format&fit=crop&w=800&q=80",
+				"%photo-1588252303782-7ee9653f7c3e%").Error
+		},
+	},
 }
 
 type schemaMigration struct {

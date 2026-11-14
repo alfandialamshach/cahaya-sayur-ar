@@ -30,12 +30,18 @@ func (s *partnerService) CreatePartner(partner *model.Partner) error {
 	if partner.Name == "" {
 		return errors.New("nama mitra wajib diisi")
 	}
+	if !validImageURL(partner.LogoURL) {
+		return errors.New("URL logo harus diawali http:// atau https://")
+	}
 	return s.repo.Create(partner)
 }
 
 func (s *partnerService) UpdatePartner(partner *model.Partner) error {
 	if partner.Name == "" {
 		return errors.New("nama mitra wajib diisi")
+	}
+	if !validImageURL(partner.LogoURL) {
+		return errors.New("URL logo harus diawali http:// atau https://")
 	}
 	// Save() akan membuat baris baru bila ID tidak ada, jadi pastikan mitranya memang ada.
 	if _, err := s.repo.FindByID(partner.ID); err != nil {

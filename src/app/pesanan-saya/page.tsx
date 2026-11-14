@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import SafeImage from '@/src/components/SafeImage';
 import { useCustomerAuthStore } from '@/src/store/customerAuthStore';
 import { useOrderStore, OrderRecord } from '@/src/store/orderStore';
 import { useHydrated } from '@/src/hooks/useHydrated';
@@ -117,7 +117,7 @@ export default function PesananSayaPage() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Breadcrumb */}
-        <nav className="flex items-center gap-2 text-xs text-slate-500 mb-6 font-medium">
+        <nav aria-label="Jejak halaman" className="flex items-center gap-2 text-xs text-slate-500 mb-6 font-medium">
           <Link href="/" className="hover:text-emerald-700">Beranda</Link>
           <span>/</span>
           <span className="text-slate-900 font-bold">Pesanan Saya</span>
@@ -126,7 +126,7 @@ export default function PesananSayaPage() {
         {/* Case 1: NOT LOGGED IN */}
         {!isAuthenticated || !customer ? (
           <div className="bg-white rounded-3xl p-8 sm:p-12 text-center shadow-sm border border-slate-200 max-w-xl mx-auto space-y-6">
-            <div className="w-20 h-20 bg-emerald-50 rounded-3xl mx-auto flex items-center justify-center text-emerald-600 shadow-inner">
+            <div className="w-20 h-20 bg-emerald-50 rounded-3xl mx-auto flex items-center justify-center text-emerald-700 shadow-inner">
               <Package className="w-10 h-10" />
             </div>
 
@@ -140,7 +140,7 @@ export default function PesananSayaPage() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link
                 href="/login"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-6 rounded-2xl shadow-md transition-all cursor-pointer text-sm"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3.5 px-6 rounded-2xl shadow-md transition-all cursor-pointer text-sm"
               >
                 <span>Masuk dengan Email / No. HP</span>
                 <ArrowRight className="w-4 h-4" />
@@ -162,7 +162,7 @@ export default function PesananSayaPage() {
             </div>
 
             <div className="pt-4 border-t border-slate-100 flex items-center justify-center gap-2 text-xs text-slate-500">
-              <Search className="w-4 h-4 text-emerald-600" />
+              <Search className="w-4 h-4 text-emerald-700" />
               <span>Sudah punya Order ID tanpa akun?</span>
               <Link href="/lacak" className="text-emerald-700 font-bold hover:underline">
                 Lacak di sini &rarr;
@@ -177,7 +177,7 @@ export default function PesananSayaPage() {
               <div className="flex items-center gap-4">
                 <div className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-emerald-400 bg-white shadow-md shrink-0">
                   {customer.avatar ? (
-                    <Image
+                    <SafeImage
                       src={customer.avatar}
                       alt={customer.fullName}
                       width={64}
@@ -186,7 +186,7 @@ export default function PesananSayaPage() {
                       unoptimized
                     />
                   ) : (
-                    <div className="w-full h-full bg-emerald-600 text-white text-2xl font-black flex items-center justify-center">
+                    <div className="w-full h-full bg-emerald-700 text-white text-2xl font-black flex items-center justify-center">
                       {customer.fullName.charAt(0).toUpperCase()}
                     </div>
                   )}
@@ -229,7 +229,7 @@ export default function PesananSayaPage() {
               {customerOrders.length === 0 ? (
                 /* Empty state */
                 <div className="bg-white rounded-3xl p-10 text-center border border-slate-200 space-y-4">
-                  <div className="w-16 h-16 bg-emerald-50 rounded-2xl mx-auto flex items-center justify-center text-emerald-600">
+                  <div className="w-16 h-16 bg-emerald-50 rounded-2xl mx-auto flex items-center justify-center text-emerald-700">
                     <ShoppingBag className="w-8 h-8" />
                   </div>
                   <h3 className="text-base font-bold text-slate-800">Belum Ada Riwayat Pesanan</h3>
@@ -238,7 +238,7 @@ export default function PesananSayaPage() {
                   </p>
                   <Link
                     href="/produk"
-                    className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-5 py-3 rounded-xl shadow-md transition-all"
+                    className="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs px-5 py-3 rounded-xl shadow-md transition-all"
                   >
                     <span>Mulai Belanja Sayuran</span>
                     <ArrowRight className="w-4 h-4" />
@@ -261,7 +261,7 @@ export default function PesananSayaPage() {
                             <span className="font-mono font-black text-sm text-slate-900 bg-slate-100 px-3 py-1 rounded-xl">
                               {order.id}
                             </span>
-                            <span className="text-xs text-slate-400 font-medium">
+                            <span className="text-xs text-slate-500 font-medium">
                               {data.date}
                             </span>
                           </div>
@@ -272,7 +272,7 @@ export default function PesananSayaPage() {
 
                         {/* Items Preview */}
                         <div className="space-y-2">
-                          <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                          <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                             Rincian Produk Belanja:
                           </div>
                           <div className="divide-y divide-slate-100">
@@ -297,7 +297,7 @@ export default function PesananSayaPage() {
                         {/* Order Summary & Actions */}
                         <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
                           <div>
-                            <div className="text-[11px] text-slate-400 font-medium">
+                            <div className="text-[11px] text-slate-500 font-medium">
                               Waktu Antar: <strong className="text-slate-700">{data.deliveryTime}</strong> | Pembayaran: <strong className="text-slate-700 uppercase">{data.paymentMethod}</strong>
                             </div>
                             <div className="text-base font-black text-emerald-700 font-mono">
@@ -320,7 +320,7 @@ export default function PesananSayaPage() {
                               )}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors flex items-center gap-1.5 shadow-sm"
+                              className="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors flex items-center gap-1.5 shadow-sm"
                             >
                               <PhoneCall className="w-3.5 h-3.5" />
                               <span>Bantuan CS</span>

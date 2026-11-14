@@ -20,7 +20,7 @@ export default function Button({
 
   const variants = {
     primary:
-      'bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20 hover:shadow-lg hover:shadow-emerald-600/30',
+      'bg-emerald-700 hover:bg-emerald-800 text-white shadow-md shadow-emerald-600/20 hover:shadow-lg hover:shadow-emerald-600/30',
     secondary:
       'bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-semibold',
     outline:

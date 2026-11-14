@@ -115,6 +115,7 @@ func main() {
 		apiV1.POST("/auth/admin/request-otp", authLimit, authHandler.AdminRequestOTP)
 		apiV1.POST("/auth/admin/verify-otp", authLimit, authHandler.AdminVerifyOTP)
 		apiV1.POST("/auth/logout", authHandler.Logout)
+		apiV1.GET("/auth/session", authHandler.Session)
 		apiV1.GET("/auth/me", middleware.AuthMiddleware(cfg, authService.SessionValid), authHandler.Me)
 
 		// === PRODUK (PUBLIC) ===

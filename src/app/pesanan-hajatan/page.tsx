@@ -151,7 +151,7 @@ export default function PesananHajatanPage() {
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
             <div className="border-b border-slate-100 pb-4">
               <h2 className="font-black text-slate-900 text-xl flex items-center gap-2">
-                <FileText className="w-6 h-6 text-emerald-600" />
+                <FileText className="w-6 h-6 text-emerald-700" />
                 <span>Formulir Request Pesanan Hajatan</span>
               </h2>
               <p className="text-xs text-slate-500 mt-1">
@@ -169,6 +169,7 @@ export default function PesananHajatanPage() {
                     type="text"
                     required
                     placeholder="Contoh: Ibu Hj. Siti Aminah"
+                    autoComplete="name"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 text-sm rounded-xl font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -181,6 +182,7 @@ export default function PesananHajatanPage() {
                     type="tel"
                     required
                     placeholder="Contoh: 081329990699"
+                    autoComplete="tel" inputMode="tel"
                     value={whatsapp}
                     onChange={(e) => setWhatsapp(e.target.value)}
                     className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 text-sm rounded-xl font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -192,6 +194,7 @@ export default function PesananHajatanPage() {
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-700">Jenis Acara *</label>
                 <select
+                  aria-label="Jenis acara"
                   value={eventType}
                   onChange={(e) => setEventType(e.target.value)}
                   className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 text-sm rounded-xl font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
@@ -212,6 +215,7 @@ export default function PesananHajatanPage() {
                   <label className="text-xs font-bold text-slate-700">Tanggal Pengiriman / Acara *</label>
                   <input
                     type="date"
+                    aria-label="Tanggal pengiriman atau acara"
                     required
                     value={eventDate}
                     onChange={(e) => setEventDate(e.target.value)}
@@ -223,6 +227,7 @@ export default function PesananHajatanPage() {
                   <label className="text-xs font-bold text-slate-700">Jam Pengiriman yang Diinginkan</label>
                   <input
                     type="time"
+                    aria-label="Jam pengiriman yang diinginkan"
                     value={eventTime}
                     onChange={(e) => setEventTime(e.target.value)}
                     className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 text-sm rounded-xl font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
@@ -292,7 +297,7 @@ export default function PesananHajatanPage() {
                   variant="primary"
                   size="lg"
                   fullWidth
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base py-4 rounded-2xl shadow-xl shadow-emerald-600/30 flex items-center justify-center gap-2"
+                  className="bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-base py-4 rounded-2xl shadow-xl shadow-emerald-600/30 flex items-center justify-center gap-2"
                 >
                   <FileText className="w-5 h-5" />
                   <span>Lihat &amp; Buat Nota Request Hajatan ➔</span>
@@ -341,7 +346,7 @@ export default function PesananHajatanPage() {
           {/* FAQ Card */}
           <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
             <h3 className="font-extrabold text-slate-900 text-base flex items-center gap-2 border-b border-slate-100 pb-3">
-              <HelpCircle className="w-5 h-5 text-emerald-600" />
+              <HelpCircle className="w-5 h-5 text-emerald-700" />
               <span>Tanya Jawab (FAQ)</span>
             </h3>
 

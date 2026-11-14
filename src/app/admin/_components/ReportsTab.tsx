@@ -162,7 +162,7 @@ export default function ReportsTab() {
               <button
                 onClick={handleSendReportWA}
                 disabled={sendingWA}
-                className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl shadow-lg transition-all flex items-center gap-2 cursor-pointer disabled:bg-slate-700"
+                className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-500 text-white text-xs font-black rounded-xl shadow-lg transition-all flex items-center gap-2 cursor-pointer disabled:bg-slate-700"
               >
                 <Send className="w-4 h-4" />
                 <span>{sendingWA ? 'Mengirim...' : 'Kirim via Server (Auto)'}</span>
@@ -173,7 +173,7 @@ export default function ReportsTab() {
                   href={dailyReport.whatsAppWebUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-black rounded-xl shadow-lg transition-all flex items-center gap-2 cursor-pointer"
+                  className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black rounded-xl shadow-lg transition-all flex items-center gap-2 cursor-pointer"
                 >
                   <PhoneCall className="w-4 h-4" />
                   <span>Buka &amp; Kirim di WhatsApp Web / HP (1-Klik)</span>

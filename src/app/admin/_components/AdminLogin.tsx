@@ -164,7 +164,7 @@ export default function AdminLogin({ onAuthenticated }: { onAuthenticated: () =>
             <button
               type="submit"
               disabled={otpLoading}
-              className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-emerald-600/30 transition-all cursor-pointer flex items-center justify-center gap-2 text-sm disabled:bg-slate-700"
+              className="w-full bg-emerald-700 hover:bg-emerald-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-emerald-600/30 transition-all cursor-pointer flex items-center justify-center gap-2 text-sm disabled:bg-slate-700"
             >
               <Key className="w-4 h-4" />
               <span>{otpLoading ? 'Mengirim Kode OTP...' : 'Minta Kode OTP WA / HP ➔'}</span>
@@ -214,7 +214,7 @@ export default function AdminLogin({ onAuthenticated }: { onAuthenticated: () =>
               <button
                 type="submit"
                 disabled={otpLoading}
-                className="w-2/3 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3 rounded-xl shadow-lg shadow-emerald-600/30 transition-all cursor-pointer flex items-center justify-center gap-2 text-sm disabled:bg-slate-700"
+                className="w-2/3 bg-emerald-700 hover:bg-emerald-500 text-white font-extrabold py-3 rounded-xl shadow-lg shadow-emerald-600/30 transition-all cursor-pointer flex items-center justify-center gap-2 text-sm disabled:bg-slate-700"
               >
                 <Check className="w-4 h-4" />
                 <span>{otpLoading ? 'Memeriksa...' : 'Verifikasi OTP'}</span>

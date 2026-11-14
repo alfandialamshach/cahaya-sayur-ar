@@ -210,7 +210,7 @@ export default function HajatanInvoiceModal({ isOpen, onClose, data }: HajatanIn
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full sm:w-auto flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 px-6 rounded-2xl shadow-lg shadow-emerald-600/30 text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full sm:w-auto flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold py-3.5 px-6 rounded-2xl shadow-lg shadow-emerald-600/30 text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             <PhoneCall className="w-4 h-4" />
             <span>Kirim Nota Request Ini ke WhatsApp CS</span>

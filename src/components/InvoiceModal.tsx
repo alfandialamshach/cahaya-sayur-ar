@@ -90,7 +90,7 @@ export default function InvoiceModal({ isOpen, onClose, invoice }: InvoiceModalP
                 onClick={() => setPrintLayout('standard')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   printLayout === 'standard'
-                    ? 'bg-emerald-600 text-white shadow'
+                    ? 'bg-emerald-700 text-white shadow'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -102,7 +102,7 @@ export default function InvoiceModal({ isOpen, onClose, invoice }: InvoiceModalP
                 onClick={() => setPrintLayout('thermal')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   printLayout === 'thermal'
-                    ? 'bg-emerald-600 text-white shadow'
+                    ? 'bg-emerald-700 text-white shadow'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -115,7 +115,7 @@ export default function InvoiceModal({ isOpen, onClose, invoice }: InvoiceModalP
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrint}
-              className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
+              className="bg-emerald-700 hover:bg-emerald-500 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               <span>Cetak {printLayout === 'thermal' ? 'Struk' : 'Nota'}</span>

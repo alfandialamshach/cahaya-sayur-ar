@@ -167,9 +167,9 @@ export default function HajatanEstimator({ onApply }: HajatanEstimatorProps) {
             <Calculator className="w-3.5 h-3.5" />
             <span>Kalkulator Cerdas Sayur Hajatan</span>
           </div>
-          <h3 className="text-xl sm:text-2xl font-black text-white">
+          <h2 className="text-xl sm:text-2xl font-black text-white">
             Hitung Kebutuhan Bahan Sayur &amp; Bumbu Otomatis
-          </h3>
+          </h2>
           <p className="text-xs text-emerald-200/80">
             Tentukan porsi tamu &amp; menu hajatan Wangon. Kami hitungkan kiloan dan perkiraan biayanya.
           </p>
@@ -260,7 +260,7 @@ export default function HajatanEstimator({ onApply }: HajatanEstimatorProps) {
           </div>
 
           <div className="text-right sm:text-right">
-            <div className="text-[10px] uppercase font-bold text-slate-400">Perkiraan Biaya Bahan:</div>
+            <div className="text-[10px] uppercase font-bold text-slate-500">Perkiraan Biaya Bahan:</div>
             <div className="text-xl sm:text-2xl font-black text-amber-300">
               {formatRupiah(calculation.totalCost)}
             </div>

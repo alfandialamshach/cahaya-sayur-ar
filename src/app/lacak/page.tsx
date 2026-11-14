@@ -148,7 +148,7 @@ function TrackingContent() {
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md">
         <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
-            <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-5 h-5 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               required
@@ -196,7 +196,7 @@ function TrackingContent() {
                 <span className="text-xs font-black uppercase text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-md">
                   {order.type === 'hajatan' ? '🎉 Pesanan Hajatan Borongan' : '🛒 Pesanan Belanja Toko'}
                 </span>
-                <span className="text-xs text-slate-400 font-bold">•</span>
+                <span className="text-xs text-slate-500 font-bold">•</span>
                 <span className="text-xs text-slate-500 font-medium">{order.createdAt}</span>
               </div>
               <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
@@ -208,7 +208,7 @@ function TrackingContent() {
             <div>
               {order.status === 'SELESAI' && (
                 <div className="bg-emerald-100 border border-emerald-300 text-emerald-900 px-4 py-2 rounded-2xl flex items-center gap-2 font-black text-sm">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                  <CheckCircle2 className="w-5 h-5 text-emerald-700" />
                   <span>SELESAI / SEDANG DIANTAR</span>
                 </div>
               )}
@@ -238,11 +238,11 @@ function TrackingContent() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 relative">
               {/* Step 1 */}
               <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-md">
+                <div className="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-md">
                   <CheckCircle2 className="w-5 h-5" />
                 </div>
                 <div className="space-y-0.5">
-                  <div className="text-xs font-bold text-slate-400">Langkah 1</div>
+                  <div className="text-xs font-bold text-slate-500">Langkah 1</div>
                   <div className="font-extrabold text-slate-900 text-sm">Pesanan Diterima</div>
                   <div className="text-[11px] text-slate-500">Tercatat di sistem database</div>
                 </div>
@@ -262,7 +262,7 @@ function TrackingContent() {
                   <Package className="w-5 h-5" />
                 </div>
                 <div className="space-y-0.5">
-                  <div className="text-xs font-bold text-slate-400">Langkah 2</div>
+                  <div className="text-xs font-bold text-slate-500">Langkah 2</div>
                   <div className="font-extrabold text-slate-900 text-sm">Dipilah &amp; Ditimbang</div>
                   <div className="text-[11px] text-slate-500">Kualitas segar disortir rapi</div>
                 </div>
@@ -276,13 +276,13 @@ function TrackingContent() {
               }`}>
                 <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-md ${
                   getStepStatus(order.status, 3) === 'completed'
-                    ? 'bg-emerald-600 text-white'
+                    ? 'bg-emerald-700 text-white'
                     : 'bg-slate-300 text-slate-600'
                 }`}>
                   <Truck className="w-5 h-5" />
                 </div>
                 <div className="space-y-0.5">
-                  <div className="text-xs font-bold text-slate-400">Langkah 3</div>
+                  <div className="text-xs font-bold text-slate-500">Langkah 3</div>
                   <div className="font-extrabold text-slate-900 text-sm">Diantar / Selesai</div>
                   <div className="text-[11px] text-slate-500">Kurir menuju alamat pengiriman</div>
                 </div>
@@ -293,25 +293,25 @@ function TrackingContent() {
           {/* Delivery & Customer Info */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-5 rounded-2xl border border-slate-200 text-xs">
             <div className="space-y-2">
-              <div className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Data Penerima</div>
+              <div className="text-slate-500 font-bold uppercase tracking-wider text-[10px]">Data Penerima</div>
               <div className="font-extrabold text-slate-900 text-sm">{order.fullName}</div>
               <div className="flex items-center gap-1.5 text-slate-600">
-                <MapPin className="w-4 h-4 text-emerald-600 shrink-0" />
+                <MapPin className="w-4 h-4 text-emerald-700 shrink-0" />
                 <span>{order.address}</span>
               </div>
             </div>
 
             <div className="space-y-2">
-              <div className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Jadwal &amp; Pembayaran</div>
+              <div className="text-slate-500 font-bold uppercase tracking-wider text-[10px]">Jadwal &amp; Pembayaran</div>
               {order.deliveryTime && (
                 <div className="flex items-center gap-1.5 font-bold text-slate-800">
-                  <Clock className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <Clock className="w-4 h-4 text-emerald-700 shrink-0" />
                   <span>{order.deliveryTime}</span>
                 </div>
               )}
               {order.eventDate && (
                 <div className="flex items-center gap-1.5 font-bold text-slate-800">
-                  <Calendar className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <Calendar className="w-4 h-4 text-emerald-700 shrink-0" />
                   <span>Tanggal Acara: {order.eventDate} ({order.eventTime || '06:00'})</span>
                 </div>
               )}
@@ -327,7 +327,7 @@ function TrackingContent() {
           {order.items && order.items.length > 0 && (
             <div className="space-y-3">
               <h3 className="font-extrabold text-slate-900 text-sm flex items-center gap-2">
-                <ShoppingBag className="w-4 h-4 text-emerald-600" />
+                <ShoppingBag className="w-4 h-4 text-emerald-700" />
                 <span>Rincian Sayuran &amp; Belanjaan:</span>
               </h3>
               <div className="border border-slate-200 rounded-2xl overflow-hidden divide-y divide-slate-100 text-xs">
@@ -372,7 +372,7 @@ function TrackingContent() {
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-extrabold text-xs shadow-md transition-all cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-emerald-700 hover:bg-emerald-800 text-white rounded-2xl font-extrabold text-xs shadow-md transition-all cursor-pointer"
             >
               <PhoneCall className="w-4 h-4" />
               <span>Ada Kendala? Hubungi Admin via WhatsApp</span>

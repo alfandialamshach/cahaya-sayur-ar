@@ -181,6 +181,32 @@ func (h *AuthHandler) Me(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": user})
 }
 
+// 9. Sesi saat ini untuk frontend: 200 dengan data null bila belum masuk (tamu tidak memicu error 401).
+func (h *AuthHandler) Session(c *gin.Context) {
+	guest := func() { c.JSON(http.StatusOK, gin.H{"data": nil}) }
+	cookie, err := c.Cookie(middleware.SessionCookie)
+	if err != nil {
+		guest()
+		return
+	}
+	claims, err := h.authService.VerifyToken(cookie)
+	if err != nil || !h.authService.SessionValid(*claims) {
+		guest()
+		return
+	}
+	sub, ok := (*claims)["sub"].(float64)
+	if !ok {
+		guest()
+		return
+	}
+	user, err := h.authService.Profile(uint(sub))
+	if err != nil {
+		guest()
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": user})
+}
+
 func authErrorStatus(err error) int {
 	if errors.Is(err, service.ErrTooManyAttempts) {
 		return http.StatusTooManyRequests

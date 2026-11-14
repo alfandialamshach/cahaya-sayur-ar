@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import SafeImage from '@/src/components/SafeImage';
 import { Product, ProductVariant } from '@/src/types/product';
 import { useCartStore } from '@/src/store/cartStore';
 import { useFavoriteStore } from '@/src/store/favoritesStore';
@@ -65,11 +65,11 @@ export default function ProductCard({ product }: ProductCardProps) {
       <Link href={`/produk/${product.slug}`} className="relative aspect-4/3 w-full bg-emerald-50/50 overflow-hidden block">
         {imgError ? (
           <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-emerald-100/60 text-emerald-800 text-center">
-            <Sparkles className="w-8 h-8 text-emerald-600 mb-1" />
+            <Sparkles className="w-8 h-8 text-emerald-700 mb-1" />
             <span className="font-bold text-xs">{product.name}</span>
           </div>
         ) : (
-          <Image
+          <SafeImage
             src={product.image}
             alt={product.name}
             fill
@@ -87,12 +87,12 @@ export default function ProductCard({ product }: ProductCardProps) {
             </span>
           )}
           {product.stock > 0 && discountPercent > 0 && (
-            <span className="bg-rose-500 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-md shadow-sm">
+            <span className="bg-rose-600 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-md shadow-sm">
               -{discountPercent}%
             </span>
           )}
           {product.stock > 0 && product.isNew && (
-            <span className="bg-emerald-600 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-md shadow-sm">
+            <span className="bg-emerald-700 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-md shadow-sm">
               Baru
             </span>
           )}
@@ -103,7 +103,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           onClick={handleToggleFavorite}
           className={`absolute top-2 right-2 sm:top-2.5 sm:right-2.5 p-2 rounded-full backdrop-blur-md transition-all duration-200 z-10 focus:outline-none ${
             fav
-              ? 'bg-rose-500 text-white shadow-md shadow-rose-500/30'
+              ? 'bg-rose-600 text-white shadow-md shadow-rose-500/30'
               : 'bg-white/80 text-slate-600 hover:text-rose-500 hover:bg-white'
           }`}
           aria-label="Tambah ke Favorit"
@@ -146,7 +146,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                     }}
                     className={`px-2 py-0.5 text-[11px] font-bold rounded-lg border transition-all cursor-pointer ${
                       isSel
-                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                        ? 'bg-emerald-700 text-white border-emerald-600 shadow-xs'
                         : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-emerald-300'
                     }`}
                   >
@@ -176,13 +176,13 @@ export default function ProductCard({ product }: ProductCardProps) {
         {/* Price & Action Button Footer */}
         <div className="mt-3 sm:mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
           <div>
-            <div className="hidden sm:block text-xs text-slate-400 font-medium">Harga</div>
+            <div className="hidden sm:block text-xs text-slate-500 font-medium">Harga</div>
             <div className="flex items-baseline gap-1.5 flex-wrap">
               <span className="font-extrabold text-slate-900 text-sm sm:text-lg">
                 {formatRupiah(currentPrice)}
               </span>
               {currentOriginalPrice && (
-                <span className="text-xs text-slate-400 line-through">
+                <span className="text-xs text-slate-500 line-through">
                   {formatRupiah(currentOriginalPrice)}
                 </span>
               )}
@@ -195,10 +195,10 @@ export default function ProductCard({ product }: ProductCardProps) {
             disabled={added || product.stock <= 0}
             className={`p-2 sm:p-2.5 rounded-xl font-semibold transition-all duration-200 flex items-center justify-center shrink-0 focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
               product.stock <= 0
-                ? 'bg-slate-200 text-slate-400 cursor-not-allowed border border-slate-300'
+                ? 'bg-slate-200 text-slate-500 cursor-not-allowed border border-slate-300'
                 : added
                 ? 'bg-emerald-700 text-white shadow-md shadow-emerald-700/20 cursor-pointer'
-                : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20 hover:shadow-lg cursor-pointer'
+                : 'bg-emerald-700 hover:bg-emerald-800 text-white shadow-md shadow-emerald-600/20 hover:shadow-lg cursor-pointer'
             }`}
             aria-label={product.stock <= 0 ? `${product.name} stok habis` : `Tambah ${product.name} ke keranjang`}
             title={product.stock <= 0 ? 'Stok Habis' : 'Tambah ke keranjang'}

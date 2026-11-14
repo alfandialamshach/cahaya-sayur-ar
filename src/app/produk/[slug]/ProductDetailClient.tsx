@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import SafeImage from '@/src/components/SafeImage';
 import { useRouter } from 'next/navigation';
 import { Product, ProductVariant } from '@/src/types/product';
 import { useCartStore } from '@/src/store/cartStore';
@@ -97,11 +97,11 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
           <div className="relative aspect-4/3 sm:aspect-square w-full rounded-2xl bg-emerald-50 overflow-hidden border border-slate-100 shadow-inner">
             {imgError ? (
               <div className="w-full h-full flex flex-col items-center justify-center p-6 text-emerald-800 text-center">
-                <Sparkles className="w-12 h-12 text-emerald-600 mb-2" />
+                <Sparkles className="w-12 h-12 text-emerald-700 mb-2" />
                 <span className="font-extrabold text-lg">{product.name}</span>
               </div>
             ) : (
-              <Image
+              <SafeImage
                 src={product.image}
                 alt={product.name}
                 fill
@@ -115,12 +115,12 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
             {/* Badges */}
             <div className="absolute top-4 left-4 flex flex-col gap-2 z-10">
               {discountPercent > 0 && (
-                <span className="bg-rose-500 text-white font-black text-xs px-3 py-1 rounded-lg shadow-md">
+                <span className="bg-rose-600 text-white font-black text-xs px-3 py-1 rounded-lg shadow-md">
                   DISKON {discountPercent}%
                 </span>
               )}
               {product.isNew && (
-                <span className="bg-emerald-600 text-white font-black text-xs px-3 py-1 rounded-lg shadow-md">
+                <span className="bg-emerald-700 text-white font-black text-xs px-3 py-1 rounded-lg shadow-md">
                   PANEN BARU
                 </span>
               )}
@@ -131,7 +131,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
               onClick={handleFavoriteToggle}
               className={`absolute top-4 right-4 p-3 rounded-full backdrop-blur-md transition-all shadow-md z-10 cursor-pointer ${
                 fav
-                  ? 'bg-rose-500 text-white'
+                  ? 'bg-rose-600 text-white'
                   : 'bg-white/90 text-slate-700 hover:text-rose-500'
               }`}
               aria-label="Toggle Favorit"
@@ -152,7 +152,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
               </span>
               {product.origin && (
                 <span className="flex items-center gap-1 text-slate-500">
-                  <MapPin className="w-3.5 h-3.5 text-emerald-600" />
+                  <MapPin className="w-3.5 h-3.5 text-emerald-700" />
                   <span>Asal: {product.origin}</span>
                 </span>
               )}
@@ -183,7 +183,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
                 </div>
               ) : (
                 <div className="flex items-center gap-1 text-emerald-700 font-bold">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700" />
                   <span>Stok Tersedia ({selectedVariant?.stock ?? product.stock} {currentUnit})</span>
                 </div>
               )}
@@ -205,7 +205,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
                         onClick={() => setSelectedVariant(v)}
                         className={`px-4 py-2.5 rounded-xl text-xs font-extrabold border transition-all flex items-center gap-2 cursor-pointer ${
                           isSelected
-                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-600/20 ring-2 ring-emerald-600/30'
+                            ? 'bg-emerald-700 text-white border-emerald-600 shadow-md shadow-emerald-600/20 ring-2 ring-emerald-600/30'
                             : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50'
                         }`}
                       >
@@ -226,7 +226,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
                 {formatRupiah(currentPrice)}
               </span>
               {currentOriginalPrice && (
-                <span className="text-base text-slate-400 line-through font-medium">
+                <span className="text-base text-slate-500 line-through font-medium">
                   {formatRupiah(currentOriginalPrice)}
                 </span>
               )}
@@ -237,7 +237,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
 
             {/* Description */}
             <div className="space-y-2">
-              <h3 className="font-bold text-slate-900 text-sm">Deskripsi Produk:</h3>
+              <h2 className="font-bold text-slate-900 text-sm">Deskripsi Produk:</h2>
               <p className="text-slate-600 text-sm leading-relaxed">
                 {product.description}
               </p>
@@ -247,15 +247,15 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
             {product.nutrition && (
               <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 grid grid-cols-3 gap-2 text-center text-xs">
                 <div>
-                  <div className="text-slate-400 font-medium">Kalori</div>
+                  <div className="text-slate-500 font-medium">Kalori</div>
                   <div className="font-extrabold text-slate-800 mt-0.5">{product.nutrition.calories}</div>
                 </div>
                 <div className="border-x border-slate-200 px-2">
-                  <div className="text-slate-400 font-medium">Nutrisi Utama</div>
+                  <div className="text-slate-500 font-medium">Nutrisi Utama</div>
                   <div className="font-extrabold text-emerald-700 mt-0.5">{product.nutrition.vitamin}</div>
                 </div>
                 <div>
-                  <div className="text-slate-400 font-medium">Ketahanan</div>
+                  <div className="text-slate-500 font-medium">Ketahanan</div>
                   <div className="font-extrabold text-slate-800 mt-0.5">{product.nutrition.shelfLife}</div>
                 </div>
               </div>
@@ -295,7 +295,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
                 fullWidth
                 className="font-bold"
               >
-                <ShoppingBag className="w-5 h-5 text-emerald-600" />
+                <ShoppingBag className="w-5 h-5 text-emerald-700" />
                 <span>{product.stock <= 0 ? 'Stok Habis' : '+ Keranjang'}</span>
               </Button>
 
@@ -305,7 +305,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
                 onClick={handleBuyNow}
                 disabled={product.stock <= 0}
                 fullWidth
-                className="font-extrabold bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-600/30 disabled:bg-slate-300 disabled:shadow-none"
+                className="font-extrabold bg-emerald-700 hover:bg-emerald-800 shadow-lg shadow-emerald-600/30 disabled:bg-slate-300 disabled:shadow-none"
               >
                 <span>{product.stock <= 0 ? 'Stok Habis' : 'Beli Sekarang'}</span>
               </Button>
@@ -314,11 +314,11 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
             {/* Guarantee badges */}
             <div className="flex items-center justify-around pt-3 text-xs text-slate-500 font-medium border-t border-slate-100">
               <span className="flex items-center gap-1">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                <ShieldCheck className="w-4 h-4 text-emerald-700" />
                 <span>Jaminan Segar</span>
               </span>
               <span className="flex items-center gap-1">
-                <Truck className="w-4 h-4 text-emerald-600" />
+                <Truck className="w-4 h-4 text-emerald-700" />
                 <span>Pengiriman Cepat</span>
               </span>
             </div>

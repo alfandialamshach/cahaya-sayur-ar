@@ -27,7 +27,7 @@ export default function PartnerSection() {
   const getCategoryIcon = (category: string) => {
     switch (category) {
       case 'Pemasok / Supplier':
-        return <Sprout className="w-5 h-5 text-emerald-600" />;
+        return <Sprout className="w-5 h-5 text-emerald-700" />;
       case 'Catering & Hajatan':
         return <Building2 className="w-5 h-5 text-amber-600" />;
       default:
@@ -39,7 +39,7 @@ export default function PartnerSection() {
     <div className="bg-slate-50 rounded-3xl p-8 sm:p-12 border border-slate-200/90 space-y-8 shadow-sm">
       <div className="text-center max-w-2xl mx-auto space-y-2">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
-          <Handshake className="w-4 h-4 text-emerald-600" />
+          <Handshake className="w-4 h-4 text-emerald-700" />
           <span>Mitra &amp; Kerjasama Kami</span>
         </div>
         <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">

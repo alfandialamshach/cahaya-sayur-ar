@@ -125,7 +125,7 @@ function ProductCatalogContent() {
               onClick={() => setSelectedCategory('semua')}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                 selectedCategory === 'semua'
-                  ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
+                  ? 'bg-emerald-700 text-white shadow-md shadow-emerald-600/20'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
@@ -139,7 +139,7 @@ function ProductCatalogContent() {
                   onClick={() => setSelectedCategory(cat.slug)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
+                      ? 'bg-emerald-700 text-white shadow-md shadow-emerald-600/20'
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                   }`}
                 >
@@ -151,9 +151,10 @@ function ProductCatalogContent() {
 
           {/* Sort Dropdown */}
           <div className="flex items-center gap-2 shrink-0 self-end lg:self-auto">
-            <ArrowUpDown className="w-4 h-4 text-slate-400" />
+            <ArrowUpDown className="w-4 h-4 text-slate-500" />
             <span className="text-xs font-semibold text-slate-500">Urutkan:</span>
             <select
+              aria-label="Urutkan produk"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
               className="bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"

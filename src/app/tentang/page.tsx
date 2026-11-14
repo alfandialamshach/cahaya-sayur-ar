@@ -17,7 +17,7 @@ export default function AboutPage() {
       {/* Hero Header */}
       <div className="text-center max-w-3xl mx-auto space-y-4">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
-          <Leaf className="w-4 h-4 text-emerald-600" />
+          <Leaf className="w-4 h-4 text-emerald-700" />
           <span>Satu Tempat untuk Dapur Anda</span>
         </div>
         <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
@@ -31,7 +31,7 @@ export default function AboutPage() {
       {/* Natural Story Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-sm">
         <div className="space-y-5">
-          <span className="text-xs font-extrabold text-emerald-600 uppercase tracking-widest">
+          <span className="text-xs font-extrabold text-emerald-700 uppercase tracking-widest">
             Cerita Singkat Kami
           </span>
           <h2 className="text-2xl sm:text-3xl font-black text-slate-900 leading-snug">
@@ -50,7 +50,7 @@ export default function AboutPage() {
                 <Check className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-slate-900">Dipilih &amp; Sortir Saban Pagi</h4>
+                <h3 className="text-sm font-bold text-slate-900">Dipilih &amp; Sortir Saban Pagi</h3>
                 <p className="text-xs text-slate-500 leading-normal">Sayuran diperiksa secara manual agar yang terkirim tetap layak dan bagus untuk dimasak.</p>
               </div>
             </div>
@@ -147,7 +147,7 @@ export default function AboutPage() {
             </Button>
           </Link>
           <a href="https://wa.me/6281329990699" target="_blank" rel="noopener noreferrer">
-            <Button variant="outline" size="lg" className="border-emerald-400 text-emerald-100 hover:bg-emerald-800/60 px-8">
+            <Button variant="outline" size="lg" className="!border-emerald-400 !text-emerald-100 hover:bg-emerald-800/60 px-8">
               <span>Tanya via WhatsApp</span>
             </Button>
           </a>
