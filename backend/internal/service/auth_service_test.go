@@ -50,6 +50,14 @@ func (r *fakeUserRepo) Create(u *model.User) error {
 	return nil
 }
 func (r *fakeUserRepo) Update(*model.User) error { return nil }
+func (r *fakeUserRepo) BumpTokenVersion(id uint) error {
+	u, err := r.FindByID(id)
+	if err != nil {
+		return err
+	}
+	u.TokenVersion++
+	return nil
+}
 
 type fakeWA struct{ sent []string }
 
@@ -279,5 +287,37 @@ func TestAdminOTPRequiresGatewayOutsideDev(t *testing.T) {
 	s.lastRequest = map[string]time.Time{}
 	if _, err := s.RequestAdminOTP(model.AdminOTPRequest{Phone: adminPhone, PIN: adminPIN}); err != nil {
 		t.Fatalf("mode development boleh tanpa gateway: %v", err)
+	}
+}
+
+func TestLogoutRevokesIssuedTokens(t *testing.T) {
+	s, repo, _, clock := newTestAuth(nil)
+	hash, _ := bcrypt.GenerateFromPassword([]byte("rahasia-123"), bcrypt.MinCost)
+	_ = repo.Create(&model.User{Username: "budi@example.com", Email: "budi@example.com", Password: string(hash), Role: "customer"})
+
+	first, err := s.Login(model.LoginRequest{Username: "budi@example.com", Password: "rahasia-123"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	claims, _ := s.VerifyToken(first.Token)
+	if !s.SessionValid(*claims) {
+		t.Fatal("token baru harus valid")
+	}
+
+	if err := s.Logout(first.User.ID); err != nil {
+		t.Fatal(err)
+	}
+	if s.SessionValid(*claims) {
+		t.Error("token lama harus dicabut setelah logout")
+	}
+
+	*clock = clock.Add(time.Second)
+	second, _ := s.Login(model.LoginRequest{Username: "budi@example.com", Password: "rahasia-123"})
+	claims2, _ := s.VerifyToken(second.Token)
+	if !s.SessionValid(*claims2) {
+		t.Error("token dari login baru harus valid")
+	}
+	if s.SessionValid(map[string]any{"sub": float64(999)}) {
+		t.Error("akun yang tidak ada tidak boleh punya sesi")
 	}
 }

@@ -14,7 +14,7 @@ import (
 func sessionRouter(cfg *config.Config) *gin.Engine {
 	gin.SetMode(gin.TestMode)
 	r := gin.New()
-	r.Use(SecurityHeaders(cfg), AuthMiddleware(cfg))
+	r.Use(SecurityHeaders(cfg), AuthMiddleware(cfg, nil))
 	r.GET("/x", func(c *gin.Context) { c.Status(http.StatusOK) })
 	r.POST("/x", func(c *gin.Context) { c.Status(http.StatusOK) })
 	return r

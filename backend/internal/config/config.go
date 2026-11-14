@@ -55,9 +55,9 @@ func LoadConfig() *Config {
 }
 
 func fromEnv() (*Config, error) {
-	jwtExpHours, err := strconv.Atoi(getEnv("JWT_EXPIRATION_HOURS", "72"))
+	jwtExpHours, err := strconv.Atoi(getEnv("JWT_EXPIRATION_HOURS", "12"))
 	if err != nil {
-		jwtExpHours = 72
+		jwtExpHours = 12
 	}
 
 	cfg := &Config{

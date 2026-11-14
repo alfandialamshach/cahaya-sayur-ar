@@ -29,6 +29,10 @@ type AuthService interface {
 	RequestAdminOTP(req model.AdminOTPRequest) (string, error)
 	VerifyAdminOTP(req model.AdminVerifyOTPRequest) (*model.AuthResponse, error)
 	VerifyToken(tokenString string) (*jwt.MapClaims, error)
+	// SessionValid: false bila token sudah dicabut (logout) atau akunnya tidak ada lagi.
+	SessionValid(claims jwt.MapClaims) bool
+	// Logout mencabut semua sesi milik user.
+	Logout(userID uint) error
 	Profile(userID uint) (*model.User, error)
 }
 
@@ -38,9 +42,10 @@ const (
 	otpMaxFails     = 5
 	otpLockDuration = 15 * time.Minute
 
-	customerTokenHours = 24 * 7 // sesi pembeli 7 hari
-
-	CustomerSessionTTL = customerTokenHours * time.Hour
+	// Sesi pembeli 7 hari.
+	CustomerSessionTTL = 7 * 24 * time.Hour
+	customerSessionTTL = CustomerSessionTTL
+	sessionCacheTTL    = 30 * time.Second // versi token dicek ke DB paling sering tiap 30 detik per user
 )
 
 var (
@@ -68,6 +73,14 @@ type authService struct {
 	lockedUntil map[string]time.Time
 	lastRequest map[string]time.Time
 	pinFails    map[string]int
+
+	sessMu   sync.Mutex
+	sessions map[uint]sessionEntry
+}
+
+type sessionEntry struct {
+	version   int
+	checkedAt time.Time
 }
 
 func NewAuthService(userRepo repository.UserRepository, cfg *config.Config, waService WAService, google GoogleVerifier) AuthService {
@@ -81,6 +94,7 @@ func NewAuthService(userRepo repository.UserRepository, cfg *config.Config, waSe
 		lockedUntil: make(map[string]time.Time),
 		lastRequest: make(map[string]time.Time),
 		pinFails:    make(map[string]int),
+		sessions:    make(map[uint]sessionEntry),
 	}
 }
 
@@ -100,20 +114,8 @@ func (s *authService) Login(req model.LoginRequest) (*model.LoginResponse, error
 	if user.Role != "customer" {
 		return nil, errors.New("email atau kata sandi tidak sesuai")
 	}
-	expHours := customerTokenHours
 
-	claims := jwt.MapClaims{
-		"sub":      user.ID,
-		"username": user.Username,
-		"email":    user.Email,
-		"name":     user.FullName,
-		"role":     user.Role,
-		"exp":      time.Now().Add(time.Hour * time.Duration(expHours)).Unix(),
-		"iat":      time.Now().Unix(),
-	}
-
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	tokenString, err := token.SignedString([]byte(s.cfg.JWTSecret))
+	tokenString, err := s.signSession(user, customerSessionTTL, "")
 	if err != nil {
 		return nil, errors.New("gagal membuat token login")
 	}
@@ -161,18 +163,7 @@ func (s *authService) Register(req model.RegisterRequest) (*model.AuthResponse, 
 		return nil, errors.New("gagal mendaftarkan akun baru")
 	}
 
-	claims := jwt.MapClaims{
-		"sub":      newUser.ID,
-		"username": newUser.Username,
-		"email":    newUser.Email,
-		"name":     newUser.FullName,
-		"role":     newUser.Role,
-		"exp":      time.Now().Add(time.Hour * customerTokenHours).Unix(),
-		"iat":      time.Now().Unix(),
-	}
-
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	tokenString, err := token.SignedString([]byte(s.cfg.JWTSecret))
+	tokenString, err := s.signSession(&newUser, customerSessionTTL, "")
 	if err != nil {
 		return nil, errors.New("gagal membuat token sesi akun")
 	}
@@ -228,18 +219,7 @@ func (s *authService) GoogleAuth(ctx context.Context, req model.GoogleAuthReques
 		user = &newUser
 	}
 
-	claims := jwt.MapClaims{
-		"sub":      user.ID,
-		"username": user.Username,
-		"email":    user.Email,
-		"name":     user.FullName,
-		"role":     user.Role,
-		"exp":      time.Now().Add(time.Hour * customerTokenHours).Unix(),
-		"iat":      time.Now().Unix(),
-	}
-
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	tokenString, err := token.SignedString([]byte(s.cfg.JWTSecret))
+	tokenString, err := s.signSession(user, customerSessionTTL, "")
 	if err != nil {
 		return nil, errors.New("gagal membuat token sesi akun")
 	}
@@ -386,17 +366,7 @@ func (s *authService) VerifyAdminOTP(req model.AdminVerifyOTPRequest) (*model.Au
 		adminUser = &newAdmin
 	}
 
-	claims := jwt.MapClaims{
-		"sub":      adminUser.ID,
-		"username": adminUser.Username,
-		"role":     "admin",
-		"phone":    number,
-		"exp":      s.now().Add(time.Hour * time.Duration(s.cfg.JWTExpirationHours)).Unix(),
-		"iat":      s.now().Unix(),
-	}
-
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	tokenString, err := token.SignedString([]byte(s.cfg.JWTSecret))
+	tokenString, err := s.signSession(adminUser, time.Duration(s.cfg.JWTExpirationHours)*time.Hour, number)
 	if err != nil {
 		return nil, errors.New("gagal membuat sesi login admin")
 	}
@@ -432,4 +402,59 @@ func (s *authService) VerifyToken(tokenString string) (*jwt.MapClaims, error) {
 // Profile mengambil akun dari DB agar data selalu terbaru dan akun yang sudah dihapus tidak punya sesi.
 func (s *authService) Profile(userID uint) (*model.User, error) {
 	return s.userRepo.FindByID(userID)
+}
+
+// signSession menerbitkan JWT sesi. Klaim "tv" (token version) dicocokkan ke DB agar logout bisa mencabut token.
+func (s *authService) signSession(u *model.User, ttl time.Duration, phone string) (string, error) {
+	now := s.now()
+	claims := jwt.MapClaims{
+		"sub":      u.ID,
+		"username": u.Username,
+		"email":    u.Email,
+		"name":     u.FullName,
+		"role":     u.Role,
+		"tv":       u.TokenVersion,
+		"exp":      now.Add(ttl).Unix(),
+		"iat":      now.Unix(),
+	}
+	if phone != "" {
+		claims["phone"] = phone
+	}
+	signed, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(s.cfg.JWTSecret))
+	if err != nil {
+		return "", errors.New("gagal membuat token sesi")
+	}
+	return signed, nil
+}
+
+func (s *authService) SessionValid(claims jwt.MapClaims) bool {
+	sub, ok := claims["sub"].(float64)
+	if !ok {
+		return false
+	}
+	tv, _ := claims["tv"].(float64) // token lama tanpa "tv" dianggap versi 0
+	id := uint(sub)
+
+	s.sessMu.Lock()
+	e, hit := s.sessions[id]
+	s.sessMu.Unlock()
+	if !hit || s.now().Sub(e.checkedAt) > sessionCacheTTL {
+		u, err := s.userRepo.FindByID(id)
+		if err != nil || u == nil {
+			return false
+		}
+		e = sessionEntry{version: u.TokenVersion, checkedAt: s.now()}
+		s.sessMu.Lock()
+		s.sessions[id] = e
+		s.sessMu.Unlock()
+	}
+	return int(tv) == e.version
+}
+
+func (s *authService) Logout(userID uint) error {
+	err := s.userRepo.BumpTokenVersion(userID)
+	s.sessMu.Lock()
+	delete(s.sessions, userID)
+	s.sessMu.Unlock()
+	return err
 }

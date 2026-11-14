@@ -11,7 +11,8 @@ import (
 )
 
 // AuthMiddleware memvalidasi token JWT dan menyuntikkan data identitas & hak akses ke gin.Context
-func AuthMiddleware(cfg *config.Config) gin.HandlerFunc {
+// valid (opsional) memeriksa pencabutan sesi; nil = lewati (hanya untuk tes).
+func AuthMiddleware(cfg *config.Config, valid func(jwt.MapClaims) bool) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		tokenString, ok := bearerToken(c)
 		if !ok {
@@ -46,6 +47,12 @@ func AuthMiddleware(cfg *config.Config) gin.HandlerFunc {
 		claims, ok := token.Claims.(jwt.MapClaims)
 		if !ok {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "Klaim token tidak valid"})
+			c.Abort()
+			return
+		}
+
+		if valid != nil && !valid(claims) {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Sesi sudah berakhir. Silakan masuk kembali."})
 			c.Abort()
 			return
 		}

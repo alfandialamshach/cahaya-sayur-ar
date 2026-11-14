@@ -38,6 +38,13 @@ var migrations = []migration{
 			)
 		},
 	},
+	{
+		// Pencabutan sesi: logout menaikkan token_version. IF NOT EXISTS karena baseline di database baru sudah memuatnya.
+		ID: "0002_user_token_version",
+		Up: func(tx *gorm.DB) error {
+			return tx.Exec("ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version integer NOT NULL DEFAULT 0").Error
+		},
+	},
 }
 
 type schemaMigration struct {

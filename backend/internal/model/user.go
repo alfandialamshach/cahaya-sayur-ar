@@ -5,17 +5,19 @@ import (
 )
 
 type User struct {
-	ID        uint      `gorm:"primaryKey" json:"id"`
-	Username  string    `gorm:"uniqueIndex;size:100;not null" json:"username"`
-	Password  string    `gorm:"size:255" json:"-"`
-	FullName  string    `gorm:"size:150" json:"fullName"`
-	Email     string    `gorm:"index;size:150" json:"email"`
-	Phone     string    `gorm:"size:50" json:"phone"`
-	GoogleID  string    `gorm:"index;size:150" json:"googleId"`
-	Avatar    string    `gorm:"size:255" json:"avatar"`
-	Role      string    `gorm:"size:50;default:'customer'" json:"role"` // 'admin' atau 'customer'
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
+	ID       uint   `gorm:"primaryKey" json:"id"`
+	Username string `gorm:"uniqueIndex;size:100;not null" json:"username"`
+	Password string `gorm:"size:255" json:"-"`
+	FullName string `gorm:"size:150" json:"fullName"`
+	Email    string `gorm:"index;size:150" json:"email"`
+	Phone    string `gorm:"size:50" json:"phone"`
+	GoogleID string `gorm:"index;size:150" json:"googleId"`
+	Avatar   string `gorm:"size:255" json:"avatar"`
+	Role     string `gorm:"size:50;default:'customer'" json:"role"` // 'admin' atau 'customer'
+	// TokenVersion naik saat logout; JWT dengan versi lama langsung tidak berlaku (pencabutan sesi).
+	TokenVersion int       `gorm:"not null;default:0" json:"-"`
+	CreatedAt    time.Time `json:"createdAt"`
+	UpdatedAt    time.Time `json:"updatedAt"`
 }
 
 type LoginRequest struct {

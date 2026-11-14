@@ -55,6 +55,14 @@ func (r *memUserRepo) Create(u *model.User) error {
 	return nil
 }
 func (r *memUserRepo) Update(*model.User) error { return nil }
+func (r *memUserRepo) BumpTokenVersion(id uint) error {
+	u, err := r.FindByID(id)
+	if err != nil {
+		return err
+	}
+	u.TokenVersion++
+	return nil
+}
 
 type stubWA struct{}
 
@@ -75,12 +83,15 @@ func newGoogleRouter(google service.GoogleVerifier) (*gin.Engine, *memUserRepo) 
 	gin.SetMode(gin.TestMode)
 	cfg := &config.Config{JWTSecret: "0123456789abcdef0123456789abcdef", JWTExpirationHours: 1}
 	repo := &memUserRepo{}
-	h := NewAuthHandler(service.NewAuthService(repo, cfg, stubWA{}, google), cfg)
+	svc := service.NewAuthService(repo, cfg, stubWA{}, google)
+	h := NewAuthHandler(svc, cfg)
 
 	r := gin.New()
 	r.POST("/api/v1/auth/google", h.GoogleLogin)
+	r.POST("/api/v1/auth/logout", h.Logout)
+	r.GET("/api/v1/auth/me", middleware.AuthMiddleware(cfg, svc.SessionValid), h.Me)
 	admin := r.Group("/api/v1/admin")
-	admin.Use(middleware.AuthMiddleware(cfg), middleware.RequireRole("admin"))
+	admin.Use(middleware.AuthMiddleware(cfg, svc.SessionValid), middleware.RequireRole("admin"))
 	admin.GET("/ping", func(c *gin.Context) { c.JSON(http.StatusOK, gin.H{"ok": true}) })
 	return r, repo
 }
@@ -162,5 +173,42 @@ func TestGoogleLoginFlowRejections(t *testing.T) {
 				t.Error("tidak boleh ada akun yang dibuat")
 			}
 		})
+	}
+}
+
+func TestLogoutRevokesSessionCookie(t *testing.T) {
+	r, _ := newGoogleRouter(stubGoogle{id: &service.GoogleIdentity{Sub: "g-3", Email: "ani@example.com", Name: "Ani"}})
+	login := postGoogle(r, `{"idToken":"x"}`)
+	var session *http.Cookie
+	for _, ck := range login.Result().Cookies() {
+		if ck.Name == middleware.SessionCookie {
+			session = ck
+		}
+	}
+	if session == nil {
+		t.Fatal("cookie sesi tidak ada")
+	}
+
+	me := func() int {
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/auth/me", nil)
+		req.AddCookie(session)
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, req)
+		return w.Code
+	}
+	if got := me(); got != http.StatusOK {
+		t.Fatalf("me sebelum logout = %d", got)
+	}
+
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/logout", nil)
+	req.AddCookie(session)
+	req.Header.Set(middleware.CSRFHeader, "XMLHttpRequest")
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+	if w.Code != http.StatusOK {
+		t.Fatalf("logout = %d", w.Code)
+	}
+	if got := me(); got != http.StatusUnauthorized {
+		t.Errorf("cookie lama setelah logout = %d, harus 401 (token tercuri tidak boleh tetap berlaku)", got)
 	}
 }

@@ -2,6 +2,7 @@ package handler
 
 import (
 	"errors"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -149,8 +150,17 @@ func (h *AuthHandler) GetMe(c *gin.Context) {
 	})
 }
 
-// 7. Logout: hapus cookie sesi.
+// 7. Logout: cabut semua sesi akun (token_version naik) dan hapus cookie.
 func (h *AuthHandler) Logout(c *gin.Context) {
+	if cookie, err := c.Cookie(middleware.SessionCookie); err == nil {
+		if claims, err := h.authService.VerifyToken(cookie); err == nil {
+			if sub, ok := (*claims)["sub"].(float64); ok {
+				if err := h.authService.Logout(uint(sub)); err != nil {
+					slog.Error("gagal mencabut sesi", "err", err, "user_id", uint(sub))
+				}
+			}
+		}
+	}
 	middleware.ClearSession(c, h.cfg)
 	c.JSON(http.StatusOK, gin.H{"message": "Anda sudah keluar"})
 }

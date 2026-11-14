@@ -115,7 +115,7 @@ func main() {
 		apiV1.POST("/auth/admin/request-otp", authLimit, authHandler.AdminRequestOTP)
 		apiV1.POST("/auth/admin/verify-otp", authLimit, authHandler.AdminVerifyOTP)
 		apiV1.POST("/auth/logout", authHandler.Logout)
-		apiV1.GET("/auth/me", middleware.AuthMiddleware(cfg), authHandler.Me)
+		apiV1.GET("/auth/me", middleware.AuthMiddleware(cfg, authService.SessionValid), authHandler.Me)
 
 		// === PRODUK (PUBLIC) ===
 		apiV1.GET("/products", productHandler.GetAllProducts)
@@ -146,7 +146,7 @@ func main() {
 		// === ADMIN ROUTES (PROTECTED DENGAN JWT & HAK AKSES ROLE ADMIN) ===
 		// ==========================================
 		admin := apiV1.Group("/admin")
-		admin.Use(middleware.AuthMiddleware(cfg), middleware.RequireRole("admin"))
+		admin.Use(middleware.AuthMiddleware(cfg, authService.SessionValid), middleware.RequireRole("admin"))
 		{
 			// Auth Profile
 			admin.GET("/auth/me", authHandler.GetMe)

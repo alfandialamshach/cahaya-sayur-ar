@@ -15,6 +15,8 @@ type UserRepository interface {
 	FindByUsernameOrEmail(identifier string) (*model.User, error)
 	Create(user *model.User) error
 	Update(user *model.User) error
+	// BumpTokenVersion mencabut semua sesi (JWT) milik user.
+	BumpTokenVersion(id uint) error
 }
 
 type userRepo struct {
@@ -23,6 +25,10 @@ type userRepo struct {
 
 func NewUserRepository(db *gorm.DB) UserRepository {
 	return &userRepo{db: db}
+}
+
+func (r *userRepo) BumpTokenVersion(id uint) error {
+	return affected(r.db.Model(&model.User{}).Where("id = ?", id).UpdateColumn("token_version", gorm.Expr("token_version + 1")))
 }
 
 func (r *userRepo) FindByUsername(username string) (*model.User, error) {
