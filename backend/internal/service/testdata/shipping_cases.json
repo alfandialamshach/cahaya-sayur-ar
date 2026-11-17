@@ -1,0 +1,17 @@
+{
+  "_catatan": "Sumber kebenaran bersama untuk aturan ongkir. Dibaca oleh tes Go (service/shipping_test.go) DAN tes frontend (src/utils/shipping.test.ts); ubah tarif di kode berarti ubah berkas ini, dan kedua tes memaksa kedua sisi tetap sama. Keranjang kosong (subtotal 0) sengaja tidak ada: server tidak pernah menerimanya.",
+  "zones": {
+    "wangon-kota": { "name": "Wangon Kota & Sekitarnya (0 - 5 km)", "baseFee": 10000 },
+    "jatilawang-purwojati": { "name": "Jatilawang / Purwojati (5 - 10 km)", "baseFee": 15000 },
+    "rawalo-lumbir": { "name": "Rawalo / Lumbir / Wangon Pinggiran (10 - 15 km)", "baseFee": 20000 },
+    "luar-area": { "name": "Ajibarang / Pekuncen / Luar Area (> 15 km)", "baseFee": 25000 }
+  },
+  "cases": [
+    { "zone": "wangon-kota", "subtotal": 49999, "baseFee": 10000, "subsidy": 0, "net": 10000 },
+    { "zone": "wangon-kota", "subtotal": 50000, "baseFee": 10000, "subsidy": 10000, "net": 0 },
+    { "zone": "jatilawang-purwojati", "subtotal": 60000, "baseFee": 15000, "subsidy": 10000, "net": 5000 },
+    { "zone": "rawalo-lumbir", "subtotal": 100000, "baseFee": 20000, "subsidy": 10000, "net": 10000 },
+    { "zone": "luar-area", "subtotal": 10000, "baseFee": 25000, "subsidy": 0, "net": 25000 },
+    { "zone": "luar-area", "subtotal": 80000, "baseFee": 25000, "subsidy": 10000, "net": 15000 }
+  ]
+}

@@ -96,9 +96,17 @@ func (s *orderService) CreateOrder(req model.CreateOrderRequest) (*model.Order, 
 		deductions []repository.StockDeduction
 		promoItems []model.PromoItemRequest
 	)
+	ids := make([]uint, 0, len(req.Items))
 	for _, it := range req.Items {
-		prod, err := s.prodRepo.FindByID(it.ProductID)
-		if err != nil || prod == nil {
+		ids = append(ids, it.ProductID)
+	}
+	products, err := s.prodRepo.FindByIDs(ids)
+	if err != nil {
+		return nil, fmt.Errorf("gagal membaca produk: %w", err)
+	}
+	for _, it := range req.Items {
+		prod := products[it.ProductID]
+		if prod == nil {
 			return nil, invalid("produk tidak ditemukan atau sudah tidak dijual")
 		}
 

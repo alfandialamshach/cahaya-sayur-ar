@@ -24,6 +24,7 @@ func TestValidatePromo(t *testing.T) {
 		want     float64
 	}{
 		{"persen semua produk", model.PromoCode{Code: "A", DiscountType: "percentage", DiscountValue: 10, IsActive: true, ApplicableScope: "all"}, 30000, true, 3000},
+		{"persen dibulatkan ke bawah (tanpa pecahan rupiah)", model.PromoCode{Code: "A", DiscountType: "percentage", DiscountValue: 15, IsActive: true, ApplicableScope: "all"}, 10333, true, 1549},
 		{"tetap dibatasi nilai belanja", model.PromoCode{Code: "A", DiscountType: "fixed", DiscountValue: 99999, IsActive: true, ApplicableScope: "all"}, 30000, true, 30000},
 		{"khusus kategori", model.PromoCode{Code: "A", DiscountType: "percentage", DiscountValue: 50, IsActive: true, ApplicableScope: "category", ApplicableCategory: "bumbu-dapur"}, 30000, true, 5000},
 		{"khusus produk", model.PromoCode{Code: "A", DiscountType: "percentage", DiscountValue: 10, IsActive: true, ApplicableScope: "product", ApplicableProductID: &pid}, 30000, true, 2000},

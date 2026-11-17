@@ -35,6 +35,8 @@ func writeError(c *gin.Context, msg string, err error) {
 	switch {
 	case errors.Is(err, repository.ErrNotFound):
 		c.JSON(http.StatusNotFound, gin.H{"error": "Data tidak ditemukan"})
+	case errors.Is(err, repository.ErrOrderFinal):
+		c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
 	case errors.As(err, &transition):
 		c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
 	default:

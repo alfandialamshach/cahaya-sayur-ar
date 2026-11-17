@@ -47,6 +47,16 @@ func (r *fakeProductRepo) FindByID(id uint) (*model.Product, error) {
 	return nil, errors.New("not found")
 }
 
+func (r *fakeProductRepo) FindByIDs(ids []uint) (map[uint]*model.Product, error) {
+	out := map[uint]*model.Product{}
+	for _, id := range ids {
+		if p, ok := r.products[id]; ok {
+			out[id] = p
+		}
+	}
+	return out, nil
+}
+
 type fakePromoRepo struct {
 	repository.PromoRepository
 	promos map[string]*model.PromoCode

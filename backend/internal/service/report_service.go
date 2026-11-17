@@ -2,6 +2,8 @@ package service
 
 import (
 	"fmt"
+	"log"
+	"sort"
 	"strings"
 	"time"
 
@@ -34,15 +36,17 @@ func (s *reportService) GetDailySummary(targetDate time.Time) (*model.DailySumma
 
 	var orders []model.Order
 	err = s.db.Preload("Items").
-		Where("created_at >= ? AND created_at < ?", startOfDay, endOfDay).
+		Where("created_at >= ? AND created_at < ? AND status <> ?", startOfDay, endOfDay, model.StatusDibatalkan).
 		Find(&orders).Error
 	if err != nil {
 		return nil, fmt.Errorf("gagal query orders harian: %w", err)
 	}
 
 	var hajatanOrders []model.HajatanOrder
-	_ = s.db.Where("created_at >= ? AND created_at < ?", startOfDay, endOfDay).
-		Find(&hajatanOrders).Error
+	if err := s.db.Where("created_at >= ? AND created_at < ?", startOfDay, endOfDay).
+		Find(&hajatanOrders).Error; err != nil {
+		log.Printf("[Report] gagal query hajatan harian: %v", err)
+	}
 
 	var totalRevenue float64 = 0
 	var cashPayment float64 = 0
@@ -91,11 +95,20 @@ func (s *reportService) GetDailySummary(targetDate time.Time) (*model.DailySumma
 	for _, stat := range productSalesMap {
 		topProducts = append(topProducts, *stat)
 	}
+	// Map tidak berurutan: urutkan menurut omzet (nama sebagai pemecah seri agar hasil stabil).
+	sort.Slice(topProducts, func(i, j int) bool {
+		if topProducts[i].Total != topProducts[j].Total {
+			return topProducts[i].Total > topProducts[j].Total
+		}
+		return topProducts[i].Name < topProducts[j].Name
+	})
 
 	// Low stock products (< 10)
 	var lowStockProducts []model.LowStockStat
 	var prods []model.Product
-	_ = s.db.Where("stock <= ?", 10).Order("stock ASC").Limit(10).Find(&prods).Error
+	if err := s.db.Where("stock <= ?", 10).Order("stock ASC").Limit(10).Find(&prods).Error; err != nil {
+		log.Printf("[Report] gagal query stok menipis: %v", err)
+	}
 	for _, p := range prods {
 		lowStockProducts = append(lowStockProducts, model.LowStockStat{
 			Name:  p.Name,
@@ -107,10 +120,12 @@ func (s *reportService) GetDailySummary(targetDate time.Time) (*model.DailySumma
 	// Tomorrow subuh/pagi deliveries
 	var tomorrowDeliveries []model.DeliveryNoticeStat
 	var activeOrders []model.Order
-	_ = s.db.Where("status IN ?", []string{"PENDING", "DIPROSES"}).
+	if err := s.db.Where("status IN ?", []string{"PENDING", "DIPROSES"}).
 		Order("created_at ASC").
 		Limit(8).
-		Find(&activeOrders).Error
+		Find(&activeOrders).Error; err != nil {
+		log.Printf("[Report] gagal query pesanan aktif: %v", err)
+	}
 
 	for _, ao := range activeOrders {
 		tomorrowDeliveries = append(tomorrowDeliveries, model.DeliveryNoticeStat{
@@ -196,7 +211,7 @@ func (s *reportService) BuildWhatsAppSummaryMessage(summary *model.DailySummary)
 	}
 
 	if len(summary.TomorrowDeliveries) > 0 {
-		sb.WriteString("🚚 *DAFTAR PENGIRIMAN SUBUH/BESOK SIAP PACKING:*\n")
+		sb.WriteString("🚚 *PESANAN BELUM SELESAI (8 TERLAMA, SIAP PACKING):*\n")
 		for i, d := range summary.TomorrowDeliveries {
 			sb.WriteString(fmt.Sprintf("%d. [%s] %s (%s) — Bayar: %s\n", i+1, d.OrderID, d.CustomerName, d.Address, strings.ToUpper(d.Payment)))
 		}

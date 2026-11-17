@@ -103,6 +103,7 @@ func (h *AuthHandler) AdminRequestOTP(c *gin.Context) {
 		return
 	}
 
+	req.ClientIP = c.ClientIP()
 	message, err := h.authService.RequestAdminOTP(req)
 	if err != nil {
 		c.JSON(authErrorStatus(err), gin.H{"error": err.Error()})

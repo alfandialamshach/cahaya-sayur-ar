@@ -3,6 +3,7 @@ package service
 import (
 	"errors"
 	"fmt"
+	"math"
 	"strings"
 
 	"cahaya-sayur-backend/internal/model"
@@ -99,7 +100,7 @@ func (s *promoService) ValidatePromo(req model.PromoValidateRequest) (*model.Pro
 
 	var discountAmount float64
 	if promo.DiscountType == "percentage" {
-		discountAmount = (eligibleAmount * promo.DiscountValue) / 100
+		discountAmount = math.Floor((eligibleAmount * promo.DiscountValue) / 100) // rupiah bulat, tanpa pecahan
 	} else { // "fixed"
 		discountAmount = promo.DiscountValue
 		if discountAmount > eligibleAmount {

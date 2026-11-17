@@ -1,6 +1,9 @@
 package repository
 
 import (
+	"cmp"
+	"slices"
+
 	"cahaya-sayur-backend/internal/model"
 
 	"gorm.io/gorm"
@@ -46,7 +49,7 @@ func NewOrderRepository(db *gorm.DB) OrderRepository {
 
 func (r *orderRepo) FindAllOrders(status string, search string) ([]model.Order, error) {
 	var orders []model.Order
-	query := r.db.Preload("Items").Order("created_at DESC")
+	query := r.db.Preload("Items").Order("created_at DESC").Limit(maxAdminOrders)
 
 	if status != "" && status != "ALL" {
 		query = query.Where("status = ?", status)
@@ -60,6 +63,10 @@ func (r *orderRepo) FindAllOrders(status string, search string) ([]model.Order, 
 	err := query.Find(&orders).Error
 	return orders, err
 }
+
+// maxAdminOrders membatasi daftar pesanan admin (terbaru dulu) agar respons tidak tumbuh tanpa batas.
+// shortcut: batas tetap tanpa halaman berikutnya; tambah paginasi bila pesanan melewati ini.
+const maxAdminOrders = 500
 
 // maxOrdersPerUser membatasi riwayat yang dikembalikan agar respons tetap kecil.
 const maxOrdersPerUser = 100
@@ -145,6 +152,9 @@ func (r *orderRepo) DeleteOrder(id string) error {
 		if err != nil {
 			return err
 		}
+		if order.Status == model.StatusSelesai {
+			return ErrOrderFinal
+		}
 		if order.Status == model.StatusPending || order.Status == model.StatusDiproses {
 			if err := restock(tx, id); err != nil {
 				return err
@@ -160,7 +170,7 @@ func (r *orderRepo) CreateHajatanOrder(hajatan *model.HajatanOrder) error {
 
 func (r *orderRepo) FindAllHajatanOrders(status string, search string) ([]model.HajatanOrder, error) {
 	var orders []model.HajatanOrder
-	query := r.db.Order("created_at DESC")
+	query := r.db.Order("created_at DESC").Limit(maxAdminOrders)
 
 	if status != "" && status != "ALL" {
 		query = query.Where("status = ?", status)
@@ -212,6 +222,7 @@ func (r *orderRepo) GetCustomerStats() ([]CustomerStat, error) {
 			SUM(grand_total) as total_spent,
 			TO_CHAR(MAX(created_at), 'DD Mon YYYY, HH24:MI') as last_order_at
 		FROM orders
+		WHERE status <> 'DIBATALKAN'
 		GROUP BY full_name, whats_app
 		ORDER BY total_spent DESC, total_orders DESC
 	`
@@ -240,8 +251,25 @@ func (e *InsufficientStockError) Error() string {
 	return "stok " + e.Name + " tidak mencukupi"
 }
 
+// sortedDeductions mengembalikan salinan terurut menurut (ProductID, VariantID); tanpa varian lebih dulu.
+func sortedDeductions(in []StockDeduction) []StockDeduction {
+	out := slices.Clone(in)
+	variant := func(d StockDeduction) string {
+		if d.VariantID == nil {
+			return ""
+		}
+		return *d.VariantID
+	}
+	slices.SortFunc(out, func(a, b StockDeduction) int {
+		return cmp.Or(cmp.Compare(a.ProductID, b.ProductID), cmp.Compare(variant(a), variant(b)))
+	})
+	return out
+}
+
 // CreateOrderWithStock mengurangi stok secara atomik lalu menyimpan pesanan dalam satu transaksi.
 func (r *orderRepo) CreateOrderWithStock(order *model.Order, deductions []StockDeduction) error {
+	// Urutan kunci baris harus sama di semua transaksi; keranjang berbeda urutan bisa saling menunggu (deadlock).
+	deductions = sortedDeductions(deductions)
 	return r.db.Transaction(func(tx *gorm.DB) error {
 		for _, d := range deductions {
 			var res *gorm.DB

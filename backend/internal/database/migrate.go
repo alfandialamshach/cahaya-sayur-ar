@@ -71,6 +71,30 @@ var migrations = []migration{
 			return nil
 		},
 	},
+	{
+		// Catatan audit aksi tulis admin (siapa, apa, terhadap apa, dari IP mana, hasilnya).
+		ID: "0005_admin_audit_logs",
+		Up: func(tx *gorm.DB) error {
+			for _, stmt := range []string{
+				`CREATE TABLE IF NOT EXISTS admin_audit_logs (
+					id         bigserial PRIMARY KEY,
+					created_at timestamptz NOT NULL DEFAULT now(),
+					actor      varchar(100) NOT NULL DEFAULT '',
+					action     varchar(200) NOT NULL,
+					target     varchar(100) NOT NULL DEFAULT '',
+					detail     varchar(200) NOT NULL DEFAULT '',
+					ip         varchar(64)  NOT NULL DEFAULT '',
+					status     integer      NOT NULL
+				)`,
+				"CREATE INDEX IF NOT EXISTS idx_admin_audit_logs_created_at ON admin_audit_logs (created_at)",
+			} {
+				if err := tx.Exec(stmt).Error; err != nil {
+					return err
+				}
+			}
+			return nil
+		},
+	},
 }
 
 type schemaMigration struct {

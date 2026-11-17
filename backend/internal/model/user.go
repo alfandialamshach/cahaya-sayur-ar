@@ -45,6 +45,8 @@ type GoogleAuthRequest struct {
 type AdminOTPRequest struct {
 	Phone string `json:"phone" binding:"required"`
 	PIN   string `json:"pin" binding:"required"`
+	// ClientIP diisi handler (bukan dari body): kegagalan PIN dihitung per IP + nomor.
+	ClientIP string `json:"-"`
 }
 
 type AdminVerifyOTPRequest struct {

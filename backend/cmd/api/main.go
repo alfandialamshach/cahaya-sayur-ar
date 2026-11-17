@@ -10,6 +10,7 @@ import (
 	"cahaya-sayur-backend/internal/database"
 	"cahaya-sayur-backend/internal/handler"
 	"cahaya-sayur-backend/internal/middleware"
+	"cahaya-sayur-backend/internal/model"
 	"cahaya-sayur-backend/internal/repository"
 	"cahaya-sayur-backend/internal/scheduler"
 	"cahaya-sayur-backend/internal/service"
@@ -37,6 +38,7 @@ func main() {
 	partnerRepo := repository.NewPartnerRepository(db)
 	settingRepo := repository.NewSettingRepository(db)
 	categoryRepo := repository.NewCategoryRepository(db)
+	auditRepo := repository.NewAuditRepository(db)
 
 	// 4. Inisialisasi Services
 	waService := service.NewWAService(cfg.WAGatewayURL, cfg.WAGatewayToken)
@@ -61,6 +63,7 @@ func main() {
 	settingHandler := handler.NewSettingHandler(settingService)
 	categoryHandler := handler.NewCategoryHandler(categoryRepo)
 	reportHandler := handler.NewReportHandler(reportService, waService, cfg.OwnerWANumber)
+	auditHandler := handler.NewAuditHandler(auditRepo)
 
 	// 6. Router Setup
 	r := gin.New()
@@ -137,7 +140,7 @@ func main() {
 
 		// === PROMOS (PUBLIC) ===
 		apiV1.GET("/promos", promoHandler.GetAllPromos)
-		apiV1.POST("/promos/validate", promoHandler.ValidatePromo)
+		apiV1.POST("/promos/validate", middleware.RateLimit(30, time.Minute), promoHandler.ValidatePromo) // cegah menebak kode
 
 		// === MITRA / PARTNERS (PUBLIC) ===
 		apiV1.GET("/partners", partnerHandler.GetAllPartners)
@@ -149,7 +152,15 @@ func main() {
 		// === ADMIN ROUTES (PROTECTED DENGAN JWT & HAK AKSES ROLE ADMIN) ===
 		// ==========================================
 		admin := apiV1.Group("/admin")
-		admin.Use(middleware.AuthMiddleware(cfg, authService.SessionValid), middleware.RequireRole("admin"))
+		admin.Use(
+			middleware.AuthMiddleware(cfg, authService.SessionValid),
+			middleware.RequireRole("admin"),
+			middleware.AuditLog(func(e model.AuditLog) { // catatan gagal tersimpan tidak boleh menggagalkan aksi admin
+				if err := auditRepo.Create(&e); err != nil {
+					log.Printf("[Audit] gagal menyimpan catatan %q: %v", e.Action, err)
+				}
+			}),
+		)
 		{
 			// Auth Profile
 			admin.GET("/auth/me", authHandler.GetMe)
@@ -189,6 +200,9 @@ func main() {
 			// Laporan Harian & WhatsApp Tutup Buku (Otomatis & Manual)
 			admin.GET("/reports/daily-summary", reportHandler.GetDailySummary)
 			admin.POST("/reports/send-wa", reportHandler.SendReportWA)
+
+			// Catatan audit aksi admin
+			admin.GET("/audit-logs", auditHandler.List)
 		}
 	}
 

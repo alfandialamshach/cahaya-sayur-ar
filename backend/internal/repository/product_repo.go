@@ -10,6 +10,8 @@ type ProductRepository interface {
 	FindAll(search string, category string, sort string) ([]model.Product, error)
 	FindBySlug(slug string) (*model.Product, error)
 	FindByID(id uint) (*model.Product, error)
+	// FindByIDs mengambil banyak produk (beserta varian) sekaligus, dikunci menurut ID; ID yang tidak ada dilewati.
+	FindByIDs(ids []uint) (map[uint]*model.Product, error)
 	Create(product *model.Product) error
 	Update(product *model.Product) error
 	Delete(id uint) error
@@ -68,6 +70,18 @@ func (r *productRepo) FindByID(id uint) (*model.Product, error) {
 		return nil, err
 	}
 	return &product, nil
+}
+
+func (r *productRepo) FindByIDs(ids []uint) (map[uint]*model.Product, error) {
+	var products []model.Product
+	if err := r.db.Preload("Variants").Where("id IN ?", ids).Find(&products).Error; err != nil {
+		return nil, err
+	}
+	out := make(map[uint]*model.Product, len(products))
+	for i := range products {
+		out[products[i].ID] = &products[i]
+	}
+	return out, nil
 }
 
 func (r *productRepo) Create(product *model.Product) error {

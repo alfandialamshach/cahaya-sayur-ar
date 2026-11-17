@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -11,6 +12,9 @@ import (
 
 // ErrNotFound dikembalikan bila data yang dituju tidak ada (handler memetakannya ke 404).
 var ErrNotFound = gorm.ErrRecordNotFound
+
+// ErrOrderFinal: pesanan SELESAI adalah arsip keuangan dan tidak boleh dihapus (handler memetakannya ke 409).
+var ErrOrderFinal = errors.New("pesanan yang sudah SELESAI tidak boleh dihapus")
 
 // InvalidTransitionError: perpindahan status pesanan tidak diizinkan (handler memetakannya ke 409).
 type InvalidTransitionError struct{ From, To model.OrderStatus }

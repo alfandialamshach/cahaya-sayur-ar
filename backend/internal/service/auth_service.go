@@ -44,7 +44,6 @@ const (
 
 	// Sesi pembeli 7 hari.
 	CustomerSessionTTL = 7 * 24 * time.Hour
-	customerSessionTTL = CustomerSessionTTL
 	sessionCacheTTL    = 30 * time.Second // versi token dicek ke DB paling sering tiap 30 detik per user
 )
 
@@ -59,6 +58,15 @@ type otpItem struct {
 	fails     int
 }
 
+// pinFail menghitung PIN salah dalam satu jendela waktu; kedaluwarsa agar memori tidak bisa dipenuhi penyerang.
+type pinFail struct {
+	count   int
+	expires time.Time
+}
+
+// dummyHash dipakai agar login akun yang tidak ada tetap memakan waktu bcrypt (anti enumerasi akun lewat waktu respons).
+var dummyHash, _ = bcrypt.GenerateFromPassword([]byte("bukan-kata-sandi-siapa-pun"), bcrypt.DefaultCost)
+
 type authService struct {
 	userRepo  repository.UserRepository
 	cfg       *config.Config
@@ -72,7 +80,7 @@ type authService struct {
 	otpStore    map[string]otpItem
 	lockedUntil map[string]time.Time
 	lastRequest map[string]time.Time
-	pinFails    map[string]int
+	pinFails    map[string]pinFail // kunci: IP + "|" + nomor
 
 	sessMu   sync.Mutex
 	sessions map[uint]sessionEntry
@@ -93,7 +101,7 @@ func NewAuthService(userRepo repository.UserRepository, cfg *config.Config, waSe
 		otpStore:    make(map[string]otpItem),
 		lockedUntil: make(map[string]time.Time),
 		lastRequest: make(map[string]time.Time),
-		pinFails:    make(map[string]int),
+		pinFails:    make(map[string]pinFail),
 		sessions:    make(map[uint]sessionEntry),
 	}
 }
@@ -103,6 +111,8 @@ func (s *authService) Login(req model.LoginRequest) (*model.LoginResponse, error
 	identifier := strings.TrimSpace(req.Username)
 	user, err := s.userRepo.FindByUsernameOrEmail(identifier)
 	if err != nil {
+		// Tetap hitung bcrypt: tanpa ini akun yang tidak ada dijawab ~30x lebih cepat dan terbaca dari waktu respons.
+		_ = bcrypt.CompareHashAndPassword(dummyHash, []byte(req.Password))
 		return nil, errors.New("email atau kata sandi tidak sesuai")
 	}
 
@@ -115,7 +125,7 @@ func (s *authService) Login(req model.LoginRequest) (*model.LoginResponse, error
 		return nil, errors.New("email atau kata sandi tidak sesuai")
 	}
 
-	tokenString, err := s.signSession(user, customerSessionTTL, "")
+	tokenString, err := s.signSession(user, CustomerSessionTTL, "")
 	if err != nil {
 		return nil, errors.New("gagal membuat token login")
 	}
@@ -163,7 +173,7 @@ func (s *authService) Register(req model.RegisterRequest) (*model.AuthResponse, 
 		return nil, errors.New("gagal mendaftarkan akun baru")
 	}
 
-	tokenString, err := s.signSession(&newUser, customerSessionTTL, "")
+	tokenString, err := s.signSession(&newUser, CustomerSessionTTL, "")
 	if err != nil {
 		return nil, errors.New("gagal membuat token sesi akun")
 	}
@@ -219,7 +229,7 @@ func (s *authService) GoogleAuth(ctx context.Context, req model.GoogleAuthReques
 		user = &newUser
 	}
 
-	tokenString, err := s.signSession(user, customerSessionTTL, "")
+	tokenString, err := s.signSession(user, CustomerSessionTTL, "")
 	if err != nil {
 		return nil, errors.New("gagal membuat token sesi akun")
 	}
@@ -257,32 +267,68 @@ func (s *authService) isLocked(number string) bool {
 func (s *authService) lockNumber(number string) {
 	s.lockedUntil[number] = s.now().Add(otpLockDuration)
 	delete(s.otpStore, number)
-	delete(s.pinFails, number)
+}
+
+// maxTrackedPinFails membatasi jumlah kunci yang dilacak; di atas ini permintaan baru ditolak.
+const maxTrackedPinFails = 20000
+
+// recordPinFail mencatat satu PIN salah untuk kunci (IP + nomor) dan mengunci kunci itu setelah otpMaxFails.
+// Berlaku sama untuk SEMUA nomor (admin atau bukan), jadi respons tidak membedakan nomor admin.
+// Pemanggil memegang otpMutex.
+func (s *authService) recordPinFail(key string) error {
+	now := s.now()
+	if len(s.pinFails)+len(s.lockedUntil) >= maxTrackedPinFails {
+		for k, f := range s.pinFails {
+			if now.After(f.expires) {
+				delete(s.pinFails, k)
+			}
+		}
+		for k, until := range s.lockedUntil {
+			if now.After(until) {
+				delete(s.lockedUntil, k)
+			}
+		}
+		if len(s.pinFails)+len(s.lockedUntil) >= maxTrackedPinFails {
+			return ErrTooManyAttempts
+		}
+	}
+	f := s.pinFails[key]
+	if now.After(f.expires) {
+		f = pinFail{}
+	}
+	f.count++
+	f.expires = now.Add(otpLockDuration)
+	if f.count >= otpMaxFails {
+		s.lockedUntil[key] = now.Add(otpLockDuration)
+		delete(s.pinFails, key)
+		return nil
+	}
+	s.pinFails[key] = f
+	return nil
 }
 
 // 4. Request OTP Telepon untuk Admin. Kode hanya dikirim lewat WhatsApp, tidak dikembalikan ke pemanggil.
 func (s *authService) RequestAdminOTP(req model.AdminOTPRequest) (string, error) {
 	number := phone.Normalize(req.Phone)
+	// Kunci kegagalan per IP + nomor: penyerang hanya mengunci dirinya sendiri, bukan admin yang sah dari IP lain.
+	failKey := req.ClientIP + "|" + number
 
 	s.otpMutex.Lock()
 	defer s.otpMutex.Unlock()
 
-	if s.isLocked(number) {
+	if s.isLocked(number) || s.isLocked(failKey) {
 		return "", ErrTooManyAttempts
 	}
 
 	allowed := s.isAllowedAdminPhone(number)
 	pinOK := subtle.ConstantTimeCompare([]byte(strings.TrimSpace(req.PIN)), []byte(s.cfg.AdminOTPPin)) == 1
 	if !allowed || !pinOK {
-		if allowed {
-			s.pinFails[number]++
-			if s.pinFails[number] >= otpMaxFails {
-				s.lockNumber(number)
-			}
+		if err := s.recordPinFail(failKey); err != nil {
+			return "", err
 		}
 		return "", errAdminInvalid
 	}
-	delete(s.pinFails, number)
+	delete(s.pinFails, failKey)
 
 	if last, ok := s.lastRequest[number]; ok && s.now().Sub(last) < otpResendWait {
 		return "", errors.New("tunggu 1 menit sebelum meminta kode baru")

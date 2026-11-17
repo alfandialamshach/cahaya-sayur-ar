@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 
+	"cahaya-sayur-backend/internal/middleware"
 	"cahaya-sayur-backend/internal/model"
 	"cahaya-sayur-backend/internal/service"
 
@@ -121,6 +122,7 @@ func (h *OrderHandler) UpdateOrderStatus(c *gin.Context) {
 		return
 	}
 
+	c.Set(middleware.AuditDetailKey, "status="+string(req.Status))
 	if err := h.orderService.UpdateOrderStatus(id, req.Status); err != nil {
 		writeError(c, "Gagal update status", err)
 		return
@@ -169,6 +171,7 @@ func (h *OrderHandler) UpdateHajatanOrderStatus(c *gin.Context) {
 		return
 	}
 
+	c.Set(middleware.AuditDetailKey, "status="+string(req.Status))
 	if err := h.orderService.UpdateHajatanOrderStatus(id, req.Status); err != nil {
 		writeError(c, "Gagal update status hajatan", err)
 		return

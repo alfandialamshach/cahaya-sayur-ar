@@ -195,12 +195,19 @@ func TestDeleteActiveOrderRestocksAndMissingIs404(t *testing.T) {
 		t.Errorf("hapus ulang = %d, want 404", code)
 	}
 
-	// Pesanan selesai dihapus: stok tidak boleh bertambah (barang sudah terkirim).
+	// Pesanan SELESAI adalah arsip keuangan: tidak boleh dihapus, stok tidak berubah, pesanan tetap ada.
 	id2 := s.placeOrder(t, p.ID, nil, 4)
 	s.setStatus(id2, "SELESAI")
-	s.do("DELETE", "/admin/orders/"+id2, nil)
+	if code, body := s.do("DELETE", "/admin/orders/"+id2, nil); code != http.StatusConflict {
+		t.Errorf("hapus pesanan SELESAI = %d (%v), want 409", code, body)
+	}
 	if got := s.stock(p.ID); got != 6 {
-		t.Errorf("stok setelah hapus pesanan SELESAI = %d, want 6", got)
+		t.Errorf("stok setelah percobaan hapus pesanan SELESAI = %d, want 6", got)
+	}
+	var left int64
+	s.db.Model(&model.Order{}).Where("id = ?", id2).Count(&left)
+	if left != 1 {
+		t.Error("pesanan SELESAI harus tetap ada setelah percobaan hapus")
 	}
 }
 
