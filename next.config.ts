@@ -3,8 +3,10 @@ import type { NextConfig } from "next";
 const isDev = process.env.NODE_ENV !== "production";
 const apiOrigin = new URL(process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1").origin;
 
-// shortcut: 'unsafe-inline' pada script/style karena Next menyisipkan skrip hidrasi inline;
-// ganti ke CSP berbasis nonce (middleware + render dinamis) bila ingin menutupnya.
+// shortcut: 'unsafe-inline' pada script/style karena Next menyisipkan skrip hidrasi inline.
+// Dicoba (2026-11): experimental.sri + script-src 'self' => 18 pelanggaran CSP, situs kosong (SRI hanya menandai
+// file skrip, bukan yang inline). Jalan keluar yang valid hanya CSP bernonce (proxy.ts) dan itu memaksa SEMUA halaman
+// dirender dinamis (lebih berat untuk VPS 2 vCPU); ambil bila ada kewajiban kepatuhan atau ditemukan sink XSS.
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client${isDev ? " 'unsafe-eval'" : ""}`,

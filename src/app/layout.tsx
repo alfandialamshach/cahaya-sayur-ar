@@ -3,7 +3,9 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import Navbar from '@/src/components/Navbar';
 import Footer from '@/src/components/Footer';
+import HideOnAdmin from '@/src/components/HideOnAdmin';
 import Toast from '@/src/components/Toast';
+import ConfirmHost from '@/src/components/ConfirmHost';
 import DataBootstrap from '@/src/components/DataBootstrap';
 
 const geistSans = Geist({
@@ -42,10 +44,15 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-slate-50 text-slate-900 font-sans">
         <DataBootstrap />
-        <Navbar />
+        <HideOnAdmin>
+          <Navbar />
+        </HideOnAdmin>
         <main className="flex-1">{children}</main>
-        <Footer />
+        <HideOnAdmin>
+          <Footer />
+        </HideOnAdmin>
         <Toast />
+        <ConfirmHost />
       </body>
     </html>
   );

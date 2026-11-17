@@ -9,6 +9,7 @@ import { fetchMyOrders } from '@/src/services/api';
 import { useHydrated } from '@/src/hooks/useHydrated';
 import GoogleAuthModal from '@/src/components/GoogleAuthModal';
 import InvoiceModal, { InvoiceData } from '@/src/components/InvoiceModal';
+import { storeWhatsappUrl } from '@/src/utils/contact';
 import { 
   Package, 
   Clock, 
@@ -317,9 +318,9 @@ export default function PesananSayaPage() {
                             </button>
 
                             <a
-                              href={`https://wa.me/6281329990699?text=${encodeURIComponent(
+                              href={storeWhatsappUrl(
                                 `Halo Admin Cahaya Sayur AR, saya ingin menanyakan pesanan dengan nomor ${order.id}. Terima kasih!`
-                              )}`}
+                              )}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors flex items-center gap-1.5 shadow-sm"

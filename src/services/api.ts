@@ -1,9 +1,8 @@
 import { Product, CategoryInfo } from '@/src/types/product';
-import type { Partner } from '@/src/store/partnerStore';
-import type { PromoCode, PromoValidationResult } from '@/src/store/promoStore';
+import type { Partner } from '@/src/types/partner';
+import type { PromoCode, PromoValidationResult } from '@/src/types/promo';
 import type { OrderRecord } from '@/src/types/order';
-import { InvoiceData } from '@/src/components/InvoiceModal';
-import { HajatanInvoiceData } from '@/src/components/HajatanInvoiceModal';
+import type { InvoiceData, HajatanInvoiceData } from '@/src/types/invoice';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1';
 
@@ -407,11 +406,18 @@ export async function fetchMyOrders(): Promise<OrderRecord[]> {
   ]);
 }
 
+/** Lempar Error berisi pesan server bila respons gagal (mis. 409 perpindahan status tidak diizinkan). */
+async function throwIfNotOk(res: Response, fallback: string): Promise<void> {
+  if (res.ok) return;
+  const err = await res.json().catch(() => ({}));
+  throw new Error(err.error || fallback);
+}
+
 export async function adminUpdateOrderStatus(
   id: string,
   type: 'checkout' | 'hajatan',
   status: OrderRecord['status']
-): Promise<boolean> {
+): Promise<void> {
   const url =
     type === 'hajatan'
       ? `${API_BASE_URL}/admin/orders/hajatan/${id}/status`
@@ -425,13 +431,13 @@ export async function adminUpdateOrderStatus(
     body: JSON.stringify({ status }),
   });
 
-  return res.ok;
+  await throwIfNotOk(res, 'Gagal mengubah status pesanan');
 }
 
 export async function adminDeleteOrder(
   id: string,
   type: 'checkout' | 'hajatan'
-): Promise<boolean> {
+): Promise<void> {
   const url =
     type === 'hajatan'
       ? `${API_BASE_URL}/admin/orders/hajatan/${id}`
@@ -441,7 +447,7 @@ export async function adminDeleteOrder(
     method: 'DELETE',
   });
 
-  return res.ok;
+  await throwIfNotOk(res, 'Gagal menghapus pesanan');
 }
 
 export async function adminCreateProduct(product: Partial<Product>): Promise<Product | null> {

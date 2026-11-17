@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useToastStore } from '@/src/store/toastStore';
 import { Plus, Edit3, Trash2, Check, X, Handshake } from 'lucide-react';
 import { usePartnerStore, Partner } from '@/src/store/partnerStore';
+import { askConfirm } from '@/src/store/confirmStore';
 
 export default function PartnersTab() {
   const showToast = useToastStore((state) => state.showToast);
@@ -110,7 +111,7 @@ export default function PartnersTab() {
                 </button>
                 <button
                   onClick={async () => {
-                    if (confirm(`Hapus mitra "${partner.name}"?`) && (await deletePartner(partner.id))) {
+                    if ((await askConfirm(`Hapus mitra "${partner.name}"?`, { confirmLabel: 'Ya, hapus' })) && (await deletePartner(partner.id))) {
                       showToast(`Mitra "${partner.name}" dihapus.`, 'info');
                     }
                   }}

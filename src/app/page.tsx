@@ -17,6 +17,7 @@ import {
 
 import PromoSection from '@/src/components/PromoSection';
 import PartnerSection from '@/src/components/PartnerSection';
+import { storeWhatsappUrl } from '@/src/utils/contact';
 
 export default async function HomePage() {
   const [products, categories] = await Promise.all([getProducts(), getCategories()]);
@@ -314,7 +315,7 @@ export default async function HomePage() {
                 <span>Mulai Belanja Sekarang</span>
               </Button>
             </Link>
-            <a href="https://wa.me/6281329990699" target="_blank" rel="noopener noreferrer">
+            <a href={storeWhatsappUrl()} target="_blank" rel="noopener noreferrer">
               <Button variant="outline" size="lg" className="px-8 font-bold">
                 <span>Tanya CS (WhatsApp)</span>
               </Button>

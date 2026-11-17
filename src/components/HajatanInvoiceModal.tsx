@@ -2,20 +2,10 @@
 
 import Image from 'next/image';
 import { Printer, X, PhoneCall, FileText, Download } from 'lucide-react';
+import type { HajatanInvoiceData } from '@/src/types/invoice';
+import { storeWhatsappUrl } from '@/src/utils/contact';
 
-export interface HajatanInvoiceData {
-  requestId: string;
-  date: string;
-  fullName: string;
-  whatsapp: string;
-  eventType: string;
-  eventDate: string;
-  eventTime: string;
-  budget?: string;
-  address?: string;
-  requestDetails: string;
-  notes?: string;
-}
+export type { HajatanInvoiceData };
 
 interface HajatanInvoiceModalProps {
   isOpen: boolean;
@@ -54,7 +44,7 @@ export default function HajatanInvoiceModal({ isOpen, onClose, data }: HajatanIn
     );
   };
 
-  const waUrl = `https://wa.me/6281329990699?text=${encodeURIComponent(constructWaText())}`;
+  const waUrl = storeWhatsappUrl(constructWaText());
 
   // Parse request text into lines for nice table rendering
   const requestLines = data.requestDetails

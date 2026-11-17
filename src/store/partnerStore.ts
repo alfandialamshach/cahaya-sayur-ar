@@ -6,14 +6,9 @@ import {
   adminUpdatePartner,
   adminDeletePartner,
 } from '@/src/services/api';
+import type { Partner } from '@/src/types/partner';
 
-export interface Partner {
-  id: number;
-  name: string;
-  category: 'Pemasok / Supplier' | 'Warung & Resto' | 'Catering & Hajatan';
-  description?: string;
-  logoUrl?: string;
-}
+export type { Partner };
 
 interface PartnerStoreState {
   partners: Partner[];

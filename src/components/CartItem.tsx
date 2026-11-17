@@ -71,7 +71,7 @@ export default function CartItem({ item }: CartItemProps) {
           <div className="pt-1.5">
             <input
               type="text"
-              placeholder="Catatan request sayur (misal: minta yg masih muda / daun segar)..."
+              placeholder="Catatan (mis. minta yang masih muda)"
               value={item.note || ''}
               onChange={(e) => updateItemNote(product.id, variantId, e.target.value)}
               className="w-full text-xs px-2.5 py-1 bg-slate-50/80 hover:bg-slate-50 border border-slate-200/80 focus:border-emerald-500 rounded-lg text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:bg-white transition-all"

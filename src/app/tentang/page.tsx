@@ -4,6 +4,7 @@ import { Metadata } from 'next';
 import Button from '@/src/components/Button';
 import PartnerSection from '@/src/components/PartnerSection';
 import { Leaf, Heart, Truck, ArrowRight, Smile, MapPin, Check } from 'lucide-react';
+import { storeWhatsappUrl } from '@/src/utils/contact';
 
 export const metadata: Metadata = {
   title: 'Tentang Kami — Cahaya Sayur AR Wangon',
@@ -146,7 +147,7 @@ export default function AboutPage() {
               <ArrowRight className="w-5 h-5" />
             </Button>
           </Link>
-          <a href="https://wa.me/6281329990699" target="_blank" rel="noopener noreferrer">
+          <a href={storeWhatsappUrl()} target="_blank" rel="noopener noreferrer">
             <Button variant="outline" size="lg" className="!border-emerald-400 !text-emerald-100 hover:bg-emerald-800/60 px-8">
               <span>Tanya via WhatsApp</span>
             </Button>

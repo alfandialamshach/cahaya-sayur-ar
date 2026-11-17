@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { Product } from '@/src/types/product';
 import { useToastStore } from '@/src/store/toastStore';
@@ -19,6 +19,9 @@ import CustomersTab from './_components/CustomersTab';
 import PartnersTab from './_components/PartnersTab';
 import ReportsTab from './_components/ReportsTab';
 import { buildCustomers } from './_components/customers';
+import { useIdleLogout } from '@/src/hooks/useIdleLogout';
+
+const ADMIN_IDLE_MS = 30 * 60 * 1000; // sesi admin berakhir setelah 30 menit tanpa aktivitas
 
 export default function AdminPage() {
   const showToast = useToastStore((state) => state.showToast);
@@ -52,23 +55,59 @@ export default function AdminPage() {
     }
   }, [showToast]);
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      fetchProducts();
+  // ID pesanan yang sudah pernah dilihat; null = belum pernah memuat (muatan pertama tidak memicu notifikasi).
+  const seenOrderIds = useRef<Set<string> | null>(null);
 
-      // Sinkronisasi pesanan dari PostgreSQL Go backend
-      adminFetchOrders()
-        .then((backendOrders) => setOrders(backendOrders || []))
-        .catch(() => showToast('Gagal memuat pesanan dari server', 'error'));
-    }
-  }, [isAuthenticated, fetchProducts, setOrders, showToast]);
+  const refreshOrders = useCallback(
+    async (background: boolean) => {
+      try {
+        const latest = (await adminFetchOrders()) || [];
+        const seen = seenOrderIds.current;
+        if (seen) {
+          const fresh = latest.filter((o) => !seen.has(o.id)).length;
+          if (fresh > 0) showToast(`${fresh} pesanan baru masuk`, 'info');
+        }
+        seenOrderIds.current = new Set(latest.map((o) => o.id));
+        setOrders(latest);
+      } catch {
+        // Gagal saat polling latar belakang tidak perlu mengganggu; muatan pertama diberi tahu.
+        if (!background) showToast('Gagal memuat pesanan dari server', 'error');
+      }
+    },
+    [showToast]
+  );
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchProducts();
+    void refreshOrders(false);
+
+    // Pesanan baru masuk kapan saja: segarkan tiap 30 detik saat tab terlihat, dan saat tab kembali aktif.
+    const tick = () => document.visibilityState === 'visible' && void refreshOrders(true);
+    const timer = setInterval(tick, 30_000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [isAuthenticated, fetchProducts, refreshOrders]);
 
   const handleLogout = () => {
     setIsAuthenticated(false);
     void logoutSession();
     showToast('Berhasil keluar dari Admin Panel', 'info');
   };
+
+  useIdleLogout(
+    isAuthenticated,
+    ADMIN_IDLE_MS,
+    useCallback(() => {
+      setIsAuthenticated(false);
+      void logoutSession(); // cabut sesi di server juga
+      showToast('Sesi admin berakhir karena 30 menit tidak aktif. Silakan masuk lagi.', 'warning');
+    }, [showToast])
+  );
 
   const customersList = useMemo(() => (isHydrated ? buildCustomers(orders) : []), [orders, isHydrated]);
 

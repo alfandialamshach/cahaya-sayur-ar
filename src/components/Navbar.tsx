@@ -34,11 +34,12 @@ export default function Navbar() {
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const getItemCount = useCartStore((state) => state.getItemCount);
+  // Pilih NILAInya (bukan fungsinya): fungsi tidak pernah berubah, sehingga badge tidak ikut diperbarui saat keranjang berubah.
+  const cartCount = useCartStore((state) => state.getItemCount());
   const favorites = useFavoriteStore((state) => state.favorites);
   const { customer, isAuthenticated, logout } = useCustomerAuthStore();
 
-  const itemCount = isHydrated ? getItemCount() : 0;
+  const itemCount = isHydrated ? cartCount : 0;
   const favoriteCount = isHydrated ? favorites.length : 0;
   const isCustomerLoggedIn = isHydrated && isAuthenticated && !!customer;
 
@@ -175,9 +176,11 @@ export default function Navbar() {
             >
               <ShoppingBag className="w-5 h-5" />
               <span className="font-bold text-sm sr-only lg:not-sr-only">Keranjang</span>
-              <span className="w-5 h-5 bg-white text-emerald-800 text-xs font-extrabold rounded-full flex items-center justify-center shadow-inner">
-                {itemCount}
-              </span>
+              {itemCount > 0 && (
+                <span className="w-5 h-5 bg-white text-emerald-800 text-xs font-extrabold rounded-full flex items-center justify-center shadow-inner">
+                  {itemCount}
+                </span>
+              )}
             </Link>
 
             {/* Customer Auth Profile or Login Button */}

@@ -7,6 +7,7 @@ import { useToastStore } from '@/src/store/toastStore';
 import { usePromoStore, PromoCode } from '@/src/store/promoStore';
 import { Plus, Edit3, Trash2, X, Tag } from 'lucide-react';
 import { formatRupiah } from '@/src/utils/format';
+import { askConfirm } from '@/src/store/confirmStore';
 
 export default function PromosTab({ products }: { products: Product[] }) {
   const showToast = useToastStore((state) => state.showToast);
@@ -190,7 +191,7 @@ export default function PromosTab({ products }: { products: Product[] }) {
               </button>
               <button
                 onClick={async () => {
-                  if (confirm(`Hapus voucher "${promo.code}"?`) && (await deletePromoCode(promo.id))) {
+                  if ((await askConfirm(`Hapus voucher "${promo.code}"?`, { confirmLabel: 'Ya, hapus' })) && (await deletePromoCode(promo.id))) {
                     showToast(`Voucher "${promo.code}" dihapus.`, 'info');
                   }
                 }}

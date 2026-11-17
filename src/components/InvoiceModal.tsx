@@ -5,35 +5,9 @@ import Image from 'next/image';
 import { Printer, X, Receipt, FileText, CheckCircle2 } from 'lucide-react';
 import { terbilang } from '@/src/utils/terbilang';
 import { formatRupiah } from '@/src/utils/format';
+import type { InvoiceData, InvoiceItem } from '@/src/types/invoice';
 
-export interface InvoiceItem {
-  name: string;
-  unit: string;
-  price: number;
-  quantity: number;
-  note?: string;
-}
-
-export interface InvoiceData {
-  orderId: string;
-  date: string;
-  fullName: string;
-  whatsapp: string;
-  address: string;
-  subDistrict: string;
-  city: string;
-  deliveryTime: string;
-  paymentMethod: string;
-  items: InvoiceItem[];
-  subtotal: number;
-  discountAmount?: number;
-  shippingZoneName: string;
-  baseShippingFee: number;
-  freeShippingSubsidy: number;
-  netShippingFee: number;
-  grandTotal: number;
-  notes?: string;
-}
+export type { InvoiceData, InvoiceItem };
 
 interface InvoiceModalProps {
   isOpen: boolean;

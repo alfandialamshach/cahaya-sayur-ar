@@ -8,6 +8,7 @@ import { useToastStore } from '@/src/store/toastStore';
 import { Plus, Search, Edit3, Trash2, Download, RefreshCw, Check, X, Sparkles, Package, Tag, Star } from 'lucide-react';
 import { adminCreateProduct, adminUpdateProduct, adminDeleteProduct } from '@/src/services/api';
 import { formatRupiah } from '@/src/utils/format';
+import { askConfirm } from '@/src/store/confirmStore';
 
 export default function ProductsTab({ products, setProducts, loading, fetchProducts }: { products: Product[]; setProducts: React.Dispatch<React.SetStateAction<Product[]>>; loading: boolean; fetchProducts: () => Promise<void> }) {
   const showToast = useToastStore((state) => state.showToast);
@@ -122,7 +123,7 @@ export default function ProductsTab({ products, setProducts, loading, fetchProdu
 
   // Delete Product
   const handleDeleteProduct = async (id: number, name: string) => {
-    if (!confirm(`Apakah Anda yakin ingin menghapus produk "${name}"?`)) return;
+    if (!(await askConfirm(`Hapus produk "${name}" secara permanen?`, { confirmLabel: 'Ya, hapus' }))) return;
 
     try {
       await adminDeleteProduct(id);

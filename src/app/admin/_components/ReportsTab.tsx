@@ -70,7 +70,7 @@ export default function ReportsTab() {
               <span>Laporan Rekapitulasi WhatsApp &amp; Tutup Buku</span>
             </h2>
             <p className="text-xs text-slate-400 mt-1">
-              Server Go di Docker otomatis mengirimkan rekapitulasi penjualan harian ke WhatsApp pemilik setiap tengah malam tanpa biaya langganan.
+              Rekap penjualan hari itu dikirim otomatis ke WhatsApp pemilik setiap tengah malam (00:00 WIB).
             </p>
           </div>
 
@@ -124,9 +124,11 @@ export default function ReportsTab() {
             </div>
 
             <div className="bg-slate-900/80 p-4 rounded-2xl border border-slate-700 space-y-1">
-              <div className="text-[11px] text-slate-400 font-bold uppercase">Status Jadwal Besok</div>
+              <div className="text-[11px] text-slate-400 font-bold uppercase">Pesanan Belum Selesai</div>
               <div className="text-base font-black text-emerald-400">
-                {dailyReport.summary.tomorrowDeliveries?.length || 0} Antaran Subuh
+                {/* Server hanya mengirim 8 pesanan aktif terlama */}
+                {dailyReport.summary.tomorrowDeliveries?.length || 0}
+                {(dailyReport.summary.tomorrowDeliveries?.length || 0) >= 8 ? '+' : ''} Pesanan Aktif
               </div>
               <div className="text-[10px] text-rose-400">
                 {dailyReport.summary.lowStockProducts?.length || 0} Komoditas Stok Menipis

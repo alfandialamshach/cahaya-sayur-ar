@@ -7,6 +7,7 @@ import { useHydrated } from '@/src/hooks/useHydrated';
 import { Search, Download, FileText, PhoneCall, Users } from 'lucide-react';
 import { formatRupiah } from '@/src/utils/format';
 import type { CustomerRow } from './customers';
+import { whatsappUrl } from '@/src/utils/phone';
 
 export default function CustomersTab({ orders, customers }: { orders: OrderRecord[]; customers: CustomerRow[] }) {
   const showToast = useToastStore((state) => state.showToast);
@@ -123,9 +124,10 @@ export default function CustomersTab({ orders, customers }: { orders: OrderRecor
               </thead>
               <tbody className="block md:table-row-group divide-y divide-slate-700/60 font-medium text-slate-300">
                 {filteredCustomers.map((c, idx) => {
-                  const waLink = `https://wa.me/62${c.whatsapp.replace(/^0/, '')}?text=${encodeURIComponent(
+                  const waLink = whatsappUrl(
+                    c.whatsapp,
                     `Halo Kak ${c.name}! Terima kasih telah belanja di Cahaya Sayur AR Wangon 🥬. Ada stok sayur & bumbu segar pilihan hari ini. Apakah ada kebutuhan dapur yang bisa kami bantu?`
-                  )}`;
+                  );
 
                   return (
                     <tr key={idx} className="block md:table-row px-4 py-3 md:p-0 hover:bg-slate-700/40 transition-colors">

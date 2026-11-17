@@ -1,11 +1,20 @@
-import type { InvoiceData } from '@/src/components/InvoiceModal';
-import type { HajatanInvoiceData } from '@/src/components/HajatanInvoiceModal';
+import type { InvoiceData, HajatanInvoiceData } from '@/src/types/invoice';
+
+export type OrderStatus = 'PENDING' | 'DIPROSES' | 'SELESAI' | 'DIBATALKAN';
+
+/** Perpindahan status yang diizinkan server; SELESAI dan DIBATALKAN bersifat final. */
+export const ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
+  PENDING: ['DIPROSES', 'SELESAI', 'DIBATALKAN'],
+  DIPROSES: ['SELESAI', 'DIBATALKAN'],
+  SELESAI: [],
+  DIBATALKAN: [],
+};
 
 export interface OrderRecord {
   id: string;
   type: 'checkout' | 'hajatan';
   createdAt: string;
-  status: 'PENDING' | 'DIPROSES' | 'SELESAI' | 'DIBATALKAN';
+  status: OrderStatus;
   checkoutData?: InvoiceData;
   hajatanData?: HajatanInvoiceData;
 }

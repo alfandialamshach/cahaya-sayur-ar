@@ -2,7 +2,9 @@
 
 import { useState, useMemo } from 'react';
 import { useToastStore } from '@/src/store/toastStore';
-import type { OrderRecord } from '@/src/types/order';
+import { ORDER_TRANSITIONS, type OrderRecord } from '@/src/types/order';
+import { askConfirm } from '@/src/store/confirmStore';
+import { whatsappUrl } from '@/src/utils/phone';
 import { useHydrated } from '@/src/hooks/useHydrated';
 import InvoiceModal, { InvoiceData } from '@/src/components/InvoiceModal';
 import HajatanInvoiceModal, { HajatanInvoiceData } from '@/src/components/HajatanInvoiceModal';
@@ -18,22 +20,31 @@ export default function OrdersTab({ orders, setOrders }: { orders: OrderRecord[]
   const [orderStatusFilter, setOrderStatusFilter] = useState<string>('semua');
 
   const handleUpdateOrderStatus = async (id: string, type: 'checkout' | 'hajatan', status: OrderRecord['status']) => {
+    // Status akhir tidak bisa dibalik, dan DIBATALKAN mengembalikan stok: minta konfirmasi dulu.
+    if (status === 'DIBATALKAN') {
+      const ok = await askConfirm(`Batalkan pesanan ${id}? Stok barang akan dikembalikan dan status tidak bisa diubah lagi.`, { confirmLabel: 'Ya, batalkan' });
+      if (!ok) return;
+    } else if (status === 'SELESAI') {
+      const ok = await askConfirm(`Tandai pesanan ${id} sebagai SELESAI? Status tidak bisa diubah lagi.`, { confirmLabel: 'Ya, selesai', danger: false });
+      if (!ok) return;
+    }
     try {
       await adminUpdateOrderStatus(id, type, status);
       setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
     } catch (err) {
-      console.warn('Gagal mengubah status pesanan:', err);
-      showToast('Gagal mengubah status pesanan di server.', 'error');
+      // State tidak diubah, jadi dropdown kembali ke status server.
+      showToast(err instanceof Error ? err.message : 'Gagal mengubah status pesanan di server.', 'error');
     }
   };
 
-  const handleDeleteOrder = async (id: string, type: 'checkout' | 'hajatan') => {
+  const handleDeleteOrder = async (ord: OrderRecord) => {
+    if (!(await askConfirm(`Hapus pesanan ${ord.id} secara permanen?`, { confirmLabel: 'Ya, hapus' }))) return;
     try {
-      await adminDeleteOrder(id, type);
-      setOrders((prev) => prev.filter((o) => o.id !== id));
+      await adminDeleteOrder(ord.id, ord.type);
+      setOrders((prev) => prev.filter((o) => o.id !== ord.id));
+      showToast(`Pesanan ${ord.id} dihapus.`, 'info');
     } catch (err) {
-      console.warn('Gagal menghapus pesanan:', err);
-      showToast('Gagal menghapus pesanan di server.', 'error');
+      showToast(err instanceof Error ? err.message : 'Gagal menghapus pesanan di server.', 'error');
     }
   };
 
@@ -125,6 +136,12 @@ export default function OrdersTab({ orders, setOrders }: { orders: OrderRecord[]
         </div>
       </div>
 
+      {orders.length >= 500 && (
+        <p className="text-[11px] text-amber-300 px-1">
+          Menampilkan pesanan terbaru saja (maksimal 500 per jenis). Pesanan lama tidak ikut tampil.
+        </p>
+      )}
+
       {/* ORDERS TABLE */}
       <div className="bg-slate-800/90 border border-slate-700/80 rounded-2xl overflow-hidden shadow-sm">
         {!isHydrated ? (
@@ -185,7 +202,7 @@ export default function OrdersTab({ orders, setOrders }: { orders: OrderRecord[]
                       <td data-label="Pemesan" className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
                         <div className="font-bold text-white">{name || 'Pelanggan'}</div>
                         <div className="text-[11px] text-slate-400">WA: {wa}</div>
-                        <div className="text-[10px] text-slate-500">{ord.createdAt}</div>
+                        <div className="text-[10px] text-slate-500">{(isHajatan ? ord.hajatanData?.date : ord.checkoutData?.date) || ord.createdAt}</div>
                       </td>
 
                       <td data-label="Ringkasan" className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
@@ -202,8 +219,10 @@ export default function OrdersTab({ orders, setOrders }: { orders: OrderRecord[]
                       <td data-label="Status" className="block md:table-cell py-1.5 md:py-3 md:px-4 md:text-center before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
                         <select
                           value={ord.status}
-                          onChange={(e) => handleUpdateOrderStatus(ord.id, ord.type, e.target.value as 'PENDING' | 'DIPROSES' | 'SELESAI' | 'DIBATALKAN')}
-                          className={`px-2.5 py-1 rounded-xl text-xs font-black uppercase border cursor-pointer ${
+                          onChange={(e) => handleUpdateOrderStatus(ord.id, ord.type, e.target.value as OrderRecord['status'])}
+                          disabled={ORDER_TRANSITIONS[ord.status].length === 0}
+                          aria-label={`Status pesanan ${ord.id}`}
+                          className={`px-2.5 py-1 rounded-xl text-xs font-black uppercase border cursor-pointer disabled:cursor-default ${
                             ord.status === 'SELESAI'
                               ? 'bg-emerald-950 text-emerald-300 border-emerald-700'
                               : ord.status === 'DIPROSES'
@@ -213,10 +232,11 @@ export default function OrdersTab({ orders, setOrders }: { orders: OrderRecord[]
                               : 'bg-amber-950 text-amber-300 border-amber-700'
                           }`}
                         >
-                          <option value="PENDING">PENDING</option>
-                          <option value="DIPROSES">DIPROSES</option>
-                          <option value="SELESAI">SELESAI</option>
-                          <option value="DIBATALKAN">DIBATALKAN</option>
+                          {[ord.status, ...ORDER_TRANSITIONS[ord.status]].map((s) => (
+                            <option key={s} value={s}>
+                              {s}
+                            </option>
+                          ))}
                         </select>
                       </td>
 
@@ -232,9 +252,10 @@ export default function OrdersTab({ orders, setOrders }: { orders: OrderRecord[]
                           </button>
 
                           <a
-                            href={`https://wa.me/62${wa?.replace(/^0/, '')}?text=${encodeURIComponent(
+                            href={whatsappUrl(
+                              wa || '',
                               `Halo Kak ${name}! Kami dari Admin Cahaya Sayur AR ingin mengonfirmasi pesanan/request nota Anda (${ord.id}).`
-                            )}`}
+                            )}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="p-2 bg-slate-700 hover:bg-emerald-700 text-slate-200 hover:text-white rounded-xl transition-colors cursor-pointer"
@@ -244,14 +265,10 @@ export default function OrdersTab({ orders, setOrders }: { orders: OrderRecord[]
                           </a>
 
                           <button
-                            onClick={() => {
-                              if (confirm(`Hapus data pesanan ${ord.id}?`)) {
-                                handleDeleteOrder(ord.id, ord.type);
-                                showToast(`Pesanan ${ord.id} dihapus.`, 'info');
-                              }
-                            }}
-                            className="p-2 bg-slate-700 hover:bg-rose-600 text-slate-200 hover:text-white rounded-xl transition-colors cursor-pointer"
-                            title="Hapus Pesanan"
+                            onClick={() => handleDeleteOrder(ord)}
+                            disabled={ord.type === 'checkout' && ord.status === 'SELESAI'}
+                            className="p-2 bg-slate-700 hover:bg-rose-600 text-slate-200 hover:text-white rounded-xl transition-colors cursor-pointer disabled:opacity-40 disabled:hover:bg-slate-700 disabled:cursor-not-allowed"
+                            title={ord.type === 'checkout' && ord.status === 'SELESAI' ? 'Pesanan SELESAI tidak bisa dihapus (arsip keuangan)' : 'Hapus Pesanan'}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>

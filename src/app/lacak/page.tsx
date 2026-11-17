@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, Suspense } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { 
@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import Button from '@/src/components/Button';
 import { formatRupiah } from '@/src/utils/format';
+import { storeWhatsappUrl } from '@/src/utils/contact';
+import { useUserProfileStore } from '@/src/store/userProfileStore';
 
 interface TrackedOrder {
   id: string;
@@ -46,7 +48,8 @@ function TrackingContent() {
   const initialId = searchParams.get('id') || '';
 
   const [orderIdInput, setOrderIdInput] = useState(initialId);
-  const [whatsappInput, setWhatsappInput] = useState('');
+  // Nomor dari pesanan terakhir di tab ini (tersimpan di sessionStorage); halaman ini dirender di klien saja (Suspense).
+  const [whatsappInput, setWhatsappInput] = useState(() => useUserProfileStore.getState().profile?.whatsapp ?? '');
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState<TrackedOrder | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -99,6 +102,13 @@ function TrackingContent() {
       setLoading(false);
     }
   };
+
+  // Datang dari "Lacak Pesanan Ini" (ID di URL) dan nomor sudah diketahui: langsung tampilkan hasilnya.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- pencarian otomatis sekali saat halaman dibuka
+    if (initialId && whatsappInput) void fetchOrder(initialId, whatsappInput);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -154,7 +164,7 @@ function TrackingContent() {
               required
               value={orderIdInput}
               onChange={(e) => setOrderIdInput(e.target.value)}
-              placeholder="ID Pesanan (contoh: CS-AR-ABCDE12345)"
+              placeholder="ID Pesanan (CS-AR-…)"
               className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-slate-900 font-bold placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white text-base transition-all"
             />
           </div>
@@ -367,9 +377,9 @@ function TrackingContent() {
           {/* Action Button: WhatsApp CS */}
           <div className="pt-2 text-center">
             <a
-              href={`https://wa.me/6281329990699?text=${encodeURIComponent(
+              href={storeWhatsappUrl(
                 `Halo Admin Cahaya Sayur AR! Saya ingin menanyakan status pesanan saya dengan ID: *${order.id}*. Terima kasih.`
-              )}`}
+              )}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-emerald-700 hover:bg-emerald-800 text-white rounded-2xl font-extrabold text-xs shadow-md transition-all cursor-pointer"
