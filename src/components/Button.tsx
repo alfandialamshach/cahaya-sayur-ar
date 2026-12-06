@@ -21,14 +21,10 @@ export default function Button({
   const variants = {
     primary:
       'bg-emerald-700 hover:bg-emerald-800 text-white shadow-md shadow-emerald-600/20 hover:shadow-lg hover:shadow-emerald-600/30',
-    secondary:
-      'bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-semibold',
-    outline:
-      'border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-semibold',
-    ghost:
-      'text-slate-700 hover:bg-slate-100 font-medium',
-    danger:
-      'bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-600/20',
+    secondary: 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-semibold',
+    outline: 'border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-semibold',
+    ghost: 'text-slate-700 hover:bg-slate-100 font-medium',
+    danger: 'bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-600/20',
   };
 
   const sizes = {
@@ -39,9 +35,7 @@ export default function Button({
 
   return (
     <button
-      className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${
-        fullWidth ? 'w-full' : ''
-      } ${className}`}
+      className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
       {...props}
     >
       {children}

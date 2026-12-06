@@ -32,7 +32,6 @@ export default function PromoSection() {
       <div className="absolute top-0 right-0 -mr-16 -mt-16 w-72 h-72 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative z-10 space-y-6">
-        
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-emerald-800/80 pb-4">
           <div className="space-y-1">
@@ -71,20 +70,24 @@ export default function PromoSection() {
                   </div>
 
                   <span className="px-2.5 py-1 rounded-full bg-emerald-500 text-slate-950 font-black text-[11px] shadow-sm">
-                    {promo.discountType === 'percentage' ? `${promo.discountValue}% OFF` : `${formatRupiah(promo.discountValue)} OFF`}
+                    {promo.discountType === 'percentage'
+                      ? `${promo.discountValue}% OFF`
+                      : `${formatRupiah(promo.discountValue)} OFF`}
                   </span>
                 </div>
 
-                <p className="text-xs text-slate-300 font-medium leading-relaxed pt-1">
-                  {promo.description}
-                </p>
+                <p className="text-xs text-slate-300 font-medium leading-relaxed pt-1">{promo.description}</p>
 
                 {/* Scope Info */}
                 <div className="text-[11px] text-emerald-300 font-semibold pt-0.5">
                   {promo.applicableScope === 'product' ? (
-                    <span>Khusus: <strong>{promo.applicableProductName || 'Produk Tertentu'}</strong></span>
+                    <span>
+                      Khusus: <strong>{promo.applicableProductName || 'Produk Tertentu'}</strong>
+                    </span>
                   ) : promo.applicableScope === 'category' ? (
-                    <span>Khusus kategori: <strong className="capitalize">{promo.applicableCategory}</strong></span>
+                    <span>
+                      Khusus kategori: <strong className="capitalize">{promo.applicableCategory}</strong>
+                    </span>
                   ) : (
                     <span>Berlaku untuk semua produk</span>
                   )}
@@ -115,7 +118,6 @@ export default function PromoSection() {
             </div>
           ))}
         </div>
-
       </div>
     </section>
   );

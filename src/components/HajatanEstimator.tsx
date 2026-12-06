@@ -93,9 +93,7 @@ export default function HajatanEstimator({ onApply }: HajatanEstimatorProps) {
   const portionPresets = [100, 200, 300, 500, 750, 1000];
 
   const toggleMenu = (id: string) => {
-    setSelectedMenuIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+    setSelectedMenuIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
   };
 
   const calculation = useMemo(() => {
@@ -137,7 +135,7 @@ export default function HajatanEstimator({ onApply }: HajatanEstimatorProps) {
 
   const handleApplyToForm = () => {
     const budgetStr = formatRupiah(calculation.totalCost);
-    
+
     const lines = [
       `[ESTIMASI SIMULASI ${guestCount} PORSI TAMU]`,
       `Menu Dipilih: ${selectedMenuIds
@@ -146,12 +144,10 @@ export default function HajatanEstimator({ onApply }: HajatanEstimatorProps) {
         .join(', ')}`,
       '',
       'Rincian Estimasi Sayur & Bumbu:',
-      ...calculation.items.map(
-        (it) => `• ${it.name}: ${it.kg} kg (~${formatRupiah(it.cost)})`
-      ),
+      ...calculation.items.map((it) => `• ${it.name}: ${it.kg} kg (~${formatRupiah(it.cost)})`),
       '',
       `Perkiraan Total Budget Bahan: ${budgetStr}`,
-      '(Catatan: Angka di atas merupakan estimasi standar hajatan, tim Cahaya Sayur AR siap menyesuaikan dengan selera koki Anda).'
+      '(Catatan: Angka di atas merupakan estimasi standar hajatan, tim Cahaya Sayur AR siap menyesuaikan dengan selera koki Anda).',
     ];
 
     onApply(budgetStr, lines.join('\n'));
@@ -159,7 +155,6 @@ export default function HajatanEstimator({ onApply }: HajatanEstimatorProps) {
 
   return (
     <div className="bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950 rounded-3xl p-6 sm:p-8 text-white border border-emerald-800/80 shadow-2xl space-y-6">
-      
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-emerald-800/60 pb-5">
         <div className="space-y-1">
@@ -227,9 +222,7 @@ export default function HajatanEstimator({ onApply }: HajatanEstimatorProps) {
               >
                 <div
                   className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 border ${
-                    isSelected
-                      ? 'bg-amber-400 border-amber-400 text-slate-950'
-                      : 'border-slate-500 bg-slate-800'
+                    isSelected ? 'bg-amber-400 border-amber-400 text-slate-950' : 'border-slate-500 bg-slate-800'
                   }`}
                 >
                   {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
@@ -237,9 +230,7 @@ export default function HajatanEstimator({ onApply }: HajatanEstimatorProps) {
 
                 <div className="space-y-0.5">
                   <div className="text-xs font-bold text-white">{menu.name}</div>
-                  <div className="text-[11px] text-emerald-200/70 leading-relaxed">
-                    {menu.description}
-                  </div>
+                  <div className="text-[11px] text-emerald-200/70 leading-relaxed">{menu.description}</div>
                 </div>
               </button>
             );
@@ -261,9 +252,7 @@ export default function HajatanEstimator({ onApply }: HajatanEstimatorProps) {
 
           <div className="text-right sm:text-right">
             <div className="text-[10px] uppercase font-bold text-slate-500">Perkiraan Biaya Bahan:</div>
-            <div className="text-xl sm:text-2xl font-black text-amber-300">
-              {formatRupiah(calculation.totalCost)}
-            </div>
+            <div className="text-xl sm:text-2xl font-black text-amber-300">{formatRupiah(calculation.totalCost)}</div>
           </div>
         </div>
 
@@ -297,8 +286,6 @@ export default function HajatanEstimator({ onApply }: HajatanEstimatorProps) {
           </button>
         </div>
       </div>
-
     </div>
   );
 }
-

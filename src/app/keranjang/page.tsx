@@ -10,17 +10,17 @@ import CartItem from '@/src/components/CartItem';
 import EmptyState from '@/src/components/EmptyState';
 import Button from '@/src/components/Button';
 import { calculateShipping, SHIPPING_ZONES, MAX_FREE_SHIPPING_SUBSIDY } from '@/src/utils/shipping';
-import { 
-  ShoppingBag, 
-  ArrowRight, 
-  Trash2, 
-  ShieldCheck, 
-  Truck, 
+import {
+  ShoppingBag,
+  ArrowRight,
+  Trash2,
+  ShieldCheck,
+  Truck,
   ArrowLeft,
   Sparkles,
   MapPin,
   PartyPopper,
-  Info
+  Info,
 } from 'lucide-react';
 
 import { usePromoStore } from '@/src/store/promoStore';
@@ -100,7 +100,6 @@ export default function CartPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 pb-28 lg:pb-10 space-y-6 sm:space-y-8">
-      
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
@@ -131,8 +130,12 @@ export default function CartPage() {
             <PartyPopper className="w-5 h-5" />
           </div>
           <div>
-            <div className="font-extrabold text-sm text-slate-950">Butuh Sayuran Segar Jumlah Besar / Porsi Hajatan?</div>
-            <div className="text-xs text-slate-900 font-medium">Bisa pesan borongan &amp; request jenis sayur/bumbu khusus dengan harga terjangkau!</div>
+            <div className="font-extrabold text-sm text-slate-950">
+              Butuh Sayuran Segar Jumlah Besar / Porsi Hajatan?
+            </div>
+            <div className="text-xs text-slate-900 font-medium">
+              Bisa pesan borongan &amp; request jenis sayur/bumbu khusus dengan harga terjangkau!
+            </div>
           </div>
         </div>
         <Link
@@ -146,7 +149,6 @@ export default function CartPage() {
 
       {/* Main Grid: Items List & Order Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-        
         {/* Left: Cart Item List */}
         <div className="lg:col-span-8 space-y-4">
           <div className="space-y-3">
@@ -169,10 +171,7 @@ export default function CartPage() {
         {/* Right: Summary Card */}
         <div className="lg:col-span-4">
           <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-6 lg:sticky lg:top-24">
-            
-            <h2 className="font-extrabold text-slate-900 text-lg border-b border-slate-100 pb-3">
-              Ringkasan Belanja
-            </h2>
+            <h2 className="font-extrabold text-slate-900 text-lg border-b border-slate-100 pb-3">Ringkasan Belanja</h2>
 
             {/* Shipping Zone Selector */}
             <div className="space-y-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
@@ -191,9 +190,7 @@ export default function CartPage() {
                   </option>
                 ))}
               </select>
-              <div className="text-[10px] text-slate-500 leading-tight">
-                {shippingCalc.zone.description}
-              </div>
+              <div className="text-[10px] text-slate-500 leading-tight">{shippingCalc.zone.description}</div>
             </div>
 
             {/* Active Promo Badges (1-Click Apply) */}
@@ -225,7 +222,8 @@ export default function CartPage() {
                     >
                       <span>{p.code}</span>
                       <span className="text-[9px] text-emerald-700 font-extrabold">
-                        ({p.discountType === 'percentage' ? `${p.discountValue}%` : `-${formatRupiah(p.discountValue)}`})
+                        ({p.discountType === 'percentage' ? `${p.discountValue}%` : `-${formatRupiah(p.discountValue)}`}
+                        )
                       </span>
                     </button>
                   ))}
@@ -317,7 +315,8 @@ export default function CartPage() {
                     <span>Belum Memenuhi Syarat Gratis Ongkir</span>
                   </div>
                   <div>
-                    Tambah belanja <strong>{formatRupiah(shippingCalc.amountNeededForFreeShipping)}</strong> lagi untuk mengklaim <strong>Subsidi Gratis Ongkir s/d {formatRupiah(MAX_FREE_SHIPPING_SUBSIDY)}</strong>!
+                    Tambah belanja <strong>{formatRupiah(shippingCalc.amountNeededForFreeShipping)}</strong> lagi untuk
+                    mengklaim <strong>Subsidi Gratis Ongkir s/d {formatRupiah(MAX_FREE_SHIPPING_SUBSIDY)}</strong>!
                   </div>
                 </div>
               ) : shippingCalc.excessShippingFee > 0 ? (
@@ -327,7 +326,9 @@ export default function CartPage() {
                     <span>Potongan Subsidi Ongkir Dipasang</span>
                   </div>
                   <div>
-                    Selamat! Anda mendapat <strong>Subsidi Gratis Ongkir Rp 10.000</strong>. Karena pengiriman ke area <strong>{shippingCalc.zone.name}</strong> melebihi batas 5 km, sisa kelebihan ongkir adalah <strong>{formatRupiah(shippingCalc.excessShippingFee)}</strong>.
+                    Selamat! Anda mendapat <strong>Subsidi Gratis Ongkir Rp 10.000</strong>. Karena pengiriman ke area{' '}
+                    <strong>{shippingCalc.zone.name}</strong> melebihi batas 5 km, sisa kelebihan ongkir adalah{' '}
+                    <strong>{formatRupiah(shippingCalc.excessShippingFee)}</strong>.
                   </div>
                 </div>
               ) : (
@@ -338,14 +339,15 @@ export default function CartPage() {
 
               <div className="border-t border-slate-200 pt-3 flex justify-between items-baseline">
                 <span className="font-bold text-slate-900 text-base">Total Bayar</span>
-                <span className="font-black text-emerald-700 text-2xl">
-                  {formatRupiah(grandTotal)}
-                </span>
+                <span className="font-black text-emerald-700 text-2xl">{formatRupiah(grandTotal)}</span>
               </div>
             </div>
 
             {/* Checkout Button */}
-            <Link href={`/checkout?zone=${selectedZoneId}${promoApplied ? `&promo=${encodeURIComponent(appliedPromoName)}` : ''}`} className="block">
+            <Link
+              href={`/checkout?zone=${selectedZoneId}${promoApplied ? `&promo=${encodeURIComponent(appliedPromoName)}` : ''}`}
+              className="block"
+            >
               <Button
                 variant="primary"
                 size="lg"
@@ -368,10 +370,8 @@ export default function CartPage() {
                 <span>Garansi Pengiriman Segar Sampai Rumah</span>
               </div>
             </div>
-
           </div>
         </div>
-
       </div>
 
       {/* Bar checkout menempel di bawah (HP/tablet) agar tombol selalu terjangkau */}
@@ -390,7 +390,6 @@ export default function CartPage() {
           </Link>
         </div>
       </div>
-
     </div>
   );
 }

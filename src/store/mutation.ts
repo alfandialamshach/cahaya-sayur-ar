@@ -7,7 +7,7 @@ import { useToastStore } from '@/src/store/toastStore';
 export async function runMutation(
   action: () => Promise<void>,
   reload: () => Promise<void>,
-  fallbackMessage: string
+  fallbackMessage: string,
 ): Promise<boolean> {
   try {
     await action();

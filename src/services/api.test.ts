@@ -49,7 +49,7 @@ describe('submitCheckoutOrderToBackend', () => {
   it('melempar pesan error dari server bila gagal', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: 'stok Bayam tidak mencukupi' }) })
+      vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: 'stok Bayam tidak mencukupi' }) }),
     );
     await expect(submitCheckoutOrderToBackend(payload)).rejects.toThrow('stok Bayam tidak mencukupi');
   });
@@ -61,8 +61,32 @@ describe('fetchMyOrders', () => {
       ok: true,
       json: async () => ({
         data: {
-          orders: [{ id: 'CS-AR-1', createdAt: '2026-11-10T07:00:00Z', status: 'PENDING', fullName: 'Siti', whatsapp: '0812', address: 'A', grandTotal: 20000, promoDiscount: 500, items: [] }],
-          hajatan: [{ id: 'HAJATAN-1', createdAt: '2026-11-12T07:00:00Z', status: 'DIPROSES', fullName: 'Siti', whatsapp: '0812', eventType: 'Hajatan', eventDate: '2026-12-01', address: 'A', requestDetails: '10 kg' }],
+          orders: [
+            {
+              id: 'CS-AR-1',
+              createdAt: '2026-11-10T07:00:00Z',
+              status: 'PENDING',
+              fullName: 'Siti',
+              whatsapp: '0812',
+              address: 'A',
+              grandTotal: 20000,
+              promoDiscount: 500,
+              items: [],
+            },
+          ],
+          hajatan: [
+            {
+              id: 'HAJATAN-1',
+              createdAt: '2026-11-12T07:00:00Z',
+              status: 'DIPROSES',
+              fullName: 'Siti',
+              whatsapp: '0812',
+              eventType: 'Hajatan',
+              eventDate: '2026-12-01',
+              address: 'A',
+              requestDetails: '10 kg',
+            },
+          ],
         },
       }),
     });

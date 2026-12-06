@@ -9,7 +9,13 @@ import { usePromoStore } from '@/src/store/promoStore';
 import { useHydrated } from '@/src/hooks/useHydrated';
 import { ShieldCheck, LogOut, Package, Tag, ArrowLeft, FileText, Users, Handshake, MessageSquare } from 'lucide-react';
 import { usePartnerStore } from '@/src/store/partnerStore';
-import { adminFetchOrders, adminFetchOrdersStamp, fetchProductsFromBackend, verifyAdminSession, logoutSession } from '@/src/services/api';
+import {
+  adminFetchOrders,
+  adminFetchOrdersStamp,
+  fetchProductsFromBackend,
+  verifyAdminSession,
+  logoutSession,
+} from '@/src/services/api';
 import AdminLogin from './_components/AdminLogin';
 import StoreStatusForm from './_components/StoreStatusForm';
 import ProductsTab from './_components/ProductsTab';
@@ -30,7 +36,9 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true);
 
   // Tab State: 'products' | 'orders' | 'promos' | 'customers' | 'partners' | 'reports'
-  const [activeTab, setActiveTab] = useState<'products' | 'orders' | 'promos' | 'customers' | 'partners' | 'reports'>('products');
+  const [activeTab, setActiveTab] = useState<'products' | 'orders' | 'promos' | 'customers' | 'partners' | 'reports'>(
+    'products',
+  );
 
   // Pesanan dimuat dari server dan hanya disimpan di memori halaman (tidak di browser).
   const [orders, setOrders] = useState<OrderRecord[]>([]);
@@ -79,7 +87,7 @@ export default function AdminPage() {
         if (!background) showToast('Gagal memuat pesanan dari server', 'error');
       }
     },
-    [showToast]
+    [showToast],
   );
 
   useEffect(() => {
@@ -111,13 +119,15 @@ export default function AdminPage() {
       setIsAuthenticated(false);
       void logoutSession(); // cabut sesi di server juga
       showToast('Sesi admin berakhir karena 30 menit tidak aktif. Silakan masuk lagi.', 'warning');
-    }, [showToast])
+    }, [showToast]),
   );
 
   const customersList = useMemo(() => (isHydrated ? buildCustomers(orders) : []), [orders, isHydrated]);
 
-  const pendingOrdersCount = useMemo(() => (isHydrated ? orders.filter((o) => o.status === 'PENDING').length : 0), [orders, isHydrated]);
-
+  const pendingOrdersCount = useMemo(
+    () => (isHydrated ? orders.filter((o) => o.status === 'PENDING').length : 0),
+    [orders, isHydrated],
+  );
 
   const promos = usePromoStore((state) => state.promos);
   const partners = usePartnerStore((state) => state.partners);
@@ -128,7 +138,6 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100 pb-20">
-      
       {/* Top Header */}
       <header className="bg-slate-800/90 border-b border-slate-700/80 sticky top-0 z-30 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
@@ -164,21 +173,30 @@ export default function AdminPage() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-5 sm:space-y-8">
-        
         <StoreStatusForm />
 
-
         {/* NAVIGASI TAB: bisa digeser di layar kecil */}
-        <nav aria-label="Menu admin" className="sticky top-[65px] z-20 -mx-4 sm:mx-0 px-4 sm:px-0 py-2 bg-slate-900/95 backdrop-blur-md">
+        <nav
+          aria-label="Menu admin"
+          className="sticky top-[65px] z-20 -mx-4 sm:mx-0 px-4 sm:px-0 py-2 bg-slate-900/95 backdrop-blur-md"
+        >
           <div className="flex gap-2 overflow-x-auto no-scrollbar">
-            {([
-              { id: 'products', label: 'Produk', icon: Package, count: products.length, alert: 0 },
-              { id: 'orders', label: 'Pesanan', icon: FileText, count: isHydrated ? orders.length : 0, alert: pendingOrdersCount },
-              { id: 'promos', label: 'Promo', icon: Tag, count: promos.length, alert: 0 },
-              { id: 'customers', label: 'Pelanggan', icon: Users, count: customersList.length, alert: 0 },
-              { id: 'partners', label: 'Mitra', icon: Handshake, count: partners.length, alert: 0 },
-              { id: 'reports', label: 'Rekap Harian', icon: MessageSquare, count: null, alert: 0 },
-            ] as const).map((tab) => {
+            {(
+              [
+                { id: 'products', label: 'Produk', icon: Package, count: products.length, alert: 0 },
+                {
+                  id: 'orders',
+                  label: 'Pesanan',
+                  icon: FileText,
+                  count: isHydrated ? orders.length : 0,
+                  alert: pendingOrdersCount,
+                },
+                { id: 'promos', label: 'Promo', icon: Tag, count: promos.length, alert: 0 },
+                { id: 'customers', label: 'Pelanggan', icon: Users, count: customersList.length, alert: 0 },
+                { id: 'partners', label: 'Mitra', icon: Handshake, count: partners.length, alert: 0 },
+                { id: 'reports', label: 'Rekap Harian', icon: MessageSquare, count: null, alert: 0 },
+              ] as const
+            ).map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
               return (
@@ -186,7 +204,7 @@ export default function AdminPage() {
                   key={tab.id}
                   onClick={() => {
                     setActiveTab(tab.id);
-                          }}
+                  }}
                   aria-current={isActive ? 'page' : undefined}
                   className={`shrink-0 px-4 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-colors cursor-pointer ${
                     isActive
@@ -197,12 +215,17 @@ export default function AdminPage() {
                   <Icon className="w-4 h-4" />
                   <span>{tab.label}</span>
                   {tab.count !== null && (
-                    <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-black ${isActive ? 'bg-emerald-800/60' : 'bg-slate-700'}`}>
+                    <span
+                      className={`px-1.5 py-0.5 rounded-md text-[10px] font-black ${isActive ? 'bg-emerald-800/60' : 'bg-slate-700'}`}
+                    >
                       {tab.count}
                     </span>
                   )}
                   {tab.alert > 0 && (
-                    <span className="min-w-5 h-5 px-1 bg-amber-400 text-slate-950 font-black text-[10px] rounded-full flex items-center justify-center animate-pulse" title="Pesanan menunggu">
+                    <span
+                      className="min-w-5 h-5 px-1 bg-amber-400 text-slate-950 font-black text-[10px] rounded-full flex items-center justify-center animate-pulse"
+                      title="Pesanan menunggu"
+                    >
                       {tab.alert}
                     </span>
                   )}
@@ -211,7 +234,6 @@ export default function AdminPage() {
             })}
           </div>
         </nav>
-
 
         {activeTab === 'products' && (
           <ProductsTab products={products} setProducts={setProducts} loading={loading} fetchProducts={fetchProducts} />

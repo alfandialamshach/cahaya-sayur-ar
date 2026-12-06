@@ -1,6 +1,17 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { MapPin, Phone, Clock, ShieldCheck, Truck, Heart, Navigation, ExternalLink, Handshake, Search } from 'lucide-react';
+import {
+  MapPin,
+  Phone,
+  Clock,
+  ShieldCheck,
+  Truck,
+  Heart,
+  Navigation,
+  ExternalLink,
+  Handshake,
+  Search,
+} from 'lucide-react';
 
 export default function Footer() {
   const searchPlace = 'Cahaya Sayur AR, Kalipetung, Klapagading, Wangon, Banyumas';
@@ -11,7 +22,6 @@ export default function Footer() {
     <footer className="bg-slate-900 text-slate-300 pt-14 pb-8 border-t border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 pb-10 border-b border-slate-800">
-          
           {/* Left Column: Brand & Layanan Pelanggan */}
           <div className="lg:col-span-6 space-y-6">
             <Link href="/" className="inline-block">
@@ -48,14 +58,30 @@ export default function Footer() {
             <div className="pt-2">
               <p className="text-xs uppercase tracking-wider text-slate-400 font-bold mb-2">Navigasi Utama</p>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-400">
-                <Link href="/" className="inline-block py-1.5 hover:text-emerald-400 transition-colors">Beranda</Link>
-                <Link href="/produk" className="inline-block py-1.5 hover:text-emerald-400 transition-colors">Katalog Sayur</Link>
-                <Link href="/pesanan-hajatan" className="inline-block py-1.5 hover:text-emerald-400 transition-colors">Paket Hajatan</Link>
-                <Link href="/lacak" className="py-1.5 hover:text-emerald-400 transition-colors text-emerald-400 font-semibold inline-flex items-center gap-1">
+                <Link href="/" className="inline-block py-1.5 hover:text-emerald-400 transition-colors">
+                  Beranda
+                </Link>
+                <Link href="/produk" className="inline-block py-1.5 hover:text-emerald-400 transition-colors">
+                  Katalog Sayur
+                </Link>
+                <Link href="/pesanan-hajatan" className="inline-block py-1.5 hover:text-emerald-400 transition-colors">
+                  Paket Hajatan
+                </Link>
+                <Link
+                  href="/lacak"
+                  className="py-1.5 hover:text-emerald-400 transition-colors text-emerald-400 font-semibold inline-flex items-center gap-1"
+                >
                   <Search className="w-3.5 h-3.5" /> Lacak Pesanan
                 </Link>
-                <Link href="/tentang" className="inline-block py-1.5 hover:text-emerald-400 transition-colors">Tentang Kami</Link>
-                <Link href="/admin" className="inline-block py-1.5 hover:text-slate-300 transition-colors text-slate-400">Portal Petugas</Link>
+                <Link href="/tentang" className="inline-block py-1.5 hover:text-emerald-400 transition-colors">
+                  Tentang Kami
+                </Link>
+                <Link
+                  href="/admin"
+                  className="inline-block py-1.5 hover:text-slate-300 transition-colors text-slate-400"
+                >
+                  Portal Petugas
+                </Link>
               </div>
             </div>
 
@@ -68,7 +94,10 @@ export default function Footer() {
                 <Truck className="w-4 h-4 text-teal-400" />
                 <span>Area Wangon &amp; Sekitarnya</span>
               </div>
-              <Link href="/tentang" className="flex items-center gap-1.5 text-xs text-amber-300 font-medium bg-amber-950/60 px-3 py-1.5 rounded-full border border-amber-800/50 hover:bg-amber-900/60 transition-colors">
+              <Link
+                href="/tentang"
+                className="flex items-center gap-1.5 text-xs text-amber-300 font-medium bg-amber-950/60 px-3 py-1.5 rounded-full border border-amber-800/50 hover:bg-amber-900/60 transition-colors"
+              >
                 <Handshake className="w-4 h-4 text-amber-400" />
                 <span>Mitra Pemasok &amp; Kuliner</span>
               </Link>
@@ -111,7 +140,6 @@ export default function Footer() {
               <span>Lokasi: Kalipetung, Klapagading, Kec. Wangon, Banyumas</span>
             </p>
           </div>
-
         </div>
 
         {/* Bottom copyright */}

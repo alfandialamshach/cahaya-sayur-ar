@@ -23,7 +23,7 @@ export const useCartStore = create<CartState>()(
       addItem: (product: Product, quantity = 1, selectedVariant?: ProductVariant) => {
         const currentItems = get().items;
         const existingIndex = currentItems.findIndex(
-          (item) => item.product.id === product.id && item.selectedVariant?.id === selectedVariant?.id
+          (item) => item.product.id === product.id && item.selectedVariant?.id === selectedVariant?.id,
         );
 
         if (existingIndex > -1) {
@@ -38,7 +38,7 @@ export const useCartStore = create<CartState>()(
       removeItem: (productId: number, variantId?: string) => {
         set({
           items: get().items.filter(
-            (item) => !(item.product.id === productId && item.selectedVariant?.id === variantId)
+            (item) => !(item.product.id === productId && item.selectedVariant?.id === variantId),
           ),
         });
       },
@@ -56,13 +56,13 @@ export const useCartStore = create<CartState>()(
       decreaseQuantity: (productId: number, variantId?: string) => {
         const currentItems = get().items;
         const targetItem = currentItems.find(
-          (item) => item.product.id === productId && item.selectedVariant?.id === variantId
+          (item) => item.product.id === productId && item.selectedVariant?.id === variantId,
         );
 
         if (targetItem && targetItem.quantity <= 1) {
           set({
             items: currentItems.filter(
-              (item) => !(item.product.id === productId && item.selectedVariant?.id === variantId)
+              (item) => !(item.product.id === productId && item.selectedVariant?.id === variantId),
             ),
           });
         } else {
@@ -105,13 +105,10 @@ export const useCartStore = create<CartState>()(
       },
 
       getTotal: () => {
-        return get().items.reduce(
-          (total, item) => {
-            const price = item.selectedVariant ? item.selectedVariant.price : item.product.price;
-            return total + price * item.quantity;
-          },
-          0
-        );
+        return get().items.reduce((total, item) => {
+          const price = item.selectedVariant ? item.selectedVariant.price : item.product.price;
+          return total + price * item.quantity;
+        }, 0);
       },
 
       getItemCount: () => {
@@ -121,6 +118,6 @@ export const useCartStore = create<CartState>()(
     {
       name: 'cahaya-sayur-cart',
       storage: createJSONStorage(() => localStorage),
-    }
-  )
+    },
+  ),
 );

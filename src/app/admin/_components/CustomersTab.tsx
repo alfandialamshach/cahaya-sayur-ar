@@ -18,7 +18,7 @@ export default function CustomersTab({ orders, customers }: { orders: OrderRecor
     if (!customerSearch.trim()) return customers;
     const q = customerSearch.toLowerCase().trim();
     return customers.filter(
-      (c) => c.name.toLowerCase().includes(q) || c.whatsapp.includes(q) || c.address.toLowerCase().includes(q)
+      (c) => c.name.toLowerCase().includes(q) || c.whatsapp.includes(q) || c.address.toLowerCase().includes(q),
     );
   }, [customers, customerSearch]);
 
@@ -37,7 +37,6 @@ export default function CustomersTab({ orders, customers }: { orders: OrderRecor
     document.body.removeChild(link);
     showToast('File Data Pelanggan (CSV/Excel) berhasil diunduh!', 'success');
   };
-
 
   return (
     <div className="space-y-6">
@@ -126,31 +125,52 @@ export default function CustomersTab({ orders, customers }: { orders: OrderRecor
                 {filteredCustomers.map((c, idx) => {
                   const waLink = whatsappUrl(
                     c.whatsapp,
-                    `Halo Kak ${c.name}! Terima kasih telah belanja di Cahaya Sayur AR Wangon 🥬. Ada stok sayur & bumbu segar pilihan hari ini. Apakah ada kebutuhan dapur yang bisa kami bantu?`
+                    `Halo Kak ${c.name}! Terima kasih telah belanja di Cahaya Sayur AR Wangon 🥬. Ada stok sayur & bumbu segar pilihan hari ini. Apakah ada kebutuhan dapur yang bisa kami bantu?`,
                   );
 
                   return (
-                    <tr key={idx} className="block md:table-row px-4 py-3 md:p-0 hover:bg-slate-700/40 transition-colors">
-                      <td data-label="Pelanggan" className="block md:table-cell py-1.5 md:py-0 md:p-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
+                    <tr
+                      key={idx}
+                      className="block md:table-row px-4 py-3 md:p-0 hover:bg-slate-700/40 transition-colors"
+                    >
+                      <td
+                        data-label="Pelanggan"
+                        className="block md:table-cell py-1.5 md:py-0 md:p-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                      >
                         <div className="font-bold text-white text-sm">{c.name}</div>
                         <div className="text-[10px] text-slate-400">Terakhir: {c.lastOrderDate}</div>
                       </td>
-                      <td data-label="WhatsApp" className="block md:table-cell py-1.5 md:py-0 md:p-4 font-mono font-bold text-emerald-400 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
+                      <td
+                        data-label="WhatsApp"
+                        className="block md:table-cell py-1.5 md:py-0 md:p-4 font-mono font-bold text-emerald-400 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                      >
                         {c.whatsapp}
                       </td>
-                      <td data-label="Alamat" className="block md:table-cell py-1.5 md:py-0 md:p-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
+                      <td
+                        data-label="Alamat"
+                        className="block md:table-cell py-1.5 md:py-0 md:p-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                      >
                         <div className="text-slate-200">{c.address}</div>
                         <div className="text-[10px] text-emerald-400 font-semibold">{c.subDistrict}</div>
                       </td>
-                      <td data-label="Frekuensi Order" className="block md:table-cell py-1.5 md:py-0 md:p-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
+                      <td
+                        data-label="Frekuensi Order"
+                        className="block md:table-cell py-1.5 md:py-0 md:p-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                      >
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold text-[11px]">
                           {c.orderCount}x Pesanan
                         </span>
                       </td>
-                      <td data-label="Total Belanja" className="block md:table-cell py-1.5 md:py-0 md:p-4 font-bold text-white text-sm before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
+                      <td
+                        data-label="Total Belanja"
+                        className="block md:table-cell py-1.5 md:py-0 md:p-4 font-bold text-white text-sm before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                      >
                         {c.totalSpent > 0 ? formatRupiah(c.totalSpent) : 'Request Borongan'}
                       </td>
-                      <td data-label="Aksi" className="block md:table-cell py-1.5 md:py-0 md:p-4 md:text-right before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
+                      <td
+                        data-label="Aksi"
+                        className="block md:table-cell py-1.5 md:py-0 md:p-4 md:text-right before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                      >
                         <a
                           href={waLink}
                           target="_blank"

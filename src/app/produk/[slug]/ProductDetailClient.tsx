@@ -11,17 +11,7 @@ import { useToastStore } from '@/src/store/toastStore';
 import QuantitySelector from '@/src/components/QuantitySelector';
 import ProductGrid from '@/src/components/ProductGrid';
 import Button from '@/src/components/Button';
-import { 
-  ShoppingBag, 
-  Heart, 
-  Star, 
-  ShieldCheck, 
-  Truck, 
-  ArrowLeft, 
-  MapPin,
-  CheckCircle2,
-  Sparkles
-} from 'lucide-react';
+import { ShoppingBag, Heart, Star, ShieldCheck, Truck, ArrowLeft, MapPin, CheckCircle2, Sparkles } from 'lucide-react';
 import { formatRupiah } from '@/src/utils/format';
 import { availableStock, defaultVariant } from '@/src/utils/stock';
 
@@ -52,7 +42,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
     addItem(product, quantity, selectedVariant);
     showToast(
       `${quantity}x "${product.name}${selectedVariant ? ` (${selectedVariant.name})` : ''}" telah ditambahkan ke keranjang!`,
-      'success'
+      'success',
     );
   };
 
@@ -64,12 +54,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
 
   const handleFavoriteToggle = () => {
     toggleFavorite(product);
-    showToast(
-      !fav
-        ? `"${product.name}" ditambahkan ke favorit.`
-        : `"${product.name}" dihapus dari favorit.`,
-      'info'
-    );
+    showToast(!fav ? `"${product.name}" ditambahkan ke favorit.` : `"${product.name}" dihapus dari favorit.`, 'info');
   };
 
   const discountPercent = currentOriginalPrice
@@ -78,7 +63,6 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
-      
       {/* Back Button */}
       <div>
         <Link
@@ -92,7 +76,6 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
 
       {/* Main Product Info Section */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 lg:p-10 border border-slate-200 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-10">
-        
         {/* Left Column: Image Gallery */}
         <div className="lg:col-span-6 space-y-4">
           <div className="relative aspect-4/3 sm:aspect-square w-full rounded-2xl bg-emerald-50 overflow-hidden border border-slate-100 shadow-inner">
@@ -131,9 +114,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
             <button
               onClick={handleFavoriteToggle}
               className={`absolute top-4 right-4 p-3 rounded-full backdrop-blur-md transition-all shadow-md z-10 cursor-pointer ${
-                fav
-                  ? 'bg-rose-600 text-white'
-                  : 'bg-white/90 text-slate-700 hover:text-rose-500'
+                fav ? 'bg-rose-600 text-white' : 'bg-white/90 text-slate-700 hover:text-rose-500'
               }`}
               aria-label="Toggle Favorit"
             >
@@ -145,12 +126,9 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
         {/* Right Column: Details & Purchasing Controls */}
         <div className="lg:col-span-6 flex flex-col justify-between space-y-6">
           <div className="space-y-4">
-            
             {/* Category & Origin */}
             <div className="flex items-center gap-3 text-xs font-bold">
-              <span className="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-lg">
-                {product.categoryName}
-              </span>
+              <span className="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-lg">{product.categoryName}</span>
               {product.origin && (
                 <span className="flex items-center gap-1 text-slate-500">
                   <MapPin className="w-3.5 h-3.5 text-emerald-700" />
@@ -160,9 +138,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
             </div>
 
             {/* Title */}
-            <h1 className="text-3xl sm:text-4xl font-black text-slate-900 leading-tight">
-              {product.name}
-            </h1>
+            <h1 className="text-3xl sm:text-4xl font-black text-slate-900 leading-tight">{product.name}</h1>
 
             {/* Rating & Stock */}
             <div className="flex items-center gap-4 text-xs text-slate-600 border-b border-slate-100 pb-4">
@@ -182,7 +158,9 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
               ) : (
                 <div className="flex items-center gap-1 text-emerald-700 font-bold">
                   <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-                  <span>Stok Tersedia ({stock} {currentUnit})</span>
+                  <span>
+                    Stok Tersedia ({stock} {currentUnit})
+                  </span>
                 </div>
               )}
             </div>
@@ -211,7 +189,9 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
                         }`}
                       >
                         <span>{v.name}</span>
-                        <span className={`text-[11px] font-bold ${isSelected ? 'text-emerald-100' : 'text-emerald-700'}`}>
+                        <span
+                          className={`text-[11px] font-bold ${isSelected ? 'text-emerald-100' : 'text-emerald-700'}`}
+                        >
                           ({formatRupiah(v.price)})
                         </span>
                       </button>
@@ -223,25 +203,19 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
 
             {/* Price Box */}
             <div className="bg-emerald-50/70 rounded-2xl p-4 border border-emerald-100/80 flex items-baseline gap-3">
-              <span className="text-3xl font-black text-emerald-800">
-                {formatRupiah(currentPrice)}
-              </span>
+              <span className="text-3xl font-black text-emerald-800">{formatRupiah(currentPrice)}</span>
               {currentOriginalPrice && (
                 <span className="text-base text-slate-500 line-through font-medium">
                   {formatRupiah(currentOriginalPrice)}
                 </span>
               )}
-              <span className="text-xs text-emerald-700 font-semibold ml-auto">
-                / {currentUnit}
-              </span>
+              <span className="text-xs text-emerald-700 font-semibold ml-auto">/ {currentUnit}</span>
             </div>
 
             {/* Description */}
             <div className="space-y-2">
               <h2 className="font-bold text-slate-900 text-sm">Deskripsi Produk:</h2>
-              <p className="text-slate-600 text-sm leading-relaxed">
-                {product.description}
-              </p>
+              <p className="text-slate-600 text-sm leading-relaxed">{product.description}</p>
             </div>
 
             {/* Nutrition Highlights */}
@@ -261,16 +235,19 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
                 </div>
               </div>
             )}
-
           </div>
 
           {/* Quantity Selector & Action CTAs */}
           <div className="space-y-4 pt-4 border-t border-slate-100">
             {stock <= 0 ? (
               <div className="bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 text-center space-y-1">
-                <div className="font-extrabold text-sm">{otherVariantInStock ? 'Varian Ini Sedang Habis' : 'Produk Ini Sedang Habis'}</div>
+                <div className="font-extrabold text-sm">
+                  {otherVariantInStock ? 'Varian Ini Sedang Habis' : 'Produk Ini Sedang Habis'}
+                </div>
                 <div className="text-xs text-rose-600">
-                  {otherVariantInStock ? 'Pilih ukuran lain di atas.' : 'Silakan hubungi WhatsApp CS atau tunggu panen berikutnya.'}
+                  {otherVariantInStock
+                    ? 'Pilih ukuran lain di atas.'
+                    : 'Silakan hubungi WhatsApp CS atau tunggu panen berikutnya.'}
                 </div>
               </div>
             ) : (
@@ -325,23 +302,17 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
                 <span>Pengiriman Cepat</span>
               </span>
             </div>
-
           </div>
-
         </div>
-
       </div>
 
       {/* Related Products */}
       {relatedProducts.length > 0 && (
         <section className="space-y-6 pt-6">
-          <h2 className="text-2xl font-extrabold text-slate-900">
-            Produk Terkait Dalam Kategori Ini
-          </h2>
+          <h2 className="text-2xl font-extrabold text-slate-900">Produk Terkait Dalam Kategori Ini</h2>
           <ProductGrid products={relatedProducts} />
         </section>
       )}
-
     </div>
   );
 }

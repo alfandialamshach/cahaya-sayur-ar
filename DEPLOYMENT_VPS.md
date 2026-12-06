@@ -6,7 +6,7 @@ Panduan ini dirancang untuk sistem operasi **Ubuntu 22.04 LTS / 24.04 LTS** atau
 
 ## 1. Persiapan Awal di VPS (Swap Memory)
 
-Di server dengan RAM 2GB, **sangat wajib** mengaktifkan Swap Memory sebesar 4GB agar server tidak kehabisan memori (*Out-Of-Memory*) saat build Docker:
+Di server dengan RAM 2GB, **sangat wajib** mengaktifkan Swap Memory sebesar 4GB agar server tidak kehabisan memori (_Out-Of-Memory_) saat build Docker:
 
 ```bash
 # 1. Update paket server
@@ -74,11 +74,13 @@ openssl rand -hex 32   # untuk JWT_SECRET
 ```
 
 Penting:
+
 - Lupa password pembeli butuh email: isi `SMTP_HOST`, `SMTP_PORT` (587/STARTTLS), `SMTP_USER`, `SMTP_PASSWORD`,
   `SMTP_FROM`, dan `APP_BASE_URL` (mis. `https://domainanda.com`) di `.env`. Tanpa SMTP, tautan reset tidak terkirim.
 
 **Pembayaran online DOKU (opsional).** Isi `DOKU_CLIENT_ID`, `DOKU_SECRET_KEY` dari DOKU Back Office (Integration > API Keys), dan `DOKU_BASE_URL=https://api.doku.com` untuk produksi (sandbox: `https://api-sandbox.doku.com`). Lalu di Back Office, atur **Notification URL** untuk metode pembayaran yang dipakai ke `https://domainanda.com/api/v1/payments/doku/notify`. Path URL itu ikut menjadi bagian tanda tangan, jadi Nginx harus meneruskan `/api/v1/` apa adanya (sudah begitu di konfigurasi bagian 5). Status "Lunas" hanya berubah lewat notifikasi DOKU yang bertanda tangan sah dan nominalnya sama dengan total pesanan.
-  Akun admin tidak bisa direset lewat fitur ini (password admin diatur lewat `ADMIN_DEFAULT_PASSWORD`).
+Akun admin tidak bisa direset lewat fitur ini (password admin diatur lewat `ADMIN_DEFAULT_PASSWORD`).
+
 - Login admin memakai username + `ADMIN_DEFAULT_PASSWORD` (minimal 12 karakter) tanpa OTP, jadi password itu
   satu-satunya pelindung panel admin: pakai yang panjang dan acak, dan jangan dipakai di tempat lain.
   Percobaan gagal dibatasi 5 kali per IP + akun (kunci 15 menit).
@@ -122,11 +124,13 @@ sudo apt install -y nginx certbot python3-certbot-nginx
 ```
 
 Buat konfigurasi Nginx untuk domain Anda:
+
 ```bash
 sudo nano /etc/nginx/sites-available/cahayasayur
 ```
 
 Salin konfigurasi berikut (ganti `cahayasayur.com` dengan domain Anda):
+
 ```nginx
 server {
     listen 80;
@@ -159,6 +163,7 @@ server {
 ```
 
 Aktifkan konfigurasi dan minta sertifikat SSL gratis:
+
 ```bash
 # Aktifkan konfigurasi
 sudo ln -s /etc/nginx/sites-available/cahayasayur /etc/nginx/sites-enabled/
@@ -189,11 +194,13 @@ sudo ufw enable
 ## 7. Pemeliharaan & Update Kode Selanjutnya
 
 Jika Anda melakukan update kode di GitHub / Git:
+
 ```bash
 cd /var/www/cahaya-sayur-ar
 git pull origin main
 docker compose -f docker-compose.prod.yml up -d --build
 ```
+
 Aplikasi akan diperbarui secara otomatis tanpa kehilangan data pesanan atau database PostgreSQL.
 
 ---
@@ -255,5 +262,5 @@ Backup lama tanpa enkripsi (`.sql.gz`) dipulihkan seperti dulu: `gunzip -c <berk
 
 - **JWT_SECRET**: ganti di `.env`, lalu `docker compose -f docker-compose.prod.yml up -d backend`.
   Semua sesi login (admin dan pembeli) otomatis keluar.
-- **DB_PASSWORD**: ubah password di Postgres (`ALTER USER ... PASSWORD '...'`) *dan* di `.env`,
+- **DB_PASSWORD**: ubah password di Postgres (`ALTER USER ... PASSWORD '...'`) _dan_ di `.env`,
   lalu restart backend.

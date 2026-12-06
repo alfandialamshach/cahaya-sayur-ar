@@ -20,9 +20,8 @@ export default function PartnerSection() {
     { id: 'Pemasok / Supplier', name: 'Pemasok / Supplier' },
   ];
 
-  const filteredPartners = selectedCategory === 'all'
-    ? partners
-    : partners.filter((p) => p.category === selectedCategory);
+  const filteredPartners =
+    selectedCategory === 'all' ? partners : partners.filter((p) => p.category === selectedCategory);
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
@@ -46,7 +45,8 @@ export default function PartnerSection() {
           Telah Bekerja Sama &amp; Dipercaya Oleh
         </h2>
         <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
-          Daftar usaha kuliner, catering, serta penyuplai, tengkulak pasar, &amp; petani yang bermitra dengan Cahaya Sayur AR.
+          Daftar usaha kuliner, catering, serta penyuplai, tengkulak pasar, &amp; petani yang bermitra dengan Cahaya
+          Sayur AR.
         </p>
       </div>
 
@@ -77,11 +77,7 @@ export default function PartnerSection() {
             <div className="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center shrink-0 mt-0.5 border border-slate-200">
               {partner.logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={partner.logoUrl}
-                  alt={partner.name}
-                  className="w-full h-full object-cover rounded-xl"
-                />
+                <img src={partner.logoUrl} alt={partner.name} className="w-full h-full object-cover rounded-xl" />
               ) : (
                 getCategoryIcon(partner.category)
               )}
@@ -91,13 +87,9 @@ export default function PartnerSection() {
               <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded inline-block truncate max-w-full">
                 {partner.category}
               </span>
-              <h3 className="font-extrabold text-slate-900 text-sm truncate">
-                {partner.name}
-              </h3>
+              <h3 className="font-extrabold text-slate-900 text-sm truncate">{partner.name}</h3>
               {partner.description && (
-                <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
-                  {partner.description}
-                </p>
+                <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">{partner.description}</p>
               )}
             </div>
           </div>

@@ -6,13 +6,7 @@ import ProductGrid from '@/src/components/ProductGrid';
 import CategoryCard from '@/src/components/CategoryCard';
 import Button from '@/src/components/Button';
 import DynamicIcon from '@/src/components/DynamicIcon';
-import { 
-  Leaf, 
-  ShoppingBag, 
-  ArrowRight, 
-  PackageCheck,
-  PartyPopper
-} from 'lucide-react';
+import { Leaf, ShoppingBag, ArrowRight, PackageCheck, PartyPopper } from 'lucide-react';
 
 import PromoSection from '@/src/components/PromoSection';
 import PartnerSection from '@/src/components/PartnerSection';
@@ -23,16 +17,12 @@ export default async function HomePage() {
   const featuredProducts = products.filter((p) => p.featured).slice(0, 4);
   const newProducts = products.filter((p) => p.isNew).slice(0, 4);
 
-
   return (
     <div className="space-y-16 pb-16">
-      
       {/* 1. HERO SECTION */}
       <section className="relative overflow-hidden bg-emerald-900 text-white pt-12 pb-20 lg:pt-20 lg:pb-28">
-
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            
             {/* Left Content */}
             <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
               <p className="text-sm font-semibold text-emerald-200">Sayur &amp; bumbu segar, dipilah setiap pagi</p>
@@ -42,18 +32,29 @@ export default async function HomePage() {
               </h1>
 
               <p className="text-base sm:text-lg text-emerald-100/90 leading-relaxed max-w-2xl mx-auto lg:mx-0 font-normal">
-                Belanja kebutuhan dapur dan sayuran segar area Wangon &amp; sekitarnya dengan mudah. Dipilah rapi dan diantar langsung ke depan pintu rumah Anda.
+                Belanja kebutuhan dapur dan sayuran segar area Wangon &amp; sekitarnya dengan mudah. Dipilah rapi dan
+                diantar langsung ke depan pintu rumah Anda.
               </p>
 
               <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
                 <Link href="/produk" className="w-full sm:w-auto">
-                  <Button variant="primary" size="lg" fullWidth className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold shadow-lg shadow-emerald-500/30">
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    fullWidth
+                    className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold shadow-lg shadow-emerald-500/30"
+                  >
                     <ShoppingBag className="w-5 h-5" />
                     <span>Belanja Sekarang</span>
                   </Button>
                 </Link>
                 <Link href="/produk" className="w-full sm:w-auto">
-                  <Button variant="outline" size="lg" fullWidth className="!border-emerald-400 !text-emerald-100 hover:bg-emerald-800/60">
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    fullWidth
+                    className="!border-emerald-400 !text-emerald-100 hover:bg-emerald-800/60"
+                  >
                     <span>Lihat Katalog Produk</span>
                     <ArrowRight className="w-5 h-5" />
                   </Button>
@@ -90,7 +91,6 @@ export default async function HomePage() {
                 />
               </div>
             </div>
-
           </div>
         </div>
       </section>
@@ -102,11 +102,12 @@ export default async function HomePage() {
             <div className="text-xs font-extrabold text-emerald-700 uppercase tracking-widest mb-1">
               Pilihan Pangan Harian
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-              Kategori Produk Segar
-            </h2>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">Kategori Produk Segar</h2>
           </div>
-          <Link href="/produk" className="text-sm font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1">
+          <Link
+            href="/produk"
+            className="text-sm font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1"
+          >
             <span>Lihat Semua Kategori</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
@@ -131,11 +132,12 @@ export default async function HomePage() {
             <div className="text-xs font-extrabold text-emerald-700 uppercase tracking-widest mb-1">
               Favorit Pelanggan
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-              Produk Unggulan Hari Ini
-            </h2>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">Produk Unggulan Hari Ini</h2>
           </div>
-          <Link href="/produk" className="text-sm font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1">
+          <Link
+            href="/produk"
+            className="text-sm font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1"
+          >
             <span>Lihat Semua Produk</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
@@ -151,15 +153,18 @@ export default async function HomePage() {
             <span className="bg-amber-400 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">
               Hemat Praktis
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black leading-tight">
-              Paket Hemat Masak Harian Lengkap Bumbu!
-            </h2>
+            <h2 className="text-3xl sm:text-4xl font-black leading-tight">Paket Hemat Masak Harian Lengkap Bumbu!</h2>
             <p className="text-emerald-100 text-sm sm:text-base leading-relaxed">
-              Dapatkan racikan Paket Sayur Sop &amp; Sayur Asem lengkap segar dengan bumbu siap pakai. Hemat waktu belanja dan memasak untuk keluarga tercinta.
+              Dapatkan racikan Paket Sayur Sop &amp; Sayur Asem lengkap segar dengan bumbu siap pakai. Hemat waktu
+              belanja dan memasak untuk keluarga tercinta.
             </p>
             <div className="pt-2">
               <Link href="/kategori/paket-hemat">
-                <Button variant="primary" size="lg" className="bg-white text-emerald-900 hover:bg-emerald-50 font-extrabold">
+                <Button
+                  variant="primary"
+                  size="lg"
+                  className="bg-white text-emerald-900 hover:bg-emerald-50 font-extrabold"
+                >
                   <PackageCheck className="w-5 h-5 text-emerald-700" />
                   <span>Lihat Paket Hemat</span>
                 </Button>
@@ -181,11 +186,16 @@ export default async function HomePage() {
               Ada Acara Hajatan, Syukuran, atau Catering?
             </h2>
             <p className="text-slate-950/90 text-sm sm:text-base font-medium leading-relaxed">
-              Kami siap memasok sayuran segar &amp; bumbu dapur porsi besar langsung dari petani &amp; penyuplai lokal. Bebas request jenis &amp; jumlah kiloan untuk kebutuhan acara Anda!
+              Kami siap memasok sayuran segar &amp; bumbu dapur porsi besar langsung dari petani &amp; penyuplai lokal.
+              Bebas request jenis &amp; jumlah kiloan untuk kebutuhan acara Anda!
             </p>
             <div className="pt-2">
               <Link href="/pesanan-hajatan">
-                <Button variant="primary" size="lg" className="bg-slate-950 hover:bg-slate-900 text-amber-300 font-extrabold shadow-lg">
+                <Button
+                  variant="primary"
+                  size="lg"
+                  className="bg-slate-950 hover:bg-slate-900 text-amber-300 font-extrabold shadow-lg"
+                >
                   <PartyPopper className="w-5 h-5 text-amber-400" />
                   <span>Request Pesanan Hajatan Sekarang &rarr;</span>
                 </Button>
@@ -193,9 +203,7 @@ export default async function HomePage() {
             </div>
           </div>
           <div className="w-full md:w-auto shrink-0 bg-slate-950/90 text-white p-6 rounded-2xl border border-amber-400/30 space-y-3 max-w-xs text-xs">
-            <div className="font-extrabold text-amber-300 text-sm">
-              Keuntungan Pesan Borongan:
-            </div>
+            <div className="font-extrabold text-amber-300 text-sm">Keuntungan Pesan Borongan:</div>
             <ul className="space-y-2 text-slate-200">
               <li>✓ Bebas pilih jenis sayur &amp; bumbu</li>
               <li>✓ Pengiriman subuh jam 05:00 WIB</li>
@@ -207,24 +215,25 @@ export default async function HomePage() {
       </section>
 
       {/* 5. PRODUK TERBARU */}
-      {newProducts.length > 0 && (<section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 gap-4">
-          <div>
-            <div className="text-xs font-extrabold text-emerald-700 uppercase tracking-widest mb-1">
-              Stok Pilihan
+      {newProducts.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 gap-4">
+            <div>
+              <div className="text-xs font-extrabold text-emerald-700 uppercase tracking-widest mb-1">Stok Pilihan</div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">Produk Pilihan Terbaru</h2>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-              Produk Pilihan Terbaru
-            </h2>
+            <Link
+              href="/produk?sort=terbaru"
+              className="text-sm font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1"
+            >
+              <span>Katalog Terbaru</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
-          <Link href="/produk?sort=terbaru" className="text-sm font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1">
-            <span>Katalog Terbaru</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
 
-        <ProductGrid products={newProducts} />
-      </section>)}
+          <ProductGrid products={newProducts} />
+        </section>
+      )}
 
       {/* 6. KEUNGGULAN CAHAYA SAYUR AR */}
       <section className="bg-emerald-900 text-white py-16">
@@ -233,9 +242,7 @@ export default async function HomePage() {
             <span className="text-emerald-400 font-extrabold text-xs uppercase tracking-widest">
               Mengapa Memilih Kami
             </span>
-            <h2 className="text-3xl font-black mt-1">
-              Keunggulan Cahaya Sayur AR
-            </h2>
+            <h2 className="text-3xl font-black mt-1">Keunggulan Cahaya Sayur AR</h2>
             <p className="text-emerald-200 text-sm mt-2">
               Layanan belanja kebutuhan dapur yang ramah, praktis, dan transparan untuk warga Wangon &amp; sekitarnya.
             </p>
@@ -251,9 +258,7 @@ export default async function HomePage() {
                   <DynamicIcon name={adv.icon} className="w-8 h-8 text-emerald-700" />
                 </div>
                 <h3 className="font-bold text-lg text-white">{adv.title}</h3>
-                <p className="text-xs text-emerald-200/80 leading-relaxed">
-                  {adv.description}
-                </p>
+                <p className="text-xs text-emerald-200/80 leading-relaxed">{adv.description}</p>
               </div>
             ))}
           </div>
@@ -292,7 +297,6 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-
     </div>
   );
 }

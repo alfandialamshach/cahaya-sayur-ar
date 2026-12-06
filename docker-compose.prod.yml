@@ -12,7 +12,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      test: ['CMD-SHELL', 'pg_isready -U ${DB_USER} -d ${DB_NAME}']
       interval: 5s
       timeout: 5s
       retries: 5
@@ -31,9 +31,9 @@ services:
       GIN_MODE: release
       APP_ENV: production
       SENTRY_DSN: ${SENTRY_DSN:-}
-      PORT: "8080"
+      PORT: '8080'
       DB_HOST: postgres
-      DB_PORT: "5432"
+      DB_PORT: '5432'
       DB_USER: ${DB_USER:?isi DB_USER}
       DB_PASSWORD: ${DB_PASSWORD:?isi DB_PASSWORD}
       DB_NAME: ${DB_NAME:?isi DB_NAME}
@@ -56,12 +56,12 @@ services:
       DOKU_BASE_URL: ${DOKU_BASE_URL:-https://api-sandbox.doku.com}
       APP_BASE_URL: ${APP_BASE_URL:-}
     ports:
-      - "127.0.0.1:8080:8080"
+      - '127.0.0.1:8080:8080'
     depends_on:
       postgres:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/health >/dev/null || exit 1"]
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:8080/health >/dev/null || exit 1']
       interval: 15s
       timeout: 5s
       retries: 5
@@ -80,16 +80,16 @@ services:
     restart: unless-stopped
     environment:
       NODE_ENV: production
-      PORT: "3000"
+      PORT: '3000'
       # Panggilan server-side (SSR) lewat jaringan Docker, bukan URL publik.
       API_INTERNAL_URL: http://backend:8080/api/v1
     ports:
-      - "127.0.0.1:3000:3000"
+      - '127.0.0.1:3000:3000'
     depends_on:
       backend:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ >/dev/null || exit 1"]
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:3000/ >/dev/null || exit 1']
       interval: 15s
       timeout: 5s
       retries: 5

@@ -54,10 +54,8 @@ export default function HajatanInvoiceModal({ isOpen, onClose, data }: HajatanIn
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-      
       {/* Modal Container */}
       <div className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden border border-slate-200 my-auto animate-in fade-in zoom-in duration-200">
-        
         {/* Action Header Bar (Hidden during print) */}
         <div className="print:hidden bg-slate-900 text-white px-6 py-4 flex items-center justify-between border-b border-slate-800">
           <div className="flex items-center gap-2 font-bold text-sm">
@@ -84,7 +82,6 @@ export default function HajatanInvoiceModal({ isOpen, onClose, data }: HajatanIn
 
         {/* PRINTABLE AREA */}
         <div className="p-6 sm:p-10 bg-white text-slate-900 space-y-6 text-xs leading-relaxed" id="printable-invoice">
-          
           {/* Header Brand */}
           <div className="flex flex-col sm:flex-row justify-between items-start border-b-2 border-emerald-700 pb-5 gap-4">
             <div className="space-y-1">
@@ -115,17 +112,29 @@ export default function HajatanInvoiceModal({ isOpen, onClose, data }: HajatanIn
           {/* Customer & Event Details */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
             <div className="space-y-1">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">Data Pemesan / Penanggung Jawab:</span>
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">
+                Data Pemesan / Penanggung Jawab:
+              </span>
               <div className="font-extrabold text-sm text-slate-900">{data.fullName}</div>
               <div className="text-slate-600 font-medium">WhatsApp: {data.whatsapp}</div>
               {data.address && <div className="text-slate-600 font-medium">Alamat: {data.address}</div>}
             </div>
 
             <div className="space-y-1 border-t sm:border-t-0 sm:border-l border-slate-200 pt-2 sm:pt-0 sm:pl-4">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">Detail Acara &amp; Pengiriman:</span>
-              <div className="font-semibold text-slate-800">Jenis Acara: <strong>{data.eventType}</strong></div>
-              <div className="font-semibold text-slate-800">Tanggal Kirim: <strong>{data.eventDate}</strong> (Jam {data.eventTime} WIB)</div>
-              {data.budget && <div className="font-semibold text-slate-800">Estimasi Budget: <strong>{data.budget}</strong></div>}
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">
+                Detail Acara &amp; Pengiriman:
+              </span>
+              <div className="font-semibold text-slate-800">
+                Jenis Acara: <strong>{data.eventType}</strong>
+              </div>
+              <div className="font-semibold text-slate-800">
+                Tanggal Kirim: <strong>{data.eventDate}</strong> (Jam {data.eventTime} WIB)
+              </div>
+              {data.budget && (
+                <div className="font-semibold text-slate-800">
+                  Estimasi Budget: <strong>{data.budget}</strong>
+                </div>
+              )}
             </div>
           </div>
 
@@ -166,7 +175,8 @@ export default function HajatanInvoiceModal({ isOpen, onClose, data }: HajatanIn
 
           {/* Info Banner */}
           <div className="bg-emerald-50 p-3 rounded-2xl border border-emerald-200 text-[11px] text-emerald-900 leading-relaxed font-medium">
-            ℹ️ <strong>Informasi Penawaran:</strong> Dokumen ini adalah Nota Pengajuan Request Hajatan / Borongan Cahaya Sayur AR. Total rincian biaya final akan dikonfirmasi oleh Admin via WhatsApp.
+            ℹ️ <strong>Informasi Penawaran:</strong> Dokumen ini adalah Nota Pengajuan Request Hajatan / Borongan Cahaya
+            Sayur AR. Total rincian biaya final akan dikonfirmasi oleh Admin via WhatsApp.
           </div>
 
           {/* Footer Stamps & Signature */}
@@ -191,7 +201,6 @@ export default function HajatanInvoiceModal({ isOpen, onClose, data }: HajatanIn
               </div>
             </div>
           </div>
-
         </div>
 
         {/* Action Footer Bar (Visible on screen, hidden during print) */}
@@ -222,9 +231,7 @@ export default function HajatanInvoiceModal({ isOpen, onClose, data }: HajatanIn
             </button>
           </div>
         </div>
-
       </div>
-
     </div>
   );
 }

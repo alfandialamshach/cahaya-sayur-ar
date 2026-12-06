@@ -18,9 +18,18 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'mobile-360', use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: { width: 360, height: 780 } } },
-    { name: 'tablet-768', use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: { width: 768, height: 1024 } } },
-    { name: 'desktop-1280', use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: { width: 1280, height: 800 } } },
+    {
+      name: 'mobile-360',
+      use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: { width: 360, height: 780 } },
+    },
+    {
+      name: 'tablet-768',
+      use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: { width: 768, height: 1024 } },
+    },
+    {
+      name: 'desktop-1280',
+      use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: { width: 1280, height: 800 } },
+    },
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined

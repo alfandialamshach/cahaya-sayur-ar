@@ -5,7 +5,7 @@ import { calculateShipping, SHIPPING_ZONES } from './shipping';
 
 // Berkas yang sama dibaca tes Go (backend/internal/service/shipping_test.go): aturan ongkir frontend dan backend tidak bisa berbeda diam-diam.
 const golden = JSON.parse(
-  fs.readFileSync(path.resolve(__dirname, '../../backend/internal/service/testdata/shipping_cases.json'), 'utf8')
+  fs.readFileSync(path.resolve(__dirname, '../../backend/internal/service/testdata/shipping_cases.json'), 'utf8'),
 ) as {
   zones: Record<string, { name: string; baseFee: number }>;
   cases: { zone: string; subtotal: number; baseFee: number; subsidy: number; net: number }[];

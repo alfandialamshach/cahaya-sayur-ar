@@ -8,11 +8,7 @@ interface SearchBarProps {
   placeholder?: string;
 }
 
-export default function SearchBar({
-  value,
-  onChange,
-  placeholder = 'Cari sayur atau bumbu dapur...',
-}: SearchBarProps) {
+export default function SearchBar({ value, onChange, placeholder = 'Cari sayur atau bumbu dapur...' }: SearchBarProps) {
   return (
     <div className="relative w-full">
       <Search className="w-5 h-5 text-emerald-700 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />

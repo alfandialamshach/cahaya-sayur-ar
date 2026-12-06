@@ -57,11 +57,7 @@ export async function logoutSession(): Promise<void> {
 // ==========================================
 // 1. PRODUK (PUBLIC)
 // ==========================================
-export async function fetchProductsFromBackend(
-  search = '',
-  category = '',
-  sort = ''
-): Promise<Product[]> {
+export async function fetchProductsFromBackend(search = '', category = '', sort = ''): Promise<Product[]> {
   const params = new URLSearchParams();
   if (search) params.set('search', search);
   if (category) params.set('category', category);
@@ -159,9 +155,7 @@ export async function startDokuPayment(orderId: string, whatsapp: string): Promi
   return body.data.paymentUrl;
 }
 
-export async function submitHajatanOrderToBackend(
-  hajatan: HajatanInvoiceData
-): Promise<HajatanInvoiceData> {
+export async function submitHajatanOrderToBackend(hajatan: HajatanInvoiceData): Promise<HajatanInvoiceData> {
   const res = await apiFetch(`${API_BASE_URL}/orders/hajatan`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -193,7 +187,7 @@ export async function submitHajatanOrderToBackend(
 export async function validatePromoCodeWithBackend(
   code: string,
   subtotal: number,
-  items: Array<{ productId: number; category: string; price: number; quantity: number }>
+  items: Array<{ productId: number; category: string; price: number; quantity: number }>,
 ): Promise<PromoValidationResult> {
   const res = await apiFetch(`${API_BASE_URL}/promos/validate`, {
     method: 'POST',
@@ -394,7 +388,7 @@ export async function fetchTrackedOrder(id: string, whatsapp: string): Promise<a
   const path = id.startsWith('HAJATAN') ? 'orders/hajatan' : 'orders';
   const res = await apiFetch(
     `${API_BASE_URL}/${path}/${encodeURIComponent(id)}?whatsapp=${encodeURIComponent(whatsapp)}`,
-    { cache: 'no-store' }
+    { cache: 'no-store' },
   );
   if (!res.ok) throw new Error('Pesanan tidak ditemukan');
   return (await res.json()).data;
@@ -405,10 +399,7 @@ export async function fetchMyOrders(): Promise<OrderRecord[]> {
   const res = await apiFetch(`${API_BASE_URL}/account/orders`, { cache: 'no-store' });
   if (!res.ok) throw new Error('Gagal memuat riwayat pesanan');
   const data = (await res.json()).data || {};
-  return sortNewestFirst([
-    ...(data.orders || []).map(toCheckoutRecord),
-    ...(data.hajatan || []).map(toHajatanRecord),
-  ]);
+  return sortNewestFirst([...(data.orders || []).map(toCheckoutRecord), ...(data.hajatan || []).map(toHajatanRecord)]);
 }
 
 /** Lempar Error berisi pesan server bila respons gagal (mis. 409 perpindahan status tidak diizinkan). */
@@ -421,7 +412,7 @@ async function throwIfNotOk(res: Response, fallback: string): Promise<void> {
 export async function adminUpdateOrderStatus(
   id: string,
   type: 'checkout' | 'hajatan',
-  status: OrderRecord['status']
+  status: OrderRecord['status'],
 ): Promise<void> {
   const url =
     type === 'hajatan'
@@ -439,14 +430,8 @@ export async function adminUpdateOrderStatus(
   await throwIfNotOk(res, 'Gagal mengubah status pesanan');
 }
 
-export async function adminDeleteOrder(
-  id: string,
-  type: 'checkout' | 'hajatan'
-): Promise<void> {
-  const url =
-    type === 'hajatan'
-      ? `${API_BASE_URL}/admin/orders/hajatan/${id}`
-      : `${API_BASE_URL}/admin/orders/${id}`;
+export async function adminDeleteOrder(id: string, type: 'checkout' | 'hajatan'): Promise<void> {
+  const url = type === 'hajatan' ? `${API_BASE_URL}/admin/orders/hajatan/${id}` : `${API_BASE_URL}/admin/orders/${id}`;
 
   const res = await apiFetch(url, {
     method: 'DELETE',
@@ -531,7 +516,7 @@ export async function adminFetchDailySummary(phone?: string): Promise<DailySumma
 
 export async function adminSendDailySummaryWA(
   targetNumber?: string,
-  message?: string
+  message?: string,
 ): Promise<{ success: boolean; message: string; whatsAppWebUrl?: string }> {
   const res = await apiFetch(`${API_BASE_URL}/admin/reports/send-wa`, {
     method: 'POST',

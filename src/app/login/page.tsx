@@ -8,22 +8,19 @@ import { useCustomerAuthStore, CustomerUser } from '@/src/store/customerAuthStor
 import { useUserProfileStore } from '@/src/store/userProfileStore';
 import { useToastStore } from '@/src/store/toastStore';
 import { useHydrated } from '@/src/hooks/useHydrated';
-import { 
-  authLoginCustomer, 
-  authRegisterCustomer 
-} from '@/src/services/api';
-import { 
-  User, 
-  Mail, 
-  Lock, 
-  Phone, 
-  Eye, 
-  EyeOff, 
-  ArrowRight, 
-  LogOut, 
-  ShoppingBag, 
-  PackageCheck, 
-  ShieldCheck 
+import { authLoginCustomer, authRegisterCustomer } from '@/src/services/api';
+import {
+  User,
+  Mail,
+  Lock,
+  Phone,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  LogOut,
+  ShoppingBag,
+  PackageCheck,
+  ShieldCheck,
 } from 'lucide-react';
 
 function LoginContent() {
@@ -211,7 +208,6 @@ function LoginContent() {
   return (
     <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 bg-slate-50">
       <div className="bg-white rounded-3xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
-        
         {/* Header Decorator */}
         <div className="bg-gradient-to-r from-emerald-800 to-teal-900 p-6 sm:p-8 text-white text-center">
           <Link href="/" className="inline-block mb-3">
@@ -238,9 +234,7 @@ function LoginContent() {
             type="button"
             onClick={() => setActiveTab('login')}
             className={`w-1/2 py-2.5 text-xs font-bold rounded-2xl transition-all cursor-pointer ${
-              activeTab === 'login'
-                ? 'bg-white text-emerald-800 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+              activeTab === 'login' ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Masuk (Login)
@@ -249,9 +243,7 @@ function LoginContent() {
             type="button"
             onClick={() => setActiveTab('register')}
             className={`w-1/2 py-2.5 text-xs font-bold rounded-2xl transition-all cursor-pointer ${
-              activeTab === 'register'
-                ? 'bg-white text-emerald-800 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+              activeTab === 'register' ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Daftar Akun Baru
@@ -260,7 +252,6 @@ function LoginContent() {
 
         {/* Body Content */}
         <div className="p-6 sm:p-8 space-y-6">
-
           {/* OPSI 2A: FORM LOGIN STANDAR */}
           {activeTab === 'login' && (
             <form onSubmit={handleStandardLogin} className="space-y-4">
@@ -376,7 +367,8 @@ function LoginContent() {
                     value={registerPhone}
                     onChange={(e) => setRegisterPhone(e.target.value)}
                     placeholder="081329990699"
-                    autoComplete="tel" inputMode="tel"
+                    autoComplete="tel"
+                    inputMode="tel"
                     className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 text-xs sm:text-sm rounded-xl font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
@@ -435,21 +427,21 @@ function LoginContent() {
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
             <span>Data Anda disimpan aman untuk kemudahan belanja sayur di Wangon.</span>
           </div>
-
         </div>
       </div>
-
     </div>
   );
 }
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-[80vh] flex items-center justify-center text-slate-500 font-semibold">
-        Memuat Halaman Masuk...
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="min-h-[80vh] flex items-center justify-center text-slate-500 font-semibold">
+          Memuat Halaman Masuk...
+        </div>
+      }
+    >
       <LoginContent />
     </Suspense>
   );

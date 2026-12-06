@@ -14,19 +14,22 @@ export default function ReportsTab() {
   const [ownerWhatsappInput, setOwnerWhatsappInput] = useState('0813-2999-0699');
   const [sendingWA, setSendingWA] = useState(false);
 
-  const loadDailyReport = useCallback(async (phone?: string) => {
-    setReportLoading(true);
-    try {
-      const data = await adminFetchDailySummary(phone || ownerWhatsappInput);
-      if (data) {
-        setDailyReport(data);
+  const loadDailyReport = useCallback(
+    async (phone?: string) => {
+      setReportLoading(true);
+      try {
+        const data = await adminFetchDailySummary(phone || ownerWhatsappInput);
+        if (data) {
+          setDailyReport(data);
+        }
+      } catch (e) {
+        console.error('Failed to load daily report:', e);
+      } finally {
+        setReportLoading(false);
       }
-    } catch (e) {
-      console.error('Failed to load daily report:', e);
-    } finally {
-      setReportLoading(false);
-    }
-  }, [ownerWhatsappInput]);
+    },
+    [ownerWhatsappInput],
+  );
 
   const handleSendReportWA = async () => {
     setSendingWA(true);
@@ -51,13 +54,15 @@ export default function ReportsTab() {
   };
 
   // Muat laporan saat tab dibuka.
-  // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps
-  useEffect(() => { void loadDailyReport(); }, []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadDailyReport();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="space-y-6">
       <div className="bg-slate-800/90 border border-slate-700/80 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
-
         {/* Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-700 pb-5">
           <div>
@@ -94,9 +99,7 @@ export default function ReportsTab() {
               <div className="text-xl sm:text-2xl font-black text-amber-300">
                 {formatRupiah(dailyReport.summary.totalRevenue)}
               </div>
-              <div className="text-[10px] text-emerald-400 font-medium">
-                {dailyReport.summary.date}
-              </div>
+              <div className="text-[10px] text-emerald-400 font-medium">{dailyReport.summary.date}</div>
             </div>
 
             <div className="bg-slate-900/80 p-4 rounded-2xl border border-slate-700 space-y-1">
@@ -151,9 +154,7 @@ export default function ReportsTab() {
                   placeholder="Contoh: 0813-2999-0699"
                   className="max-w-xs w-full bg-slate-950 border border-slate-700 text-white rounded-xl px-4 py-2.5 text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
-                <span className="text-[11px] text-slate-400">
-                  Tersimpan untuk jadwal 00:00 WIB
-                </span>
+                <span className="text-[11px] text-slate-400">Tersimpan untuk jadwal 00:00 WIB</span>
               </div>
             </div>
 
@@ -202,7 +203,6 @@ export default function ReportsTab() {
             {dailyReport?.messageFormatted || 'Memuat pratinjau rekapitulasi harian...'}
           </div>
         </div>
-
       </div>
     </div>
   );

@@ -38,10 +38,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const allProducts = await getProducts();
   const filteredProducts = allProducts.filter((p) => p.category === slug);
 
-
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      
       {/* Back button */}
       <div>
         <Link
@@ -54,17 +52,15 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       </div>
 
       {/* Category Header Hero Card */}
-      <div className={`rounded-3xl bg-gradient-to-br ${currentCategory.gradient} text-white p-8 sm:p-10 shadow-lg relative overflow-hidden`}>
+      <div
+        className={`rounded-3xl bg-gradient-to-br ${currentCategory.gradient} text-white p-8 sm:p-10 shadow-lg relative overflow-hidden`}
+      >
         <div className="relative z-10 max-w-2xl space-y-3">
           <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white mb-2 shadow-inner">
             <DynamicIcon name={currentCategory.iconName} className="w-8 h-8" />
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
-            Kategori: {currentCategory.name}
-          </h1>
-          <p className="text-white/90 text-sm sm:text-base leading-relaxed">
-            {currentCategory.description}
-          </p>
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight">Kategori: {currentCategory.name}</h1>
+          <p className="text-white/90 text-sm sm:text-base leading-relaxed">{currentCategory.description}</p>
           <div className="pt-2 inline-block">
             <span className="bg-white/20 backdrop-blur-md text-white text-xs font-bold px-3 py-1.5 rounded-full border border-white/30">
               {filteredProducts.length} Produk Tersedia
@@ -98,7 +94,6 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         products={filteredProducts}
         emptyMessage={`Belum ada produk dalam kategori ${currentCategory.name}.`}
       />
-
     </div>
   );
 }

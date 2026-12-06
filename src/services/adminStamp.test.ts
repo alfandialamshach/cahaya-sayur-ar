@@ -5,7 +5,10 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('adminFetchOrdersStamp', () => {
   it('menggabungkan jumlah dan waktu ubah terakhir menjadi satu cap yang bisa dibandingkan', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ data: { count: 12, latestUpdate: '2026-11-22T01:00:00Z' } }) });
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ data: { count: 12, latestUpdate: '2026-11-22T01:00:00Z' } }),
+    });
     vi.stubGlobal('fetch', fetchMock);
 
     expect(await adminFetchOrdersStamp()).toBe('12|2026-11-22T01:00:00Z');

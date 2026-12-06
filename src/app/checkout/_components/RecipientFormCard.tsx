@@ -46,7 +46,9 @@ export default function RecipientFormCard({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label htmlFor="field-fullName" className="text-xs font-bold text-slate-700">Nama Lengkap *</label>
+          <label htmlFor="field-fullName" className="text-xs font-bold text-slate-700">
+            Nama Lengkap *
+          </label>
           <input
             type="text"
             required
@@ -60,7 +62,9 @@ export default function RecipientFormCard({
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="field-whatsapp" className="text-xs font-bold text-slate-700">Nomor WhatsApp *</label>
+          <label htmlFor="field-whatsapp" className="text-xs font-bold text-slate-700">
+            Nomor WhatsApp *
+          </label>
           <input
             type="tel"
             required
@@ -76,7 +80,9 @@ export default function RecipientFormCard({
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor="field-zoneId" className="text-xs font-bold text-slate-700">Wilayah / Jarak Pengiriman *</label>
+        <label htmlFor="field-zoneId" className="text-xs font-bold text-slate-700">
+          Wilayah / Jarak Pengiriman *
+        </label>
         <div className="relative">
           <select
             id="field-zoneId"
@@ -98,7 +104,9 @@ export default function RecipientFormCard({
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor="field-address" className="text-xs font-bold text-slate-700">Alamat Lengkap (Jalan, No. Rumah, RT/RW) *</label>
+        <label htmlFor="field-address" className="text-xs font-bold text-slate-700">
+          Alamat Lengkap (Jalan, No. Rumah, RT/RW) *
+        </label>
         <textarea
           required
           rows={2}
@@ -114,7 +122,9 @@ export default function RecipientFormCard({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label htmlFor="field-subDistrict" className="text-xs font-bold text-slate-700">Kecamatan *</label>
+          <label htmlFor="field-subDistrict" className="text-xs font-bold text-slate-700">
+            Kecamatan *
+          </label>
           <input
             type="text"
             required
@@ -128,7 +138,9 @@ export default function RecipientFormCard({
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="field-city" className="text-xs font-bold text-slate-700">Kota / Kabupaten *</label>
+          <label htmlFor="field-city" className="text-xs font-bold text-slate-700">
+            Kota / Kabupaten *
+          </label>
           <input
             type="text"
             required
@@ -143,7 +155,9 @@ export default function RecipientFormCard({
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor="field-notes" className="text-xs font-bold text-slate-700">Catatan Pesanan (Opsional)</label>
+        <label htmlFor="field-notes" className="text-xs font-bold text-slate-700">
+          Catatan Pesanan (Opsional)
+        </label>
         <input
           id="field-notes"
           type="text"

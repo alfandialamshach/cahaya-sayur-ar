@@ -3,7 +3,14 @@ import { normalizePhone, whatsappUrl } from './phone';
 
 describe('normalizePhone', () => {
   it('menyamakan semua format ke 62...', () => {
-    for (const input of ['081211110001', '6281211110001', '+6281211110001', '0812-1111-0001', '+62 812 1111 0001', '81211110001']) {
+    for (const input of [
+      '081211110001',
+      '6281211110001',
+      '+6281211110001',
+      '0812-1111-0001',
+      '+62 812 1111 0001',
+      '81211110001',
+    ]) {
       expect(normalizePhone(input)).toBe('6281211110001');
     }
   });

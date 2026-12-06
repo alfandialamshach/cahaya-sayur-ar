@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { validateRecipient, type RecipientForm } from './options';
 
 const valid: RecipientForm = {
-  fullName: 'Budi', whatsapp: '081329990699', address: 'Jl. Mawar 1', subDistrict: 'Wangon', city: 'Banyumas', notes: '', zoneId: 'wangon-kota',
+  fullName: 'Budi',
+  whatsapp: '081329990699',
+  address: 'Jl. Mawar 1',
+  subDistrict: 'Wangon',
+  city: 'Banyumas',
+  notes: '',
+  zoneId: 'wangon-kota',
 };
 
 describe('validateRecipient', () => {

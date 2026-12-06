@@ -32,7 +32,9 @@ export default function QuantitySelector({
   };
 
   return (
-    <div className={`inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 overflow-hidden ${sizeClasses[size]}`}>
+    <div
+      className={`inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 overflow-hidden ${sizeClasses[size]}`}
+    >
       <button
         type="button"
         onClick={onDecrease}
@@ -43,9 +45,7 @@ export default function QuantitySelector({
         <Minus className="w-4 h-4" />
       </button>
 
-      <span className="px-3 font-bold text-slate-900 min-w-[2.5rem] text-center select-none">
-        {quantity}
-      </span>
+      <span className="px-3 font-bold text-slate-900 min-w-[2.5rem] text-center select-none">{quantity}</span>
 
       <button
         type="button"

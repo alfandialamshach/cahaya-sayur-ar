@@ -3,19 +3,19 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { 
-  Search, 
-  Package, 
-  Truck, 
-  CheckCircle2, 
-  Clock, 
-  AlertCircle, 
-  ArrowLeft, 
-  PhoneCall, 
-  MapPin, 
+import {
+  Search,
+  Package,
+  Truck,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  ArrowLeft,
+  PhoneCall,
+  MapPin,
   Calendar,
   Sparkles,
-  ShoppingBag
+  ShoppingBag,
 } from 'lucide-react';
 import Button from '@/src/components/Button';
 import { formatRupiah } from '@/src/utils/format';
@@ -91,7 +91,9 @@ function TrackingContent() {
         requestDetails: data.requestDetails,
       });
     } catch {
-      setError(`Pesanan "${cleanId}" tidak ditemukan atau nomor WhatsApp tidak cocok. Periksa ID (contoh: CS-AR-XXXXXXXXXX) dan nomor yang dipakai saat memesan.`);
+      setError(
+        `Pesanan "${cleanId}" tidak ditemukan atau nomor WhatsApp tidak cocok. Periksa ID (contoh: CS-AR-XXXXXXXXXX) dan nomor yang dipakai saat memesan.`,
+      );
       setOrder(null);
     } finally {
       setLoading(false);
@@ -145,7 +147,8 @@ function TrackingContent() {
           Lacak Status Pesanan Sayur Anda
         </h1>
         <p className="text-sm text-slate-600 max-w-xl mx-auto">
-          Pantau progres panen, pemilahan, penimbangan segar, dan pengantaran kurir Cahaya Sayur AR ke rumah Anda di wilayah Wangon &amp; sekitarnya.
+          Pantau progres panen, pemilahan, penimbangan segar, dan pengantaran kurir Cahaya Sayur AR ke rumah Anda di
+          wilayah Wangon &amp; sekitarnya.
         </p>
       </div>
 
@@ -193,7 +196,6 @@ function TrackingContent() {
       {/* Order Details Display */}
       {order && (
         <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden space-y-8 p-6 sm:p-8">
-          
           {/* Header Bar */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-6">
             <div className="space-y-1">
@@ -211,28 +213,30 @@ function TrackingContent() {
 
             {/* Status Badge */}
             <div className="space-y-2">
-              {order.type === 'checkout' && isDokuPayment(order.paymentMethod) && (
-                order.paymentStatus === 'PAID' ? (
+              {order.type === 'checkout' &&
+                isDokuPayment(order.paymentMethod) &&
+                (order.paymentStatus === 'PAID' ? (
                   <div className="bg-emerald-600 text-white px-4 py-2 rounded-2xl flex items-center gap-2 font-black text-sm">
                     <CheckCircle2 className="w-5 h-5" />
                     <span>SUDAH DIBAYAR (DOKU)</span>
                   </div>
-                ) : canPayOnline(order.paymentMethod, order.paymentStatus, order.status) && (
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      try {
-                        window.location.assign(await startDokuPayment(order.id, order.whatsapp));
-                      } catch (err) {
-                        setError(err instanceof Error ? err.message : 'Gagal membuka halaman pembayaran.');
-                      }
-                    }}
-                    className="w-full bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-2xl font-black text-sm cursor-pointer"
-                  >
-                    Bayar Sekarang (DOKU)
-                  </button>
-                )
-              )}
+                ) : (
+                  canPayOnline(order.paymentMethod, order.paymentStatus, order.status) && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          window.location.assign(await startDokuPayment(order.id, order.whatsapp));
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : 'Gagal membuka halaman pembayaran.');
+                        }
+                      }}
+                      className="w-full bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-2xl font-black text-sm cursor-pointer"
+                    >
+                      Bayar Sekarang (DOKU)
+                    </button>
+                  )
+                ))}
               {order.status === 'SELESAI' && (
                 <div className="bg-emerald-100 border border-emerald-300 text-emerald-900 px-4 py-2 rounded-2xl flex items-center gap-2 font-black text-sm">
                   <CheckCircle2 className="w-5 h-5 text-emerald-700" />
@@ -276,16 +280,20 @@ function TrackingContent() {
               </div>
 
               {/* Step 2 */}
-              <div className={`flex items-start gap-3.5 p-4 rounded-2xl border ${
-                getStepStatus(order.status, 2) === 'completed' 
-                  ? 'bg-blue-50 border-blue-200' 
-                  : 'bg-slate-50 border-slate-200 opacity-60'
-              }`}>
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-md ${
+              <div
+                className={`flex items-start gap-3.5 p-4 rounded-2xl border ${
                   getStepStatus(order.status, 2) === 'completed'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-slate-300 text-slate-600'
-                }`}>
+                    ? 'bg-blue-50 border-blue-200'
+                    : 'bg-slate-50 border-slate-200 opacity-60'
+                }`}
+              >
+                <div
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-md ${
+                    getStepStatus(order.status, 2) === 'completed'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-slate-300 text-slate-600'
+                  }`}
+                >
                   <Package className="w-5 h-5" />
                 </div>
                 <div className="space-y-0.5">
@@ -296,16 +304,20 @@ function TrackingContent() {
               </div>
 
               {/* Step 3 */}
-              <div className={`flex items-start gap-3.5 p-4 rounded-2xl border ${
-                getStepStatus(order.status, 3) === 'completed'
-                  ? 'bg-emerald-50 border-emerald-200'
-                  : 'bg-slate-50 border-slate-200 opacity-60'
-              }`}>
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-md ${
+              <div
+                className={`flex items-start gap-3.5 p-4 rounded-2xl border ${
                   getStepStatus(order.status, 3) === 'completed'
-                    ? 'bg-emerald-700 text-white'
-                    : 'bg-slate-300 text-slate-600'
-                }`}>
+                    ? 'bg-emerald-50 border-emerald-200'
+                    : 'bg-slate-50 border-slate-200 opacity-60'
+                }`}
+              >
+                <div
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-md ${
+                    getStepStatus(order.status, 3) === 'completed'
+                      ? 'bg-emerald-700 text-white'
+                      : 'bg-slate-300 text-slate-600'
+                  }`}
+                >
                   <Truck className="w-5 h-5" />
                 </div>
                 <div className="space-y-0.5">
@@ -329,7 +341,9 @@ function TrackingContent() {
             </div>
 
             <div className="space-y-2">
-              <div className="text-slate-500 font-bold uppercase tracking-wider text-[10px]">Jadwal &amp; Pembayaran</div>
+              <div className="text-slate-500 font-bold uppercase tracking-wider text-[10px]">
+                Jadwal &amp; Pembayaran
+              </div>
               {order.deliveryTime && (
                 <div className="flex items-center gap-1.5 font-bold text-slate-800">
                   <Clock className="w-4 h-4 text-emerald-700 shrink-0" />
@@ -339,7 +353,9 @@ function TrackingContent() {
               {order.eventDate && (
                 <div className="flex items-center gap-1.5 font-bold text-slate-800">
                   <Calendar className="w-4 h-4 text-emerald-700 shrink-0" />
-                  <span>Tanggal Acara: {order.eventDate} ({order.eventTime || '06:00'})</span>
+                  <span>
+                    Tanggal Acara: {order.eventDate} ({order.eventTime || '06:00'})
+                  </span>
                 </div>
               )}
               {order.paymentMethod && (
@@ -362,7 +378,9 @@ function TrackingContent() {
                   <div key={idx} className="p-3.5 flex items-center justify-between gap-3 bg-white">
                     <div>
                       <div className="font-bold text-slate-900 text-sm">{item.name}</div>
-                      <div className="text-slate-500 text-[11px]">{item.quantity} x {formatRupiah(item.price)} / {item.unit}</div>
+                      <div className="text-slate-500 text-[11px]">
+                        {item.quantity} x {formatRupiah(item.price)} / {item.unit}
+                      </div>
                     </div>
                     <div className="font-extrabold text-slate-900 text-sm">
                       {formatRupiah(item.price * item.quantity)}
@@ -395,7 +413,7 @@ function TrackingContent() {
           <div className="pt-2 text-center">
             <a
               href={storeWhatsappUrl(
-                `Halo Admin Cahaya Sayur AR! Saya ingin menanyakan status pesanan saya dengan ID: *${order.id}*. Terima kasih.`
+                `Halo Admin Cahaya Sayur AR! Saya ingin menanyakan status pesanan saya dengan ID: *${order.id}*. Terima kasih.`,
               )}
               target="_blank"
               rel="noopener noreferrer"
@@ -405,7 +423,6 @@ function TrackingContent() {
               <span>Ada Kendala? Hubungi Admin via WhatsApp</span>
             </a>
           </div>
-
         </div>
       )}
     </div>
@@ -414,9 +431,14 @@ function TrackingContent() {
 
 export default function LacakPesananPage() {
   return (
-    <Suspense fallback={<div className="max-w-4xl mx-auto px-4 py-20 text-center font-bold text-slate-500">Memuat Pelacakan Pesanan...</div>}>
+    <Suspense
+      fallback={
+        <div className="max-w-4xl mx-auto px-4 py-20 text-center font-bold text-slate-500">
+          Memuat Pelacakan Pesanan...
+        </div>
+      }
+    >
       <TrackingContent />
     </Suspense>
   );
 }
-

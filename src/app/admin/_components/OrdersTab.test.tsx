@@ -20,7 +20,14 @@ const rec = (id: string, status: OrderRecord['status'], whatsapp = '081211110001
   type: 'checkout',
   createdAt: '2026-11-17T09:00:00+07:00',
   status,
-  checkoutData: { fullName: 'Budi', whatsapp, items: [], grandTotal: 10000, shippingZoneName: 'Wangon', date: '17 November 2026' } as unknown as InvoiceData,
+  checkoutData: {
+    fullName: 'Budi',
+    whatsapp,
+    items: [],
+    grandTotal: 10000,
+    shippingZoneName: 'Wangon',
+    date: '17 November 2026',
+  } as unknown as InvoiceData,
 });
 
 function Harness({ initial }: { initial: OrderRecord[] }) {
@@ -93,14 +100,28 @@ describe('OrdersTab', () => {
 
   it('pesanan checkout SELESAI tidak bisa dihapus; yang lain bisa', () => {
     render(<Harness initial={[rec('A', 'SELESAI'), rec('B', 'PENDING')]} />);
-    const buttons = screen.getAllByRole('button', { name: /Hapus Pesanan|SELESAI tidak bisa dihapus/ }) as HTMLButtonElement[];
+    const buttons = screen.getAllByRole('button', {
+      name: /Hapus Pesanan|SELESAI tidak bisa dihapus/,
+    }) as HTMLButtonElement[];
     expect(buttons.map((b) => b.disabled)).toEqual([true, false]);
   });
 
   it('tautan WhatsApp benar untuk format 0812…, 62812…, dan +62812…', () => {
-    render(<Harness initial={[rec('A', 'PENDING', '081211110001'), rec('B', 'PENDING', '6281211110003'), rec('C', 'PENDING', '+6281211110002')]} />);
+    render(
+      <Harness
+        initial={[
+          rec('A', 'PENDING', '081211110001'),
+          rec('B', 'PENDING', '6281211110003'),
+          rec('C', 'PENDING', '+6281211110002'),
+        ]}
+      />,
+    );
     const hrefs = screen.getAllByTitle('Hubungi via WhatsApp').map((a) => (a as HTMLAnchorElement).href.split('?')[0]);
-    expect(hrefs).toEqual(['https://wa.me/6281211110001', 'https://wa.me/6281211110003', 'https://wa.me/6281211110002']);
+    expect(hrefs).toEqual([
+      'https://wa.me/6281211110001',
+      'https://wa.me/6281211110003',
+      'https://wa.me/6281211110002',
+    ]);
   });
 
   it('menampilkan tanggal terformat, bukan ISO mentah', () => {

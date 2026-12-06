@@ -26,6 +26,6 @@ export const useUserProfileStore = create<UserProfileState>()(
       name: 'cahaya_user_profile_store',
       // sessionStorage: data pribadi (alamat, WA) hilang saat tab ditutup dan dihapus saat logout.
       storage: createJSONStorage(() => sessionStorage),
-    }
-  )
+    },
+  ),
 );

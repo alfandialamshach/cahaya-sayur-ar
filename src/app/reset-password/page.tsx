@@ -45,12 +45,18 @@ function ResetPasswordContent() {
       <div className="bg-white rounded-2xl p-6 sm:p-8 max-w-md w-full border border-slate-200 space-y-5">
         <div className="space-y-1.5">
           <h1 className="text-xl font-bold text-slate-900">Buat kata sandi baru</h1>
-          <p className="text-sm text-slate-600 leading-relaxed">Minimal 8 karakter. Semua perangkat akan keluar dari akun Anda.</p>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Minimal 8 karakter. Semua perangkat akan keluar dari akun Anda.
+          </p>
         </div>
 
         {!token ? (
           <div className="bg-amber-50 border border-amber-200 text-amber-900 text-sm rounded-xl p-4 leading-relaxed">
-            Tautan tidak lengkap. <Link href="/lupa-password" className="font-bold underline">Minta tautan baru</Link>.
+            Tautan tidak lengkap.{' '}
+            <Link href="/lupa-password" className="font-bold underline">
+              Minta tautan baru
+            </Link>
+            .
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -107,7 +113,11 @@ function ResetPasswordContent() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<div className="min-h-[75vh] flex items-center justify-center text-slate-500 font-semibold">Memuat...</div>}>
+    <Suspense
+      fallback={
+        <div className="min-h-[75vh] flex items-center justify-center text-slate-500 font-semibold">Memuat...</div>
+      }
+    >
       <ResetPasswordContent />
     </Suspense>
   );

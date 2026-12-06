@@ -35,7 +35,10 @@ describe('authLoginCustomer', () => {
   });
 
   it('melempar pesan server bila ditolak', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: 'email atau kata sandi tidak sesuai' }) }));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: 'email atau kata sandi tidak sesuai' }) }),
+    );
     await expect(authLoginCustomer('siti@example.com', 'salah')).rejects.toThrow('email atau kata sandi tidak sesuai');
   });
 });
@@ -56,7 +59,8 @@ describe('useCustomerAuthStore', () => {
   });
 
   it('hydrate memulihkan sesi pembeli dari cookie, mengabaikan cookie admin atau sesi kosong', async () => {
-    const mock = (body: unknown, ok = true) => vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok, json: async () => ({ data: body }) }));
+    const mock = (body: unknown, ok = true) =>
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok, json: async () => ({ data: body }) }));
 
     mock(user);
     await useCustomerAuthStore.getState().hydrate();

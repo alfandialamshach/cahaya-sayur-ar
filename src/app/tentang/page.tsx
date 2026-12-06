@@ -8,13 +8,13 @@ import { storeWhatsappUrl } from '@/src/utils/contact';
 
 export const metadata: Metadata = {
   title: 'Tentang Kami — Cahaya Sayur AR Wangon',
-  description: 'Mengenal Cahaya Sayur AR, penyedia sayuran segar & kebutuhan dapur harian untuk warga Wangon dan sekitarnya.',
+  description:
+    'Mengenal Cahaya Sayur AR, penyedia sayuran segar & kebutuhan dapur harian untuk warga Wangon dan sekitarnya.',
 };
 
 export default function AboutPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
-      
       {/* Hero Header */}
       <div className="text-center max-w-3xl mx-auto space-y-4">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
@@ -25,26 +25,27 @@ export default function AboutPage() {
           Hadir Menyediakan Sayur Segar &amp; Bumbu Dapur Harian
         </h1>
         <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
-          Berpusat di <strong>Kalipetung, Klapagading, Kec. Wangon</strong>, Cahaya Sayur AR hadir untuk membantu warga Wangon &amp; sekitarnya mendapatkan kebutuhan dapur segar setiap hari dengan mudah dan praktis.
+          Berpusat di <strong>Kalipetung, Klapagading, Kec. Wangon</strong>, Cahaya Sayur AR hadir untuk membantu warga
+          Wangon &amp; sekitarnya mendapatkan kebutuhan dapur segar setiap hari dengan mudah dan praktis.
         </p>
       </div>
 
       {/* Natural Story Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-sm">
         <div className="space-y-5">
-          <span className="text-xs font-extrabold text-emerald-700 uppercase tracking-widest">
-            Cerita Singkat Kami
-          </span>
+          <span className="text-xs font-extrabold text-emerald-700 uppercase tracking-widest">Cerita Singkat Kami</span>
           <h2 className="text-2xl sm:text-3xl font-black text-slate-900 leading-snug">
             Berawal dari Kemudahan Belanja Dapur untuk Tetangga &amp; Warga Sekitar
           </h2>
           <p className="text-slate-600 text-sm leading-relaxed">
-            Kami memahami betapa berharganya waktu untuk keluarga. Memilih sayuran dan bumbu masak yang bagus terkadang menyita waktu di pagi hari. 
+            Kami memahami betapa berharganya waktu untuk keluarga. Memilih sayuran dan bumbu masak yang bagus terkadang
+            menyita waktu di pagi hari.
           </p>
           <p className="text-slate-600 text-sm leading-relaxed">
-            Oleh karena itu, Cahaya Sayur AR berusaha memilihkan bahan pangan terbaik setiap pagi dari petani dan pasar lokal. Kami pilah kembali dengan bersih sebelum diantarkan langsung ke depan rumah Anda.
+            Oleh karena itu, Cahaya Sayur AR berusaha memilihkan bahan pangan terbaik setiap pagi dari petani dan pasar
+            lokal. Kami pilah kembali dengan bersih sebelum diantarkan langsung ke depan rumah Anda.
           </p>
-          
+
           <div className="pt-2 space-y-3">
             <div className="flex items-start gap-3">
               <div className="p-1.5 bg-emerald-100 rounded-lg text-emerald-700 shrink-0 mt-0.5">
@@ -52,7 +53,9 @@ export default function AboutPage() {
               </div>
               <div>
                 <h3 className="text-sm font-bold text-slate-900">Dipilih &amp; Sortir Saban Pagi</h3>
-                <p className="text-xs text-slate-500 leading-normal">Sayuran diperiksa secara manual agar yang terkirim tetap layak dan bagus untuk dimasak.</p>
+                <p className="text-xs text-slate-500 leading-normal">
+                  Sayuran diperiksa secara manual agar yang terkirim tetap layak dan bagus untuk dimasak.
+                </p>
               </div>
             </div>
 
@@ -62,7 +65,9 @@ export default function AboutPage() {
               </div>
               <div>
                 <h4 className="text-sm font-bold text-slate-900">Pengantaran Kurir Lokal</h4>
-                <p className="text-xs text-slate-500 leading-normal">Diantar langsung oleh tim kurir lokal kami khusus area Wangon dan sekitarnya.</p>
+                <p className="text-xs text-slate-500 leading-normal">
+                  Diantar langsung oleh tim kurir lokal kami khusus area Wangon dan sekitarnya.
+                </p>
               </div>
             </div>
 
@@ -72,7 +77,9 @@ export default function AboutPage() {
               </div>
               <div>
                 <h4 className="text-sm font-bold text-slate-900">Pelayanan Ramah &amp; Terbuka</h4>
-                <p className="text-xs text-slate-500 leading-normal">Jika ada barang yang kurang pas, silakan info ke CS WhatsApp kami — kami siap bantu dengan baik.</p>
+                <p className="text-xs text-slate-500 leading-normal">
+                  Jika ada barang yang kurang pas, silakan info ke CS WhatsApp kami — kami siap bantu dengan baik.
+                </p>
               </div>
             </div>
           </div>
@@ -134,28 +141,32 @@ export default function AboutPage() {
 
       {/* CTA section */}
       <div className="bg-emerald-900 text-white rounded-3xl p-8 sm:p-12 text-center space-y-6 max-w-4xl mx-auto shadow-xl">
-        <h2 className="text-2xl sm:text-3xl font-black">
-          Butuh Sayuran Segar untuk Masak Hari Ini?
-        </h2>
+        <h2 className="text-2xl sm:text-3xl font-black">Butuh Sayuran Segar untuk Masak Hari Ini?</h2>
         <p className="text-emerald-200 text-sm max-w-xl mx-auto leading-relaxed">
           Silakan lihat pilihan produk segar kami atau hubungi kami untuk bertanya stok harian.
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
           <Link href="/produk">
-            <Button variant="primary" size="lg" className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-8">
+            <Button
+              variant="primary"
+              size="lg"
+              className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-8"
+            >
               <span>Lihat Produk Segar</span>
               <ArrowRight className="w-5 h-5" />
             </Button>
           </Link>
           <a href={storeWhatsappUrl()} target="_blank" rel="noopener noreferrer">
-            <Button variant="outline" size="lg" className="!border-emerald-400 !text-emerald-100 hover:bg-emerald-800/60 px-8">
+            <Button
+              variant="outline"
+              size="lg"
+              className="!border-emerald-400 !text-emerald-100 hover:bg-emerald-800/60 px-8"
+            >
               <span>Tanya via WhatsApp</span>
             </Button>
           </a>
         </div>
       </div>
-
     </div>
   );
 }
-

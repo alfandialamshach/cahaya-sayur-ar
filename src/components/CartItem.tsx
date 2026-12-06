@@ -27,14 +27,20 @@ export default function CartItem({ item }: CartItemProps) {
 
   const handleRemove = () => {
     removeItem(product.id, variantId);
-    showToast(`"${product.name}${selectedVariant ? ` (${selectedVariant.name})` : ''}" dihapus dari keranjang.`, 'info');
+    showToast(
+      `"${product.name}${selectedVariant ? ` (${selectedVariant.name})` : ''}" dihapus dari keranjang.`,
+      'info',
+    );
   };
 
   return (
     <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-sm hover:border-emerald-100 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
       {/* Product Image & Meta */}
       <div className="flex items-start sm:items-center gap-3 sm:gap-4 flex-1 min-w-0 w-full">
-        <Link href={`/produk/${product.slug}`} className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-emerald-50 overflow-hidden shrink-0 block border border-slate-100">
+        <Link
+          href={`/produk/${product.slug}`}
+          className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-emerald-50 overflow-hidden shrink-0 block border border-slate-100"
+        >
           {imgError ? (
             <div className="w-full h-full flex items-center justify-center bg-emerald-100 text-emerald-700">
               <Sparkles className="w-6 h-6" />
@@ -62,11 +68,15 @@ export default function CartItem({ item }: CartItemProps) {
               </span>
             )}
           </div>
-          <Link href={`/produk/${product.slug}`} className="block hover:text-emerald-700 font-bold text-slate-900 text-sm sm:text-base leading-snug break-words">
+          <Link
+            href={`/produk/${product.slug}`}
+            className="block hover:text-emerald-700 font-bold text-slate-900 text-sm sm:text-base leading-snug break-words"
+          >
             {product.name}
           </Link>
           <div className="text-xs text-slate-500 font-medium">
-            Harga Satuan: <span className="font-semibold text-slate-700">{formatRupiah(price)}</span> / {selectedVariant ? selectedVariant.name : product.unit}
+            Harga Satuan: <span className="font-semibold text-slate-700">{formatRupiah(price)}</span> /{' '}
+            {selectedVariant ? selectedVariant.name : product.unit}
           </div>
           <div className="pt-1.5">
             <input
@@ -92,9 +102,7 @@ export default function CartItem({ item }: CartItemProps) {
 
         <div className="text-right sm:min-w-[90px]">
           <div className="text-[11px] text-slate-500 font-medium">Subtotal</div>
-          <div className="font-extrabold text-emerald-700 text-base">
-            {formatRupiah(price * quantity)}
-          </div>
+          <div className="font-extrabold text-emerald-700 text-base">{formatRupiah(price * quantity)}</div>
         </div>
 
         {/* Delete Button / Confirm */}

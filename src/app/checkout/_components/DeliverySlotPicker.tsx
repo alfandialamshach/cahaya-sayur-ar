@@ -2,9 +2,33 @@ import { Sun, Clock, Truck } from 'lucide-react';
 import type { DeliverySlot } from './options';
 
 const SLOTS = [
-  { id: 'subuh', Icon: Sun, iconBox: 'bg-emerald-700 text-white', badgeCls: 'text-emerald-800 bg-emerald-100', badge: 'Subuh Segar', time: '05:30 - 07:00 WIB', desc: 'Pas untuk masak sarapan keluarga' },
-  { id: 'pagi', Icon: Truck, iconBox: 'bg-amber-500 text-slate-950', badgeCls: 'text-amber-800 bg-amber-100', badge: 'Pagi Nyaman', time: '08:30 - 10:30 WIB', desc: 'Belanja santai harian Wangon' },
-  { id: 'sore', Icon: Clock, iconBox: 'bg-teal-600 text-white', badgeCls: 'text-teal-800 bg-teal-100', badge: 'Sore Hari', time: '15:30 - 17:00 WIB', desc: 'Persiapan masak makan malam' },
+  {
+    id: 'subuh',
+    Icon: Sun,
+    iconBox: 'bg-emerald-700 text-white',
+    badgeCls: 'text-emerald-800 bg-emerald-100',
+    badge: 'Subuh Segar',
+    time: '05:30 - 07:00 WIB',
+    desc: 'Pas untuk masak sarapan keluarga',
+  },
+  {
+    id: 'pagi',
+    Icon: Truck,
+    iconBox: 'bg-amber-500 text-slate-950',
+    badgeCls: 'text-amber-800 bg-amber-100',
+    badge: 'Pagi Nyaman',
+    time: '08:30 - 10:30 WIB',
+    desc: 'Belanja santai harian Wangon',
+  },
+  {
+    id: 'sore',
+    Icon: Clock,
+    iconBox: 'bg-teal-600 text-white',
+    badgeCls: 'text-teal-800 bg-teal-100',
+    badge: 'Sore Hari',
+    time: '15:30 - 17:00 WIB',
+    desc: 'Persiapan masak makan malam',
+  },
 ] as const;
 
 export default function DeliverySlotPicker({

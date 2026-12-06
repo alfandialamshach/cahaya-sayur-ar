@@ -28,6 +28,6 @@ export const useStoreSettings = create<StoreSettingsState>()((set, get) => ({
     runMutation(
       () => adminSaveStoreSettings({ isClosed, closedNotice, reopenDate }),
       get().load,
-      'Gagal menyimpan status toko'
+      'Gagal menyimpan status toko',
     ),
 }));

@@ -26,14 +26,14 @@ export default function InvoiceModal({ isOpen, onClose, invoice }: InvoiceModalP
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-      
       {/* Print styles */}
       <style jsx global>{`
         @media print {
           body * {
             visibility: hidden !important;
           }
-          #print-root, #print-root * {
+          #print-root,
+          #print-root * {
             visibility: visible !important;
           }
           #print-root {
@@ -50,10 +50,11 @@ export default function InvoiceModal({ isOpen, onClose, invoice }: InvoiceModalP
       `}</style>
 
       {/* Modal Container */}
-      <div className={`bg-white rounded-3xl w-full shadow-2xl overflow-hidden border border-slate-200 my-auto animate-in fade-in zoom-in duration-200 ${
-        printLayout === 'thermal' ? 'max-w-md' : 'max-w-2xl'
-      }`}>
-        
+      <div
+        className={`bg-white rounded-3xl w-full shadow-2xl overflow-hidden border border-slate-200 my-auto animate-in fade-in zoom-in duration-200 ${
+          printLayout === 'thermal' ? 'max-w-md' : 'max-w-2xl'
+        }`}
+      >
         {/* Action Header Bar (Hidden during print) */}
         <div className="print:hidden bg-slate-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800">
           <div className="flex items-center gap-2">
@@ -63,9 +64,7 @@ export default function InvoiceModal({ isOpen, onClose, invoice }: InvoiceModalP
                 type="button"
                 onClick={() => setPrintLayout('standard')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  printLayout === 'standard'
-                    ? 'bg-emerald-700 text-white shadow'
-                    : 'text-slate-400 hover:text-white'
+                  printLayout === 'standard' ? 'bg-emerald-700 text-white shadow' : 'text-slate-400 hover:text-white'
                 }`}
               >
                 <FileText className="w-3.5 h-3.5" />
@@ -75,9 +74,7 @@ export default function InvoiceModal({ isOpen, onClose, invoice }: InvoiceModalP
                 type="button"
                 onClick={() => setPrintLayout('thermal')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  printLayout === 'thermal'
-                    ? 'bg-emerald-700 text-white shadow'
-                    : 'text-slate-400 hover:text-white'
+                  printLayout === 'thermal' ? 'bg-emerald-700 text-white shadow' : 'text-slate-400 hover:text-white'
                 }`}
               >
                 <Receipt className="w-3.5 h-3.5" />
@@ -108,8 +105,10 @@ export default function InvoiceModal({ isOpen, onClose, invoice }: InvoiceModalP
         <div id="print-root">
           {printLayout === 'standard' ? (
             /* ================= STANDARD A4 INVOICE ================= */
-            <div className="p-6 sm:p-10 bg-white text-slate-900 space-y-6 text-xs leading-relaxed" id="printable-invoice">
-              
+            <div
+              className="p-6 sm:p-10 bg-white text-slate-900 space-y-6 text-xs leading-relaxed"
+              id="printable-invoice"
+            >
               {/* Header Brand */}
               <div className="flex flex-col sm:flex-row justify-between items-start border-b-2 border-emerald-700 pb-5 gap-4">
                 <div className="space-y-1">
@@ -140,7 +139,9 @@ export default function InvoiceModal({ isOpen, onClose, invoice }: InvoiceModalP
               {/* Customer & Shipping Information Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
                 <div className="space-y-1">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">Diterbitkan Untuk:</span>
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">
+                    Diterbitkan Untuk:
+                  </span>
                   <div className="font-extrabold text-sm text-slate-900">{invoice.fullName}</div>
                   <div className="text-slate-600 font-medium">WhatsApp: {invoice.whatsapp}</div>
                   <div className="text-slate-600 font-medium">
@@ -149,11 +150,21 @@ export default function InvoiceModal({ isOpen, onClose, invoice }: InvoiceModalP
                 </div>
 
                 <div className="space-y-1 border-t sm:border-t-0 sm:border-l border-slate-200 pt-2 sm:pt-0 sm:pl-4">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">Detail Pengiriman &amp; Bayar:</span>
-                  <div className="font-semibold text-slate-800">Wilayah: <strong>{invoice.shippingZoneName}</strong></div>
-                  <div className="font-semibold text-slate-800">Waktu Kirim: <strong>{invoice.deliveryTime}</strong></div>
-                  <div className="font-semibold text-slate-800">Metode Bayar: <strong className="uppercase">{invoice.paymentMethod}</strong></div>
-                  {invoice.notes && <div className="text-slate-500 italic">Catatan Pembeli: &quot;{invoice.notes}&quot;</div>}
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">
+                    Detail Pengiriman &amp; Bayar:
+                  </span>
+                  <div className="font-semibold text-slate-800">
+                    Wilayah: <strong>{invoice.shippingZoneName}</strong>
+                  </div>
+                  <div className="font-semibold text-slate-800">
+                    Waktu Kirim: <strong>{invoice.deliveryTime}</strong>
+                  </div>
+                  <div className="font-semibold text-slate-800">
+                    Metode Bayar: <strong className="uppercase">{invoice.paymentMethod}</strong>
+                  </div>
+                  {invoice.notes && (
+                    <div className="text-slate-500 italic">Catatan Pembeli: &quot;{invoice.notes}&quot;</div>
+                  )}
                 </div>
               </div>
 
@@ -184,8 +195,12 @@ export default function InvoiceModal({ isOpen, onClose, invoice }: InvoiceModalP
                         </td>
                         <td className="py-2.5 px-3 font-medium text-slate-600 text-center">{item.unit}</td>
                         <td className="py-2.5 px-3 font-extrabold text-emerald-700 text-center">{item.quantity}</td>
-                        <td className="py-2.5 px-3 font-medium text-slate-700 text-right">{formatRupiah(item.price)}</td>
-                        <td className="py-2.5 px-3 font-extrabold text-slate-900 text-right">{formatRupiah(item.price * item.quantity)}</td>
+                        <td className="py-2.5 px-3 font-medium text-slate-700 text-right">
+                          {formatRupiah(item.price)}
+                        </td>
+                        <td className="py-2.5 px-3 font-extrabold text-slate-900 text-right">
+                          {formatRupiah(item.price * item.quantity)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -194,7 +209,6 @@ export default function InvoiceModal({ isOpen, onClose, invoice }: InvoiceModalP
 
               {/* Totals Summary & Terbilang */}
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 border-t border-slate-200 pt-4">
-                
                 <div className="sm:col-span-7 space-y-2 bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-100">
                   <div className="text-[10px] font-extrabold uppercase text-emerald-800 tracking-wider">Terbilang:</div>
                   <div className="font-extrabold text-slate-900 italic text-xs leading-relaxed">
@@ -232,7 +246,6 @@ export default function InvoiceModal({ isOpen, onClose, invoice }: InvoiceModalP
                     <span className="text-emerald-700 text-base">{formatRupiah(invoice.grandTotal)}</span>
                   </div>
                 </div>
-
               </div>
 
               {/* Footer Stamps & Signature */}
@@ -249,11 +262,13 @@ export default function InvoiceModal({ isOpen, onClose, invoice }: InvoiceModalP
                   <p className="text-[10px] font-semibold text-slate-600">Cahaya Sayur AR</p>
                 </div>
               </div>
-
             </div>
           ) : (
             /* ================= THERMAL RECEIPT 58/80MM ================= */
-            <div className="p-6 bg-amber-50/30 text-slate-900 font-mono text-[11px] leading-relaxed max-w-sm mx-auto" id="printable-thermal">
+            <div
+              className="p-6 bg-amber-50/30 text-slate-900 font-mono text-[11px] leading-relaxed max-w-sm mx-auto"
+              id="printable-thermal"
+            >
               {/* Thermal Header */}
               <div className="text-center pb-3 border-b border-dashed border-slate-400">
                 <h2 className="text-base font-black tracking-tight uppercase">CAHAYA SAYUR AR</h2>
@@ -282,7 +297,9 @@ export default function InvoiceModal({ isOpen, onClose, invoice }: InvoiceModalP
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Kirim Ke:</span>
-                  <span className="text-right max-w-[180px] truncate">{invoice.address}, {invoice.subDistrict}</span>
+                  <span className="text-right max-w-[180px] truncate">
+                    {invoice.address}, {invoice.subDistrict}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Jadwal Kirim:</span>
@@ -368,9 +385,7 @@ export default function InvoiceModal({ isOpen, onClose, invoice }: InvoiceModalP
             </div>
           )}
         </div>
-
       </div>
-
     </div>
   );
 }

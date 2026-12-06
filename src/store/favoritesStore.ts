@@ -31,6 +31,6 @@ export const useFavoriteStore = create<FavoriteState>()(
     {
       name: 'cahaya-sayur-favorites',
       storage: createJSONStorage(() => localStorage),
-    }
-  )
+    },
+  ),
 );

@@ -5,7 +5,9 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('reset kata sandi', () => {
   it('requestPasswordReset mengirim email ke /auth/forgot-password dan mengembalikan pesan server', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ message: 'Jika email terdaftar, tautan dikirim.' }) });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, json: async () => ({ message: 'Jika email terdaftar, tautan dikirim.' }) });
     vi.stubGlobal('fetch', fetchMock);
 
     expect(await requestPasswordReset('siti@example.com')).toBe('Jika email terdaftar, tautan dikirim.');
@@ -24,7 +26,10 @@ describe('reset kata sandi', () => {
     expect(url).toMatch(/\/auth\/reset-password$/);
     expect(JSON.parse(init.body)).toEqual({ token: '1.2.abc', password: 'sandi-baru-456' });
 
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: 'tautan reset tidak valid' }) }));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: 'tautan reset tidak valid' }) }),
+    );
     await expect(resetPassword('x', 'sandi-baru-456')).rejects.toThrow('tautan reset tidak valid');
   });
 });

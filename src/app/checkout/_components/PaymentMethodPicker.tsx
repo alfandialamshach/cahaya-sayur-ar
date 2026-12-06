@@ -7,7 +7,12 @@ const METHODS = [
   { id: 'cod', Icon: Banknote, title: 'COD (Bayar Tempat)', desc: 'Bayar saat sayur sampai' },
 ] as const;
 
-const DOKU_METHOD = { id: 'doku', Icon: Wallet, title: 'Bayar Online (DOKU)', desc: 'QRIS, VA bank, e-wallet, kartu' } as const;
+const DOKU_METHOD = {
+  id: 'doku',
+  Icon: Wallet,
+  title: 'Bayar Online (DOKU)',
+  desc: 'QRIS, VA bank, e-wallet, kartu',
+} as const;
 
 export default function PaymentMethodPicker({
   value,

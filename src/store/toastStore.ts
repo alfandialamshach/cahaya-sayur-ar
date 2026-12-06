@@ -12,7 +12,6 @@ interface ToastState {
   removeToast: (id: string) => void;
 }
 
-
 export const useToastStore = create<ToastState>((set) => ({
   toasts: [],
   showToast: (message, type = 'success') => {

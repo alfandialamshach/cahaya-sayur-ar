@@ -39,9 +39,11 @@ export default function StoreStatusForm() {
     >
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
-          <div className={`w-11 h-11 rounded-xl flex items-center justify-center text-white shrink-0 ${
-            storeClosedState ? 'bg-rose-600' : 'bg-emerald-500'
-          }`}>
+          <div
+            className={`w-11 h-11 rounded-xl flex items-center justify-center text-white shrink-0 ${
+              storeClosedState ? 'bg-rose-600' : 'bg-emerald-500'
+            }`}
+          >
             <Power className="w-5 h-5" />
           </div>
           <div className="min-w-0">
@@ -51,9 +53,7 @@ export default function StoreStatusForm() {
                 {storeClosedState ? 'Sedang Libur' : 'Buka'}
               </span>
             </h2>
-            <p className="text-xs text-slate-400">
-              Saat libur, pengumuman tampil di semua halaman pembeli.
-            </p>
+            <p className="text-xs text-slate-400">Saat libur, pengumuman tampil di semua halaman pembeli.</p>
           </div>
         </div>
 
@@ -63,7 +63,9 @@ export default function StoreStatusForm() {
             onClick={() => setStoreClosedState(false)}
             aria-pressed={!storeClosedState}
             className={`px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
-              !storeClosedState ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30' : 'bg-slate-700 text-slate-400 hover:bg-slate-600'
+              !storeClosedState
+                ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30'
+                : 'bg-slate-700 text-slate-400 hover:bg-slate-600'
             }`}
           >
             Buka
@@ -73,7 +75,9 @@ export default function StoreStatusForm() {
             onClick={() => setStoreClosedState(true)}
             aria-pressed={storeClosedState}
             className={`px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
-              storeClosedState ? 'bg-rose-600 text-white shadow-lg shadow-rose-500/30' : 'bg-slate-700 text-slate-400 hover:bg-slate-600'
+              storeClosedState
+                ? 'bg-rose-600 text-white shadow-lg shadow-rose-500/30'
+                : 'bg-slate-700 text-slate-400 hover:bg-slate-600'
             }`}
           >
             Libur

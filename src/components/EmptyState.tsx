@@ -29,9 +29,7 @@ export default function EmptyState({
         {icon || <ShoppingBag className="w-10 h-10" />}
       </div>
       <Heading className="text-xl font-bold text-slate-900 mb-2">{title}</Heading>
-      <p className="text-slate-500 text-sm max-w-md mb-6 leading-relaxed">
-        {description}
-      </p>
+      <p className="text-slate-500 text-sm max-w-md mb-6 leading-relaxed">{description}</p>
 
       {actionHref && (
         <Link href={actionHref}>

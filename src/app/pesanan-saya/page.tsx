@@ -15,20 +15,20 @@ import { fetchMyOrders, fetchProductsFromBackend, startDokuPayment } from '@/src
 import { useHydrated } from '@/src/hooks/useHydrated';
 import InvoiceModal, { InvoiceData } from '@/src/components/InvoiceModal';
 import { storeWhatsappUrl } from '@/src/utils/contact';
-import { 
-  Package, 
-  Clock, 
-  CheckCircle2, 
-  Truck, 
-  XCircle, 
-  ShoppingBag, 
-  ArrowRight, 
-  FileText, 
-  PhoneCall, 
+import {
+  Package,
+  Clock,
+  CheckCircle2,
+  Truck,
+  XCircle,
+  ShoppingBag,
+  ArrowRight,
+  FileText,
+  PhoneCall,
   Search,
   Sparkles,
   RefreshCw,
-  CreditCard
+  CreditCard,
 } from 'lucide-react';
 
 export default function PesananSayaPage() {
@@ -132,7 +132,7 @@ export default function PesananSayaPage() {
       }
       showToast(
         skipped > 0 ? `${added} produk masuk keranjang, ${skipped} tidak tersedia.` : 'Semua produk masuk keranjang.',
-        skipped > 0 ? 'warning' : 'success'
+        skipped > 0 ? 'warning' : 'success',
       );
       router.push('/keranjang');
     } catch {
@@ -163,10 +163,11 @@ export default function PesananSayaPage() {
   return (
     <div className="bg-slate-50 min-h-screen py-10">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        
         {/* Breadcrumb */}
         <nav aria-label="Jejak halaman" className="flex items-center gap-2 text-xs text-slate-500 mb-6 font-medium">
-          <Link href="/" className="hover:text-emerald-700">Beranda</Link>
+          <Link href="/" className="hover:text-emerald-700">
+            Beranda
+          </Link>
           <span>/</span>
           <span className="text-slate-900 font-bold">Pesanan Saya</span>
         </nav>
@@ -181,7 +182,8 @@ export default function PesananSayaPage() {
             <div className="space-y-2">
               <h1 className="text-2xl font-black text-slate-900">Masuk untuk Melihat Riwayat Pesanan</h1>
               <p className="text-sm text-slate-600 leading-relaxed">
-                Masuk dengan akun Anda untuk melihat status kirim sayur hari ini, cetak invoice nota, dan kemudahan belanja selanjutnya.
+                Masuk dengan akun Anda untuk melihat status kirim sayur hari ini, cetak invoice nota, dan kemudahan
+                belanja selanjutnya.
               </p>
             </div>
 
@@ -261,7 +263,10 @@ export default function PesananSayaPage() {
               </div>
 
               {loadState === 'loading' ? (
-                <div role="status" className="bg-white rounded-3xl p-10 text-center border border-slate-200 text-sm font-semibold text-slate-500">
+                <div
+                  role="status"
+                  className="bg-white rounded-3xl p-10 text-center border border-slate-200 text-sm font-semibold text-slate-500"
+                >
                   Memuat riwayat pesanan...
                 </div>
               ) : loadState === 'error' ? (
@@ -284,7 +289,8 @@ export default function PesananSayaPage() {
                   </div>
                   <h3 className="text-base font-bold text-slate-800">Belum Ada Riwayat Pesanan</h3>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                    Pesanan yang dibuat saat Anda masuk akan muncul di sini. Pesanan tanpa akun bisa dilacak lewat menu Lacak Pesanan.
+                    Pesanan yang dibuat saat Anda masuk akan muncul di sini. Pesanan tanpa akun bisa dilacak lewat menu
+                    Lacak Pesanan.
                   </p>
                   <Link
                     href="/produk"
@@ -311,9 +317,7 @@ export default function PesananSayaPage() {
                             <span className="font-mono font-black text-sm text-slate-900 bg-slate-100 px-3 py-1 rounded-xl">
                               {order.id}
                             </span>
-                            <span className="text-xs text-slate-500 font-medium">
-                              {data.date}
-                            </span>
+                            <span className="text-xs text-slate-500 font-medium">{data.date}</span>
                           </div>
                           <div className="flex flex-wrap items-center gap-2">
                             {data.paymentStatus === 'PAID' && (
@@ -354,7 +358,8 @@ export default function PesananSayaPage() {
                         <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
                           <div>
                             <div className="text-[11px] text-slate-500 font-medium">
-                              Waktu Antar: <strong className="text-slate-700">{data.deliveryTime}</strong> | Pembayaran: <strong className="text-slate-700 uppercase">{data.paymentMethod}</strong>
+                              Waktu Antar: <strong className="text-slate-700">{data.deliveryTime}</strong> | Pembayaran:{' '}
+                              <strong className="text-slate-700 uppercase">{data.paymentMethod}</strong>
                             </div>
                             <div className="text-base font-black text-emerald-700 font-mono">
                               Total: {formatRupiah(data.grandTotal)}
@@ -370,17 +375,18 @@ export default function PesananSayaPage() {
                               <span>Lihat Nota / Invoice</span>
                             </button>
 
-                            {order.type === 'checkout' && canPayOnline(data.paymentMethod, data.paymentStatus, order.status) && (
-                              <button
-                                type="button"
-                                onClick={() => void handlePay(order)}
-                                disabled={busyOrderId === order.id}
-                                className="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white transition-colors flex items-center gap-1.5 cursor-pointer"
-                              >
-                                <CreditCard className="w-3.5 h-3.5" />
-                                <span>Bayar Sekarang</span>
-                              </button>
-                            )}
+                            {order.type === 'checkout' &&
+                              canPayOnline(data.paymentMethod, data.paymentStatus, order.status) && (
+                                <button
+                                  type="button"
+                                  onClick={() => void handlePay(order)}
+                                  disabled={busyOrderId === order.id}
+                                  className="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white transition-colors flex items-center gap-1.5 cursor-pointer"
+                                >
+                                  <CreditCard className="w-3.5 h-3.5" />
+                                  <span>Bayar Sekarang</span>
+                                </button>
+                              )}
 
                             {order.type === 'checkout' && (
                               <button
@@ -396,7 +402,7 @@ export default function PesananSayaPage() {
 
                             <a
                               href={storeWhatsappUrl(
-                                `Halo Admin Cahaya Sayur AR, saya ingin menanyakan pesanan dengan nomor ${order.id}. Terima kasih!`
+                                `Halo Admin Cahaya Sayur AR, saya ingin menanyakan pesanan dengan nomor ${order.id}. Terima kasih!`,
                               )}
                               target="_blank"
                               rel="noopener noreferrer"
@@ -419,13 +425,8 @@ export default function PesananSayaPage() {
 
       {/* Invoice Modal Preview */}
       {selectedInvoice && (
-        <InvoiceModal
-          isOpen={isInvoiceOpen}
-          onClose={() => setIsInvoiceOpen(false)}
-          invoice={selectedInvoice}
-        />
+        <InvoiceModal isOpen={isInvoiceOpen} onClose={() => setIsInvoiceOpen(false)} invoice={selectedInvoice} />
       )}
     </div>
   );
 }
-

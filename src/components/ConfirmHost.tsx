@@ -20,7 +20,10 @@ export default function ConfirmHost() {
   if (!request) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] bg-slate-950/70 backdrop-blur-sm overflow-y-auto" onClick={() => answer(false)}>
+    <div
+      className="fixed inset-0 z-[60] bg-slate-950/70 backdrop-blur-sm overflow-y-auto"
+      onClick={() => answer(false)}
+    >
       <div className="min-h-full flex items-center justify-center p-4">
         <div
           role="alertdialog"

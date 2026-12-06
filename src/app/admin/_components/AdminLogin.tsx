@@ -38,7 +38,6 @@ export default function AdminLogin({ onAuthenticated }: { onAuthenticated: () =>
   return (
     <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
       <div className="bg-slate-800 border border-slate-700 rounded-2xl p-6 sm:p-8 max-w-md w-full space-y-6">
-
         <div className="text-center space-y-3">
           <div className="w-16 h-16 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-2xl flex items-center justify-center mx-auto">
             <ShieldCheck className="w-9 h-9" />
@@ -54,8 +53,9 @@ export default function AdminLogin({ onAuthenticated }: { onAuthenticated: () =>
               <span>Sesi Akun Pembeli Aktif</span>
             </div>
             <p className="leading-relaxed">
-              Anda saat ini masuk sebagai <strong>{customer.fullName}</strong> ({customer.email || customer.phone || 'Akun Pembeli'}).
-              Halaman ini khusus pengelola toko; masuk dengan akun admin untuk mengelola produk dan pesanan.
+              Anda saat ini masuk sebagai <strong>{customer.fullName}</strong> (
+              {customer.email || customer.phone || 'Akun Pembeli'}). Halaman ini khusus pengelola toko; masuk dengan
+              akun admin untuk mengelola produk dan pesanan.
             </p>
             <div className="pt-1 flex items-center justify-between gap-2 border-t border-amber-800/50">
               <Link href="/" className="inline-flex items-center gap-1.5 text-emerald-400 font-bold hover:underline">
@@ -75,7 +75,10 @@ export default function AdminLogin({ onAuthenticated }: { onAuthenticated: () =>
 
         <form onSubmit={handleLogin} className="space-y-4 pt-2">
           <div>
-            <label htmlFor="admin-username" className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
+            <label
+              htmlFor="admin-username"
+              className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2"
+            >
               Username
             </label>
             <div className="relative">
@@ -93,7 +96,10 @@ export default function AdminLogin({ onAuthenticated }: { onAuthenticated: () =>
           </div>
 
           <div>
-            <label htmlFor="admin-password" className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
+            <label
+              htmlFor="admin-password"
+              className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2"
+            >
               Kata sandi
             </label>
             <div className="relative">
@@ -111,8 +117,12 @@ export default function AdminLogin({ onAuthenticated }: { onAuthenticated: () =>
           </div>
 
           <div>
-            <label htmlFor="admin-code" className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
-              Kode autentikator <span className="normal-case font-normal text-slate-500">(6 digit, bila diaktifkan)</span>
+            <label
+              htmlFor="admin-code"
+              className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2"
+            >
+              Kode autentikator{' '}
+              <span className="normal-case font-normal text-slate-500">(6 digit, bila diaktifkan)</span>
             </label>
             <input
               id="admin-code"
@@ -144,7 +154,6 @@ export default function AdminLogin({ onAuthenticated }: { onAuthenticated: () =>
             <span>Kembali ke Halaman Toko</span>
           </Link>
         </div>
-
       </div>
     </div>
   );

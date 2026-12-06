@@ -71,9 +71,7 @@ export function calculateShipping(subtotal: number, zoneId: string = 'wangon-kot
   const isEligibleForFreeShipping = subtotal >= FREE_SHIPPING_MIN_SUBTOTAL;
 
   // Jika belanja >= Rp 50.000, mendapatkan subsidi potongan ongkir hingga Rp 10.000
-  const freeShippingSubsidy = isEligibleForFreeShipping
-    ? Math.min(baseFee, MAX_FREE_SHIPPING_SUBSIDY)
-    : 0;
+  const freeShippingSubsidy = isEligibleForFreeShipping ? Math.min(baseFee, MAX_FREE_SHIPPING_SUBSIDY) : 0;
 
   // Biaya ongkir bersih yang wajib dibayar
   const netShippingFee = Math.max(0, baseFee - freeShippingSubsidy);

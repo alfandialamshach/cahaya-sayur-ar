@@ -6,6 +6,6 @@ export function useHydrated() {
   return useSyncExternalStore(
     emptySubscribe,
     () => true,
-    () => false
+    () => false,
   );
 }

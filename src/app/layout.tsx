@@ -20,8 +20,16 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: 'Cahaya Sayur AR — Sayuran Segar Wangon & Sekitarnya',
-  description: 'Belanja sayuran segar, bumbu dapur, dan kebutuhan harian keluarga di area Wangon dan sekitarnya (Banyumas) bersama Cahaya Sayur AR. 100% segar & alami.',
-  keywords: ['sayuran segar Wangon', 'toko sayur Wangon', 'bumbu dapur Wangon', 'Cahaya Sayur AR', 'sayur Banyumas', 'belanja pangan Wangon'],
+  description:
+    'Belanja sayuran segar, bumbu dapur, dan kebutuhan harian keluarga di area Wangon dan sekitarnya (Banyumas) bersama Cahaya Sayur AR. 100% segar & alami.',
+  keywords: [
+    'sayuran segar Wangon',
+    'toko sayur Wangon',
+    'bumbu dapur Wangon',
+    'Cahaya Sayur AR',
+    'sayur Banyumas',
+    'belanja pangan Wangon',
+  ],
   openGraph: {
     title: 'Cahaya Sayur AR — Sayuran Segar Wangon & Sekitarnya',
     description: 'Belanja sayuran segar dan kebutuhan harian berkualitas area Wangon & sekitarnya.',
@@ -31,17 +39,9 @@ export const metadata: Metadata = {
   },
 };
 
-
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="id"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang="id" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-slate-50 text-slate-900 font-sans">
         <DataBootstrap />
         <HideOnAdmin>

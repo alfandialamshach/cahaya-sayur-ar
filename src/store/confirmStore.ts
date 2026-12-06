@@ -20,7 +20,10 @@ export const useConfirmStore = create<ConfirmState>((set, get) => ({
     // Permintaan baru menolak permintaan yang masih menggantung agar tidak ada promise yang tertinggal.
     get().resolve?.(false);
     return new Promise<boolean>((resolve) =>
-      set({ request: { message, confirmLabel: opts.confirmLabel ?? 'Ya, lanjutkan', danger: opts.danger ?? true }, resolve })
+      set({
+        request: { message, confirmLabel: opts.confirmLabel ?? 'Ya, lanjutkan', danger: opts.danger ?? true },
+        resolve,
+      }),
     );
   },
   answer: (ok) => {

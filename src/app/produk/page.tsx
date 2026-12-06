@@ -55,7 +55,7 @@ function ProductCatalogContent() {
         (p) =>
           p.name.toLowerCase().includes(q) ||
           p.description.toLowerCase().includes(q) ||
-          p.categoryName.toLowerCase().includes(q)
+          p.categoryName.toLowerCase().includes(q),
       );
     }
 
@@ -81,13 +81,10 @@ function ProductCatalogContent() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      
       {/* Header Title */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight">
-            Katalog Produk Sayur &amp; Pangan
-          </h1>
+          <h1 className="text-3xl font-black text-slate-900 tracking-tight">Katalog Produk Sayur &amp; Pangan</h1>
           <p className="text-slate-500 text-sm mt-1">
             Pilihan lengkap sayuran hidroponik, bumbu segar, dan kebutuhan harian.
           </p>
@@ -109,16 +106,10 @@ function ProductCatalogContent() {
 
       {/* Search & Filter Bar */}
       <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-4">
-        
-        <SearchBar
-          value={searchQuery}
-          onChange={setSearchQuery}
-          placeholder="Cari nama produk (mis. Bayam)"
-        />
+        <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder="Cari nama produk (mis. Bayam)" />
 
         {/* Category Pills & Sort Select */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-2">
-          
           {/* Category Tabs */}
           <div className="flex items-center gap-2 overflow-x-auto pb-2 lg:pb-0 no-scrollbar">
             <button
@@ -165,14 +156,14 @@ function ProductCatalogContent() {
               <option value="terbaru">Terbaru &amp; Baru Dipanen</option>
             </select>
           </div>
-
         </div>
-
       </div>
 
       {/* Result Count Info */}
       <div className="flex items-center justify-between text-xs text-slate-500 px-1 font-medium">
-        <span>Menampilkan <strong>{filteredProducts.length}</strong> produk</span>
+        <span>
+          Menampilkan <strong>{filteredProducts.length}</strong> produk
+        </span>
         {(searchQuery || selectedCategory !== 'semua' || favOnly) && (
           <button
             onClick={() => {
@@ -194,18 +185,23 @@ function ProductCatalogContent() {
           loadError
             ? 'Produk belum dapat dimuat dari server. Silakan muat ulang halaman beberapa saat lagi.'
             : favOnly
-            ? 'Belum ada produk favorit. Klik ikon hati pada produk untuk meyakinkan produk kesukaan Anda!'
-            : 'Tidak ada produk yang sesuai dengan kriteria pencarian atau filter Anda.'
+              ? 'Belum ada produk favorit. Klik ikon hati pada produk untuk meyakinkan produk kesukaan Anda!'
+              : 'Tidak ada produk yang sesuai dengan kriteria pencarian atau filter Anda.'
         }
       />
-
     </div>
   );
 }
 
 export default function ProductCatalogPage() {
   return (
-    <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-16 text-center text-slate-500 font-semibold">Memuat Katalog Produk...</div>}>
+    <Suspense
+      fallback={
+        <div className="max-w-7xl mx-auto px-4 py-16 text-center text-slate-500 font-semibold">
+          Memuat Katalog Produk...
+        </div>
+      }
+    >
       <ProductCatalogContent />
     </Suspense>
   );

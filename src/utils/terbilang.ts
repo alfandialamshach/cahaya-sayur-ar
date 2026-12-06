@@ -1,8 +1,21 @@
 export function terbilang(n: number): string {
   if (n === 0) return 'Nol Rupiah';
-  
-  const satuan = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
-  
+
+  const satuan = [
+    '',
+    'Satu',
+    'Dua',
+    'Tiga',
+    'Empat',
+    'Lima',
+    'Enam',
+    'Tujuh',
+    'Delapan',
+    'Sembilan',
+    'Sepuluh',
+    'Sebelas',
+  ];
+
   function convert(x: number): string {
     if (x < 12) return satuan[x];
     if (x < 20) return convert(x - 10) + ' Belas';

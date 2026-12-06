@@ -16,7 +16,11 @@ describe('Navbar badge keranjang', () => {
     const link = () => screen.getAllByRole('link', { name: /Keranjang/ })[0];
     expect(link().textContent?.trim()).toBe('Keranjang');
 
-    act(() => useCartStore.getState().addItem({ id: 1, name: 'Bayam', price: 5000, category: 'sayuran', stock: 10 } as Product, 2));
+    act(() =>
+      useCartStore
+        .getState()
+        .addItem({ id: 1, name: 'Bayam', price: 5000, category: 'sayuran', stock: 10 } as Product, 2),
+    );
     expect(link().textContent).toContain('2');
 
     act(() => useCartStore.getState().clearCart());

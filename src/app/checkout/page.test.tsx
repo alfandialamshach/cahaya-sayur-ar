@@ -53,7 +53,9 @@ describe('CheckoutPage', () => {
   });
 
   it('kirim pesanan: payload ke server benar, keranjang dikosongkan, modal sukses tampil', async () => {
-    useCartStore.getState().addItem({ id: 1, name: 'Bayam', price: 5000, category: 'sayuran', stock: 10 } as Product, 2);
+    useCartStore
+      .getState()
+      .addItem({ id: 1, name: 'Bayam', price: 5000, category: 'sayuran', stock: 10 } as Product, 2);
     submit.mockResolvedValue(invoice);
     render(<CheckoutPage />);
 
@@ -77,7 +79,9 @@ describe('CheckoutPage', () => {
   });
 
   it('formulir kosong: galat muncul di bawah bidang, fokus ke bidang pertama, server tidak dipanggil', async () => {
-    useCartStore.getState().addItem({ id: 1, name: 'Bayam', price: 5000, category: 'sayuran', stock: 10 } as Product, 1);
+    useCartStore
+      .getState()
+      .addItem({ id: 1, name: 'Bayam', price: 5000, category: 'sayuran', stock: 10 } as Product, 1);
     render(<CheckoutPage />);
     fireEvent.click(screen.getAllByRole('button', { name: /Buat Pesanan/ })[0]);
 
@@ -91,7 +95,9 @@ describe('CheckoutPage', () => {
   });
 
   it('nomor WA terlalu pendek ditolak di sisi klien', async () => {
-    useCartStore.getState().addItem({ id: 1, name: 'Bayam', price: 5000, category: 'sayuran', stock: 10 } as Product, 1);
+    useCartStore
+      .getState()
+      .addItem({ id: 1, name: 'Bayam', price: 5000, category: 'sayuran', stock: 10 } as Product, 1);
     render(<CheckoutPage />);
     fill(/Budi Santoso/, 'Budi');
     fill(/081329990699/, '0813');
@@ -103,7 +109,9 @@ describe('CheckoutPage', () => {
   });
 
   it('modal sukses menautkan ke halaman lacak dengan ID pesanan', async () => {
-    useCartStore.getState().addItem({ id: 1, name: 'Bayam', price: 5000, category: 'sayuran', stock: 10 } as Product, 2);
+    useCartStore
+      .getState()
+      .addItem({ id: 1, name: 'Bayam', price: 5000, category: 'sayuran', stock: 10 } as Product, 2);
     submit.mockResolvedValue(invoice);
     render(<CheckoutPage />);
     fill(/Budi Santoso/, 'Budi');
@@ -116,7 +124,9 @@ describe('CheckoutPage', () => {
   });
 
   it('server menolak: keranjang tetap ada dan tidak ada modal sukses', async () => {
-    useCartStore.getState().addItem({ id: 1, name: 'Bayam', price: 5000, category: 'sayuran', stock: 10 } as Product, 1);
+    useCartStore
+      .getState()
+      .addItem({ id: 1, name: 'Bayam', price: 5000, category: 'sayuran', stock: 10 } as Product, 1);
     submit.mockRejectedValue(new Error('stok tidak cukup'));
     render(<CheckoutPage />);
 
@@ -127,7 +137,9 @@ describe('CheckoutPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Buat Pesanan Sekarang/ }));
 
     await waitFor(() => expect(submit).toHaveBeenCalled());
-    await waitFor(() => expect((screen.getByRole('button', { name: /Buat Pesanan Sekarang/ }) as HTMLButtonElement).disabled).toBe(false));
+    await waitFor(() =>
+      expect((screen.getByRole('button', { name: /Buat Pesanan Sekarang/ }) as HTMLButtonElement).disabled).toBe(false),
+    );
     expect(screen.queryByText('Pesanan Berhasil Dibuat!')).toBeNull();
     expect(useCartStore.getState().items).toHaveLength(1);
   });

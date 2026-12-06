@@ -2,16 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { 
-  PartyPopper, 
-  Truck, 
-  ShieldCheck, 
-  CheckCircle2, 
-  ArrowLeft,
-  ChefHat,
-  HelpCircle,
-  FileText
-} from 'lucide-react';
+import { PartyPopper, Truck, ShieldCheck, CheckCircle2, ArrowLeft, ChefHat, HelpCircle, FileText } from 'lucide-react';
 import { useToastStore } from '@/src/store/toastStore';
 import Button from '@/src/components/Button';
 import HajatanInvoiceModal, { HajatanInvoiceData } from '@/src/components/HajatanInvoiceModal';
@@ -84,7 +75,6 @@ export default function PesananHajatanPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-      
       {/* Back Link */}
       <div>
         <Link
@@ -99,7 +89,7 @@ export default function PesananHajatanPage() {
       {/* Hero Header Section */}
       <div className="bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-950 rounded-3xl p-8 sm:p-12 text-white shadow-2xl relative overflow-hidden">
         <div className="absolute right-0 top-0 -mr-16 -mt-16 w-80 h-80 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none" />
-        
+
         <div className="max-w-3xl space-y-5 relative z-10">
           <div className="inline-flex items-center gap-2 text-xs font-extrabold bg-amber-400 text-slate-950 px-3.5 py-1.5 rounded-full shadow-md">
             <PartyPopper className="w-4 h-4" />
@@ -111,7 +101,9 @@ export default function PesananHajatanPage() {
           </h1>
 
           <p className="text-emerald-100 text-sm sm:text-base leading-relaxed">
-            Menyediakan pasokan sayuran segar, bumbu dapur, dan bahan olahan porsi borongan untuk Pernikahan, Khitanan, Syukuran, Catering, maupun Restoran di wilayah Wangon &amp; sekitarnya. Disediakan dari penyuplai, pasar, &amp; petani lokal dengan harga terjangkau!
+            Menyediakan pasokan sayuran segar, bumbu dapur, dan bahan olahan porsi borongan untuk Pernikahan, Khitanan,
+            Syukuran, Catering, maupun Restoran di wilayah Wangon &amp; sekitarnya. Disediakan dari penyuplai, pasar,
+            &amp; petani lokal dengan harga terjangkau!
           </p>
 
           <div className="pt-2 flex flex-wrap gap-4 text-xs font-bold text-emerald-200">
@@ -136,10 +128,8 @@ export default function PesananHajatanPage() {
 
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
         {/* Left Column: Hajatan Request Form */}
         <div className="lg:col-span-8 space-y-8">
-          
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
             <div className="border-b border-slate-100 pb-4">
               <h2 className="font-black text-slate-900 text-xl flex items-center gap-2">
@@ -147,12 +137,13 @@ export default function PesananHajatanPage() {
                 <span>Formulir Request Pesanan Hajatan</span>
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                Tuliskan daftar sayuran &amp; bumbu dapur yang Anda inginkan. Setelah mengisi formulir, sistem akan membuatkan Nota Request resmi yang dapat diulas, dicetak/PDF, dan dikirimkan ke WhatsApp CS Cahaya Sayur AR.
+                Tuliskan daftar sayuran &amp; bumbu dapur yang Anda inginkan. Setelah mengisi formulir, sistem akan
+                membuatkan Nota Request resmi yang dapat diulas, dicetak/PDF, dan dikirimkan ke WhatsApp CS Cahaya Sayur
+                AR.
               </p>
             </div>
 
             <form onSubmit={handleFormSubmit} className="space-y-5">
-              
               {/* Row 1: Name & Whatsapp */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
@@ -174,7 +165,8 @@ export default function PesananHajatanPage() {
                     type="tel"
                     required
                     placeholder="Contoh: 081329990699"
-                    autoComplete="tel" inputMode="tel"
+                    autoComplete="tel"
+                    inputMode="tel"
                     value={whatsapp}
                     onChange={(e) => setWhatsapp(e.target.value)}
                     className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 text-sm rounded-xl font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -295,15 +287,12 @@ export default function PesananHajatanPage() {
                   <span>Lihat &amp; Buat Nota Request Hajatan ➔</span>
                 </Button>
               </div>
-
             </form>
           </div>
-
         </div>
 
         {/* Right Column: Why Choose Us & FAQ */}
         <div className="lg:col-span-4 space-y-6">
-          
           {/* Guarantee Card */}
           <div className="bg-emerald-950 text-white rounded-3xl p-6 sm:p-8 space-y-5 border border-emerald-800 shadow-xl">
             <h3 className="font-extrabold text-lg text-emerald-300 flex items-center gap-2 border-b border-emerald-800/80 pb-3">
@@ -314,23 +303,33 @@ export default function PesananHajatanPage() {
             <ul className="space-y-3.5 text-xs text-emerald-100">
               <li className="flex items-start gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                <span><strong>Harga Hemat Borongan:</strong> Lebih murah dibanding beli eceran pasar.</span>
+                <span>
+                  <strong>Harga Hemat Borongan:</strong> Lebih murah dibanding beli eceran pasar.
+                </span>
               </li>
               <li className="flex items-start gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                <span><strong>Segar &amp; Kualitas Bagus:</strong> Sayur disortir dari penyuplai &amp; pasar harian.</span>
+                <span>
+                  <strong>Segar &amp; Kualitas Bagus:</strong> Sayur disortir dari penyuplai &amp; pasar harian.
+                </span>
               </li>
               <li className="flex items-start gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                <span><strong>Timbangan Pas &amp; Jujur:</strong> Ditimbang presisi tanpa manipulasi.</span>
+                <span>
+                  <strong>Timbangan Pas &amp; Jujur:</strong> Ditimbang presisi tanpa manipulasi.
+                </span>
               </li>
               <li className="flex items-start gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                <span><strong>Pengiriman Tepat Waktu:</strong> Tim kurir khusus kirim pagi subuh.</span>
+                <span>
+                  <strong>Pengiriman Tepat Waktu:</strong> Tim kurir khusus kirim pagi subuh.
+                </span>
               </li>
               <li className="flex items-start gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                <span><strong>Bebas Request Apapun:</strong> Cari jenis sayur/bumbu langka? Kami siap sediakan!</span>
+                <span>
+                  <strong>Bebas Request Apapun:</strong> Cari jenis sayur/bumbu langka? Kami siap sediakan!
+                </span>
               </li>
             </ul>
           </div>
@@ -353,30 +352,25 @@ export default function PesananHajatanPage() {
               <div>
                 <div className="font-bold text-slate-900">Apakah ada ongkos kirim khusus hajatan?</div>
                 <div className="text-slate-500 mt-0.5 leading-relaxed">
-                  Gratis Ongkir (dengan subsidi maks Rp 10.000) berlaku untuk pesanan borongan di wilayah Wangon &amp; sekitarnya.
+                  Gratis Ongkir (dengan subsidi maks Rp 10.000) berlaku untuk pesanan borongan di wilayah Wangon &amp;
+                  sekitarnya.
                 </div>
               </div>
 
               <div>
                 <div className="font-bold text-slate-900">Apakah pembayaran bisa COD saat barang sampai?</div>
                 <div className="text-slate-500 mt-0.5 leading-relaxed">
-                  Bisa! Anda dapat melakukan pembayaran via Transfer Bank, QRIS, atau COD saat armada kami mengantarkan sayur ke lokasi hajatan.
+                  Bisa! Anda dapat melakukan pembayaran via Transfer Bank, QRIS, atau COD saat armada kami mengantarkan
+                  sayur ke lokasi hajatan.
                 </div>
               </div>
             </div>
           </div>
-
         </div>
-
       </div>
 
       {/* Hajatan Invoice Printable Modal */}
-      <HajatanInvoiceModal
-        isOpen={isInvoiceOpen}
-        onClose={() => setIsInvoiceOpen(false)}
-        data={currentInvoice}
-      />
-
+      <HajatanInvoiceModal isOpen={isInvoiceOpen} onClose={() => setIsInvoiceOpen(false)} data={currentInvoice} />
     </div>
   );
 }

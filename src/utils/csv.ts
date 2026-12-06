@@ -8,16 +8,61 @@ function cell(value: string | number | undefined): string {
 }
 
 export function ordersToCsv(orders: OrderRecord[]): string {
-  const header = ['No. Nota', 'Jenis', 'Tanggal', 'Status', 'Nama', 'WhatsApp', 'Alamat', 'Waktu Antar', 'Pembayaran', 'Subtotal', 'Diskon', 'Ongkir', 'Total', 'Produk'];
+  const header = [
+    'No. Nota',
+    'Jenis',
+    'Tanggal',
+    'Status',
+    'Nama',
+    'WhatsApp',
+    'Alamat',
+    'Waktu Antar',
+    'Pembayaran',
+    'Subtotal',
+    'Diskon',
+    'Ongkir',
+    'Total',
+    'Produk',
+  ];
   const rows = orders.map((o) => {
     if (o.type === 'hajatan' && o.hajatanData) {
       const h = o.hajatanData;
-      return [o.id, 'Hajatan', h.date, o.status, h.fullName, h.whatsapp, h.address, `${h.eventDate} ${h.eventTime}`, '', '', '', '', '', h.requestDetails];
+      return [
+        o.id,
+        'Hajatan',
+        h.date,
+        o.status,
+        h.fullName,
+        h.whatsapp,
+        h.address,
+        `${h.eventDate} ${h.eventTime}`,
+        '',
+        '',
+        '',
+        '',
+        '',
+        h.requestDetails,
+      ];
     }
     const c = o.checkoutData;
     if (!c) return [o.id, 'Checkout', '', o.status];
     const items = c.items.map((i) => `${i.name} x${i.quantity} ${i.unit}`).join('; ');
-    return [o.id, 'Checkout', c.date, o.status, c.fullName, c.whatsapp, c.address, c.deliveryTime, c.paymentMethod, c.subtotal, c.discountAmount ?? 0, c.netShippingFee, c.grandTotal, items];
+    return [
+      o.id,
+      'Checkout',
+      c.date,
+      o.status,
+      c.fullName,
+      c.whatsapp,
+      c.address,
+      c.deliveryTime,
+      c.paymentMethod,
+      c.subtotal,
+      c.discountAmount ?? 0,
+      c.netShippingFee,
+      c.grandTotal,
+      items,
+    ];
   });
   return [header, ...rows].map((r) => r.map(cell).join(',')).join('\r\n');
 }

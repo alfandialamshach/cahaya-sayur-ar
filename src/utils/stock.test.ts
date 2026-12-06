@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { availableStock, defaultVariant } from './stock';
 import type { Product, ProductVariant } from '@/src/types/product';
 
-const v = (id: string, stock: number): ProductVariant => ({ id, name: id, price: 1000, stock, unit: 'g' }) as ProductVariant;
+const v = (id: string, stock: number): ProductVariant =>
+  ({ id, name: id, price: 1000, stock, unit: 'g' }) as ProductVariant;
 const plain = { id: 1, stock: 7 } as Product;
 const varied = { id: 2, stock: 99, variants: [v('250g', 0), v('500g', 4), v('1kg', 6)] } as Product;
 

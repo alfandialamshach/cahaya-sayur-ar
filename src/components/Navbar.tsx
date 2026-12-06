@@ -9,18 +9,18 @@ import { useFavoriteStore } from '@/src/store/favoritesStore';
 import { useCustomerAuthStore } from '@/src/store/customerAuthStore';
 import { useHydrated } from '@/src/hooks/useHydrated';
 import { useStoreSettings } from '@/src/store/settingsStore';
-import { 
-  ShoppingBag, 
-  Heart, 
-  Search, 
-  Menu, 
-  X, 
-  PhoneCall, 
+import {
+  ShoppingBag,
+  Heart,
+  Search,
+  Menu,
+  X,
+  PhoneCall,
   AlertTriangle,
   LogOut,
   ChevronDown,
   PackageCheck,
-  User
+  User,
 } from 'lucide-react';
 
 export default function Navbar() {
@@ -84,19 +84,22 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-emerald-100 shadow-sm transition-all duration-200">
-      
       {/* Store Closed Banner (Hanya muncul jika toko ditutup) */}
       {storeIsClosed && (
         <div className="bg-amber-500 text-slate-950 text-xs py-2 px-4 text-center font-bold flex items-center justify-center gap-2 border-b border-amber-600 shadow-inner">
           <AlertTriangle className="w-4 h-4 shrink-0" />
-          <span><strong>PENGUMUMAN TOKO LIBUR:</strong> {closedNotice || 'Toko sedang libur sementara.'}</span>
+          <span>
+            <strong>PENGUMUMAN TOKO LIBUR:</strong> {closedNotice || 'Toko sedang libur sementara.'}
+          </span>
         </div>
       )}
 
       {/* Top Banner Promo & Layanan */}
       <div className="bg-emerald-800 text-emerald-50 text-xs py-1.5 px-4 text-center font-medium flex items-center justify-center gap-2">
         <span className="sm:hidden">Gratis Ongkir min. belanja Rp 50.000!</span>
-        <span className="hidden sm:inline">Gratis Ongkir (Subsidi s/d Rp 10.000) Pembelian di Atas Rp 50.000! | Pesanan Borongan Hajatan Siap Antar!</span>
+        <span className="hidden sm:inline">
+          Gratis Ongkir (Subsidi s/d Rp 10.000) Pembelian di Atas Rp 50.000! | Pesanan Borongan Hajatan Siap Antar!
+        </span>
         <Link href="/pesanan-hajatan" className="underline hover:text-amber-200 font-semibold ml-1 hidden sm:inline">
           Request Hajatan &rarr;
         </Link>
@@ -104,7 +107,6 @@ export default function Navbar() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-20 gap-2">
-
           {/* Brand Logo */}
           <Link
             href="/"
@@ -368,9 +370,7 @@ export default function Navbar() {
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
                 className={`block px-4 py-3 rounded-xl text-base font-semibold transition-colors ${
-                  isActive
-                    ? 'bg-emerald-50 text-emerald-700'
-                    : 'text-slate-700 hover:bg-slate-50'
+                  isActive ? 'bg-emerald-50 text-emerald-700' : 'text-slate-700 hover:bg-slate-50'
                 }`}
               >
                 {link.name}

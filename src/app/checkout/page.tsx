@@ -13,7 +13,13 @@ import { useCustomerAuthStore } from '@/src/store/customerAuthStore';
 import { useStoreSettings } from '@/src/store/settingsStore';
 import { useUserProfileStore } from '@/src/store/userProfileStore';
 import { calculateShipping } from '@/src/utils/shipping';
-import { fetchProductsFromBackend, submitCheckoutOrderToBackend, validatePromoCodeWithBackend, fetchDokuEnabled, startDokuPayment } from '@/src/services/api';
+import {
+  fetchProductsFromBackend,
+  submitCheckoutOrderToBackend,
+  validatePromoCodeWithBackend,
+  fetchDokuEnabled,
+  startDokuPayment,
+} from '@/src/services/api';
 import type { InvoiceData } from '@/src/types/invoice';
 import { formatRupiah } from '@/src/utils/format';
 import AccountBanner from './_components/AccountBanner';
@@ -85,7 +91,7 @@ function CheckoutContent() {
     if (!promoCode || items.length === 0) return;
     const subtotalNow = items.reduce(
       (t, i) => t + (i.selectedVariant ? i.selectedVariant.price : i.product.price) * i.quantity,
-      0
+      0,
     );
     validatePromoCodeWithBackend(
       promoCode,
@@ -95,7 +101,7 @@ function CheckoutContent() {
         category: i.product.category,
         price: i.selectedVariant ? i.selectedVariant.price : i.product.price,
         quantity: i.quantity,
-      }))
+      })),
     )
       .then((r) => setDiscountAmount(r.isValid ? r.discountAmount : 0))
       .catch(() => setDiscountAmount(0));
@@ -183,7 +189,10 @@ function CheckoutContent() {
         window.location.assign(await startDokuPayment(invoiceData.orderId, whatsapp));
         return; // loading dibiarkan aktif sampai halaman berpindah
       } catch {
-        showToast('Pesanan tersimpan, tetapi halaman pembayaran belum bisa dibuka. Bayar lewat menu Pesanan Saya atau Lacak.', 'warning');
+        showToast(
+          'Pesanan tersimpan, tetapi halaman pembayaran belum bisa dibuka. Bayar lewat menu Pesanan Saya atau Lacak.',
+          'warning',
+        );
       }
     }
     setLoading(false);
@@ -195,7 +204,9 @@ function CheckoutContent() {
         <h1 className="text-2xl font-bold text-slate-900">Keranjang Belanja Anda Kosong</h1>
         <p className="text-slate-500 text-sm">Tambahkan beberapa produk terlebih dahulu sebelum melakukan checkout.</p>
         <Link href="/produk">
-          <Button variant="primary" size="md">Lihat Produk</Button>
+          <Button variant="primary" size="md">
+            Lihat Produk
+          </Button>
         </Link>
       </div>
     );
@@ -211,7 +222,8 @@ function CheckoutContent() {
           <div>
             <h2 className="font-extrabold text-base text-amber-950">PEMBERITAHUAN TOKO LIBUR</h2>
             <p className="text-xs text-amber-900 mt-1 leading-relaxed">
-              {closedNotice || 'Toko sedang libur sementara. Pesanan yang dibuat akan dicatat dan diproses ketika toko kembali buka.'}
+              {closedNotice ||
+                'Toko sedang libur sementara. Pesanan yang dibuat akan dicatat dan diproses ketika toko kembali buka.'}
             </p>
           </div>
         </div>
@@ -233,7 +245,12 @@ function CheckoutContent() {
         </div>
       </div>
 
-      <form id="checkout-form" noValidate onSubmit={handleOrderSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+      <form
+        id="checkout-form"
+        noValidate
+        onSubmit={handleOrderSubmit}
+        className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8"
+      >
         <div className="lg:col-span-7 space-y-6">
           <AccountBanner customer={customer} />
           <RecipientFormCard form={form} errors={errors} onChange={setField} zone={shippingCalc.zone} />
@@ -260,7 +277,14 @@ function CheckoutContent() {
             <div className="text-[11px] font-semibold text-slate-500">Total Bayar</div>
             <div className="text-lg font-black text-emerald-700 leading-tight">{formatRupiah(grandTotal)}</div>
           </div>
-          <Button type="submit" form="checkout-form" variant="primary" size="md" disabled={loading} className="font-extrabold">
+          <Button
+            type="submit"
+            form="checkout-form"
+            variant="primary"
+            size="md"
+            disabled={loading}
+            className="font-extrabold"
+          >
             {loading ? 'Memproses...' : 'Buat Pesanan'}
           </Button>
         </div>
@@ -269,18 +293,19 @@ function CheckoutContent() {
       {currentInvoice && <OrderSuccessModal invoice={currentInvoice} onPrint={() => setIsInvoiceOpen(true)} />}
 
       <InvoiceModal isOpen={isInvoiceOpen} onClose={() => setIsInvoiceOpen(false)} invoice={currentInvoice} />
-
     </div>
   );
 }
 
 export default function CheckoutPage() {
   return (
-    <Suspense fallback={
-      <div className="max-w-7xl mx-auto px-4 py-20 text-center text-slate-500 font-semibold">
-        Memuat Halaman Checkout...
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="max-w-7xl mx-auto px-4 py-20 text-center text-slate-500 font-semibold">
+          Memuat Halaman Checkout...
+        </div>
+      }
+    >
       <CheckoutContent />
     </Suspense>
   );

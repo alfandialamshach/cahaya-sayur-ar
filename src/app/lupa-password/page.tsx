@@ -68,7 +68,10 @@ export default function ForgotPasswordPage() {
           </form>
         )}
 
-        <Link href="/login" className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:underline">
+        <Link
+          href="/login"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:underline"
+        >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Kembali ke halaman masuk</span>
         </Link>

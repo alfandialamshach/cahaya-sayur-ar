@@ -37,11 +37,19 @@ describe('RecipientFormCard', () => {
     const zone = calculateShipping(0, 'wangon-kota').zone;
     render(
       <RecipientFormCard
-        form={{ fullName: '', whatsapp: '', address: '', subDistrict: '', city: 'Kabupaten Banyumas', notes: '', zoneId: 'wangon-kota' }}
+        form={{
+          fullName: '',
+          whatsapp: '',
+          address: '',
+          subDistrict: '',
+          city: 'Kabupaten Banyumas',
+          notes: '',
+          zoneId: 'wangon-kota',
+        }}
         errors={{}}
         onChange={onChange}
         zone={zone}
-      />
+      />,
     );
     fireEvent.change(screen.getByPlaceholderText(/Budi Santoso/), { target: { value: 'Ani' } });
     expect(onChange).toHaveBeenCalledWith('fullName', 'Ani');
@@ -53,10 +61,25 @@ describe('RecipientFormCard', () => {
 
 describe('RecipientFormCard galat inline', () => {
   const zone = calculateShipping(0, 'wangon-kota').zone;
-  const form = { fullName: '', whatsapp: '', address: '', subDistrict: '', city: 'Banyumas', notes: '', zoneId: 'wangon-kota' };
+  const form = {
+    fullName: '',
+    whatsapp: '',
+    address: '',
+    subDistrict: '',
+    city: 'Banyumas',
+    notes: '',
+    zoneId: 'wangon-kota',
+  };
 
   it('menampilkan pesan di bawah bidang dan menghubungkannya lewat aria', () => {
-    render(<RecipientFormCard form={form} errors={{ whatsapp: 'Nomor WhatsApp tidak valid.' }} onChange={vi.fn()} zone={zone} />);
+    render(
+      <RecipientFormCard
+        form={form}
+        errors={{ whatsapp: 'Nomor WhatsApp tidak valid.' }}
+        onChange={vi.fn()}
+        zone={zone}
+      />,
+    );
     const input = screen.getByLabelText(/Nomor WhatsApp/) as HTMLInputElement;
     expect(input.getAttribute('aria-invalid')).toBe('true');
     const msg = screen.getByRole('alert');
@@ -75,12 +98,19 @@ describe('OrderSummary', () => {
   it('menampilkan GRATIS ONGKIR bila ongkir bersih nol, dan menonaktifkan tombol saat loading', () => {
     const shipping = calculateShipping(100000, 'wangon-kota');
     const { rerender } = render(
-      <OrderSummary items={items} itemCount={2} subtotal={100000} shipping={shipping} grandTotal={100000} loading={false} />
+      <OrderSummary
+        items={items}
+        itemCount={2}
+        subtotal={100000}
+        shipping={shipping}
+        grandTotal={100000}
+        loading={false}
+      />,
     );
     expect(screen.getByText('GRATIS ONGKIR')).toBeTruthy();
     expect((screen.getByRole('button') as HTMLButtonElement).disabled).toBe(false);
     rerender(
-      <OrderSummary items={items} itemCount={2} subtotal={100000} shipping={shipping} grandTotal={100000} loading />
+      <OrderSummary items={items} itemCount={2} subtotal={100000} shipping={shipping} grandTotal={100000} loading />,
     );
     expect((screen.getByRole('button') as HTMLButtonElement).disabled).toBe(true);
   });
@@ -98,7 +128,9 @@ describe('AccountBanner', () => {
     render(<AccountBanner customer={{ fullName: 'Siti', email: 'siti@example.com' }} />);
     expect(screen.getByText('Siti')).toBeTruthy();
     expect(screen.getByText('siti@example.com')).toBeTruthy();
-    expect((screen.getByRole('link', { name: /Pesanan Saya/ }) as HTMLAnchorElement).getAttribute('href')).toBe('/pesanan-saya');
+    expect((screen.getByRole('link', { name: /Pesanan Saya/ }) as HTMLAnchorElement).getAttribute('href')).toBe(
+      '/pesanan-saya',
+    );
   });
 });
 

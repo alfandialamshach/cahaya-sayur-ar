@@ -3,12 +3,24 @@ import { buildCustomers } from './customers';
 import type { OrderRecord } from '@/src/types/order';
 import type { InvoiceData } from '@/src/types/invoice';
 
-const order = (id: string, whatsapp: string, grandTotal: number, status: OrderRecord['status'] = 'SELESAI'): OrderRecord => ({
+const order = (
+  id: string,
+  whatsapp: string,
+  grandTotal: number,
+  status: OrderRecord['status'] = 'SELESAI',
+): OrderRecord => ({
   id,
   type: 'checkout',
   createdAt: '2026-11-17T09:00:00+07:00',
   status,
-  checkoutData: { fullName: 'Budi', whatsapp, address: 'Jl. A', subDistrict: 'Wangon', grandTotal, date: '17 November 2026' } as InvoiceData,
+  checkoutData: {
+    fullName: 'Budi',
+    whatsapp,
+    address: 'Jl. A',
+    subDistrict: 'Wangon',
+    grandTotal,
+    date: '17 November 2026',
+  } as InvoiceData,
 });
 
 describe('buildCustomers', () => {
@@ -23,7 +35,11 @@ describe('buildCustomers', () => {
   });
 
   it('format 0812…, 62812…, dan +62812… dianggap satu pelanggan', () => {
-    const list = buildCustomers([order('A', '081211110001', 1000), order('B', '+6281211110001', 2000), order('C', '6281211110001', 3000)]);
+    const list = buildCustomers([
+      order('A', '081211110001', 1000),
+      order('B', '+6281211110001', 2000),
+      order('C', '6281211110001', 3000),
+    ]);
     expect(list).toHaveLength(1);
     expect(list[0].orderCount).toBe(3);
     expect(list[0].totalSpent).toBe(6000);

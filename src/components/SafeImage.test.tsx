@@ -5,7 +5,9 @@ import SafeImage from './SafeImage';
 describe('SafeImage', () => {
   it('memuat foto dari host mana pun apa adanya (tanpa proxy /_next/image)', () => {
     render(<SafeImage src="https://cdn.tokosaya.example/foto-bayam.jpg" alt="Bayam" width={40} height={40} />);
-    expect((screen.getByAltText('Bayam') as HTMLImageElement).getAttribute('src')).toBe('https://cdn.tokosaya.example/foto-bayam.jpg');
+    expect((screen.getByAltText('Bayam') as HTMLImageElement).getAttribute('src')).toBe(
+      'https://cdn.tokosaya.example/foto-bayam.jpg',
+    );
   });
 
   it('URL kosong langsung menampilkan kotak cadangan, bukan error', () => {
