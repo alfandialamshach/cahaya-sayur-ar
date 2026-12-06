@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"errors"
 	"net/http"
 	"strings"
 
@@ -9,6 +10,25 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 )
+
+// ParseToken memverifikasi tanda tangan (hanya HMAC) dan masa berlaku JWT sesi, lalu mengembalikan klaimnya.
+// Satu-satunya tempat token sesi dibaca; middleware dan handler memakainya.
+func ParseToken(cfg *config.Config, tokenString string) (jwt.MapClaims, error) {
+	token, err := jwt.Parse(tokenString, func(t *jwt.Token) (any, error) {
+		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
+			return nil, jwt.ErrSignatureInvalid
+		}
+		return []byte(cfg.JWTSecret), nil
+	})
+	if err != nil || !token.Valid {
+		return nil, errors.New("token tidak valid")
+	}
+	claims, ok := token.Claims.(jwt.MapClaims)
+	if !ok {
+		return nil, errors.New("klaim token tidak valid")
+	}
+	return claims, nil
+}
 
 // authenticate memeriksa sesi (header Bearer atau cookie) dan mengembalikan klaimnya.
 // Bila gagal, status HTTP != 0 dan pesan untuk klien diisi. valid (opsional) memeriksa pencabutan sesi.
@@ -26,18 +46,9 @@ func authenticate(c *gin.Context, cfg *config.Config, valid func(jwt.MapClaims) 
 		}
 	}
 
-	token, err := jwt.Parse(tokenString, func(t *jwt.Token) (any, error) {
-		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
-			return nil, jwt.ErrSignatureInvalid
-		}
-		return []byte(cfg.JWTSecret), nil
-	})
-	if err != nil || !token.Valid {
+	claims, err := ParseToken(cfg, tokenString)
+	if err != nil {
 		return nil, http.StatusUnauthorized, "Token tidak valid atau telah kedaluwarsa. Silakan masuk kembali."
-	}
-	claims, ok := token.Claims.(jwt.MapClaims)
-	if !ok {
-		return nil, http.StatusUnauthorized, "Klaim token tidak valid"
 	}
 	if valid != nil && !valid(claims) {
 		return nil, http.StatusUnauthorized, "Sesi sudah berakhir. Silakan masuk kembali."

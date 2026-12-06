@@ -12,7 +12,8 @@ type DailySummary struct {
 	CompletedCount     int                  `json:"completedCount"`
 	TopProducts        []TopProductStat     `json:"topProducts"`
 	LowStockProducts   []LowStockStat       `json:"lowStockProducts"`
-	TomorrowDeliveries []DeliveryNoticeStat `json:"tomorrowDeliveries"`
+	ActiveOrders       []DeliveryNoticeStat `json:"activeOrders"`      // pesanan PENDING/DIPROSES tertua (maks. 8)
+	ActiveOrdersTotal  int                  `json:"activeOrdersTotal"` // jumlah semua pesanan aktif
 	FormattedWAMessage string               `json:"formattedWaMessage"`
 }
 

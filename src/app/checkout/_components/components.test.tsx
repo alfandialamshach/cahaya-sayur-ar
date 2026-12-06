@@ -4,6 +4,7 @@ import DeliverySlotPicker from './DeliverySlotPicker';
 import PaymentMethodPicker from './PaymentMethodPicker';
 import RecipientFormCard from './RecipientFormCard';
 import OrderSummary from './OrderSummary';
+import AccountBanner from './AccountBanner';
 import { calculateShipping } from '@/src/utils/shipping';
 import type { CartItem, Product } from '@/src/types/product';
 
@@ -82,5 +83,30 @@ describe('OrderSummary', () => {
       <OrderSummary items={items} itemCount={2} subtotal={100000} shipping={shipping} grandTotal={100000} loading />
     );
     expect((screen.getByRole('button') as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+describe('AccountBanner', () => {
+  it('tamu melihat tautan Masuk / Daftar ke /login dan kembali ke checkout', () => {
+    render(<AccountBanner customer={null} />);
+    const link = screen.getByRole('link', { name: 'Masuk / Daftar' }) as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toBe('/login?redirect=/checkout');
+    expect(screen.queryByText(/google/i)).toBeNull();
+  });
+
+  it('pembeli yang masuk melihat nama, email, dan tautan Pesanan Saya', () => {
+    render(<AccountBanner customer={{ fullName: 'Siti', email: 'siti@example.com' }} />);
+    expect(screen.getByText('Siti')).toBeTruthy();
+    expect(screen.getByText('siti@example.com')).toBeTruthy();
+    expect((screen.getByRole('link', { name: /Pesanan Saya/ }) as HTMLAnchorElement).getAttribute('href')).toBe('/pesanan-saya');
+  });
+});
+
+describe('PaymentMethodPicker DOKU', () => {
+  it('opsi DOKU hanya tampil bila diaktifkan server', () => {
+    const { rerender } = render(<PaymentMethodPicker value="qris" onChange={() => {}} />);
+    expect(screen.queryByLabelText(/DOKU/)).toBeNull();
+    rerender(<PaymentMethodPicker value="qris" onChange={() => {}} dokuEnabled />);
+    expect(screen.getByLabelText(/DOKU/)).toBeTruthy();
   });
 });

@@ -1,6 +1,8 @@
 package service
 
 import (
+	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -51,5 +53,68 @@ func TestDailySummarySkipsCancelledAndSortsTopProducts(t *testing.T) {
 		if len(names) != 3 || names[0] != "Wortel" || names[1] != "Kol" || names[2] != "Bayam" {
 			t.Fatalf("urutan produk terlaris = %v, want [Wortel Kol Bayam]", names)
 		}
+	}
+}
+
+func TestDailySummaryLowStockCountsVariantsNotStaleProductStock(t *testing.T) {
+	db := testdb.Open(t)
+	if err := database.Migrate(db); err != nil {
+		t.Fatal(err)
+	}
+	mk := func(slug, name string, stock int, variants ...model.ProductVariant) {
+		p := model.Product{Name: name, Slug: slug, Price: 1000, Category: "sayuran", CategoryName: "Sayuran", Unit: "ikat", Stock: stock, Variants: variants}
+		if err := db.Create(&p).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	mk("kol", "Kol", 3)        // tanpa varian, menipis: dilaporkan
+	mk("wortel", "Wortel", 50) // tanpa varian, aman: tidak
+	mk("bayam", "Bayam", 2,    // stok produk basi (2) harus diabaikan; varian yang menentukan
+		model.ProductVariant{ID: "bayam-250", Name: "250g", Unit: "g", Price: 1000, Stock: 1},
+		model.ProductVariant{ID: "bayam-1kg", Name: "1kg", Unit: "kg", Price: 3000, Stock: 40})
+
+	s, err := NewReportService(db).GetDailySummary(time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, l := range s.LowStockProducts {
+		got = append(got, l.Name)
+	}
+	want := []string{"Bayam (250g)", "Kol"} // terurut dari stok terkecil
+	if len(got) != 2 || got[0] != want[0] || got[1] != want[1] {
+		t.Errorf("stok menipis = %v, want %v", got, want)
+	}
+}
+
+func TestDailySummaryShowsActiveOrderTotalAndMoreLine(t *testing.T) {
+	db := testdb.Open(t)
+	if err := database.Migrate(db); err != nil {
+		t.Fatal(err)
+	}
+	base := time.Now().Add(-48 * time.Hour)
+	for i := 0; i < 11; i++ {
+		o := model.Order{ID: fmt.Sprintf("P%02d", i), Status: model.StatusPending, FullName: "x", WhatsApp: "1", Address: "x", PaymentMethod: "COD", CreatedAt: base.Add(time.Duration(i) * time.Minute)}
+		if err := db.Create(&o).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	done := model.Order{ID: "DONE", Status: model.StatusSelesai, FullName: "x", WhatsApp: "1", Address: "x", PaymentMethod: "COD", CreatedAt: base}
+	if err := db.Create(&done).Error; err != nil {
+		t.Fatal(err)
+	}
+
+	s, err := NewReportService(db).GetDailySummary(time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.ActiveOrdersTotal != 11 || len(s.ActiveOrders) != 8 {
+		t.Fatalf("total %d / dirinci %d, want 11 / 8", s.ActiveOrdersTotal, len(s.ActiveOrders))
+	}
+	if s.ActiveOrders[0].OrderID != "P00" {
+		t.Errorf("harus terlama dulu, got %s", s.ActiveOrders[0].OrderID)
+	}
+	if !strings.Contains(s.FormattedWAMessage, "8 TERLAMA DARI 11") || !strings.Contains(s.FormattedWAMessage, "dan 3 pesanan lain") {
+		t.Errorf("pesan WA tidak memuat total dan sisa:\n%s", s.FormattedWAMessage)
 	}
 }

@@ -10,7 +10,6 @@ import {
   Leaf, 
   ShoppingBag, 
   ArrowRight, 
-  Sparkles, 
   PackageCheck,
   PartyPopper
 } from 'lucide-react';
@@ -22,30 +21,24 @@ import { storeWhatsappUrl } from '@/src/utils/contact';
 export default async function HomePage() {
   const [products, categories] = await Promise.all([getProducts(), getCategories()]);
   const featuredProducts = products.filter((p) => p.featured).slice(0, 4);
-  const newProducts = products.filter((p) => p.isNew || p.id % 2 === 0).slice(0, 4);
+  const newProducts = products.filter((p) => p.isNew).slice(0, 4);
 
 
   return (
     <div className="space-y-16 pb-16">
       
       {/* 1. HERO SECTION */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-emerald-900 via-emerald-800 to-green-900 text-white pt-12 pb-20 lg:pt-20 lg:pb-28">
-        {/* Decorative background shapes */}
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 right-10 w-80 h-80 bg-teal-400/10 rounded-full blur-3xl pointer-events-none" />
+      <section className="relative overflow-hidden bg-emerald-900 text-white pt-12 pb-20 lg:pt-20 lg:pb-28">
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             
             {/* Left Content */}
             <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-700/80 border border-emerald-500/40 text-emerald-200 text-xs sm:text-sm font-semibold backdrop-blur-md">
-                <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
-                <span>Sayur &amp; Bumbu Segar &bull; Dipilah Setiap Pagi</span>
-              </div>
+              <p className="text-sm font-semibold text-emerald-200">Sayur &amp; bumbu segar, dipilah setiap pagi</p>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight sm:leading-tight">
-                Sayuran Segar &amp; Pangan Harian <span className="text-emerald-400 underline decoration-emerald-500/50">Wangon</span>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-tight sm:leading-tight">
+                Sayuran Segar &amp; Pangan Harian <span className="text-emerald-300">Wangon</span>
               </h1>
 
               <p className="text-base sm:text-lg text-emerald-100/90 leading-relaxed max-w-2xl mx-auto lg:mx-0 font-normal">
@@ -86,7 +79,7 @@ export default async function HomePage() {
 
             {/* Right Visual Graphics / Floating Cards */}
             <div className="lg:col-span-5 relative flex justify-center">
-              <div className="relative w-full max-w-md aspect-square rounded-3xl overflow-hidden shadow-2xl border-4 border-white/20 bg-emerald-950/40">
+              <div className="relative w-full max-w-md aspect-square rounded-2xl overflow-hidden bg-emerald-950/40">
                 <Image
                   src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=1000&q=80"
                   alt="Sayuran segar Cahaya Sayur AR"
@@ -95,28 +88,6 @@ export default async function HomePage() {
                   sizes="(max-width: 1024px) 100vw, 500px"
                   className="object-cover"
                 />
-                
-                {/* Floating Glassmorphic Badge 1 */}
-                <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-md p-3.5 rounded-2xl shadow-xl border border-white/40 flex items-center gap-3 animate-float">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-bold">
-                    <Leaf className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-slate-900">Bayam &amp; Kangkung</div>
-                    <div className="text-[11px] text-emerald-700 font-semibold">Pilihan Segar</div>
-                  </div>
-                </div>
-
-                {/* Floating Glassmorphic Badge 2 */}
-                <div className="absolute bottom-4 right-4 bg-emerald-950/90 text-white backdrop-blur-md p-3.5 rounded-2xl shadow-2xl border border-emerald-700/50 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-bold">
-                    <Sparkles className="w-5 h-5 fill-slate-950" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold">Disortir Bersih</div>
-                    <div className="text-[11px] text-emerald-400 font-semibold">Siap Olah &amp; Masak</div>
-                  </div>
-                </div>
               </div>
             </div>
 
@@ -157,9 +128,8 @@ export default async function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full mb-2">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-              <span>Favorit Pelanggan</span>
+            <div className="text-xs font-extrabold text-emerald-700 uppercase tracking-widest mb-1">
+              Favorit Pelanggan
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
               Produk Unggulan Hari Ini
@@ -223,9 +193,8 @@ export default async function HomePage() {
             </div>
           </div>
           <div className="w-full md:w-auto shrink-0 bg-slate-950/90 text-white p-6 rounded-2xl border border-amber-400/30 space-y-3 max-w-xs text-xs">
-            <div className="font-extrabold text-amber-300 text-sm flex items-center gap-2">
-              <Sparkles className="w-4 h-4" />
-              <span>Keuntungan Pesan Borongan:</span>
+            <div className="font-extrabold text-amber-300 text-sm">
+              Keuntungan Pesan Borongan:
             </div>
             <ul className="space-y-2 text-slate-200">
               <li>✓ Bebas pilih jenis sayur &amp; bumbu</li>
@@ -238,7 +207,7 @@ export default async function HomePage() {
       </section>
 
       {/* 5. PRODUK TERBARU */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {newProducts.length > 0 && (<section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 gap-4">
           <div>
             <div className="text-xs font-extrabold text-emerald-700 uppercase tracking-widest mb-1">
@@ -255,7 +224,7 @@ export default async function HomePage() {
         </div>
 
         <ProductGrid products={newProducts} />
-      </section>
+      </section>)}
 
       {/* 6. KEUNGGULAN CAHAYA SAYUR AR */}
       <section className="bg-emerald-900 text-white py-16">

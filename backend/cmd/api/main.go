@@ -8,6 +8,7 @@ import (
 
 	"cahaya-sayur-backend/internal/config"
 	"cahaya-sayur-backend/internal/database"
+	"cahaya-sayur-backend/internal/doku"
 	"cahaya-sayur-backend/internal/handler"
 	"cahaya-sayur-backend/internal/middleware"
 	"cahaya-sayur-backend/internal/model"
@@ -42,13 +43,14 @@ func main() {
 
 	// 4. Inisialisasi Services
 	waService := service.NewWAService(cfg.WAGatewayURL, cfg.WAGatewayToken)
-	authService := service.NewAuthService(userRepo, cfg, waService, service.NewGoogleVerifier(cfg.GoogleClientID))
+	authService := service.NewAuthService(userRepo, cfg, service.NewSMTPMailer(cfg))
 	productService := service.NewProductService(productRepo, categoryRepo)
 	promoService := service.NewPromoService(promoRepo)
 	orderService := service.NewOrderService(orderRepo, productRepo, promoService)
 	partnerService := service.NewPartnerService(partnerRepo)
 	settingService := service.NewSettingService(settingRepo)
 	reportService := service.NewReportService(db)
+	paymentService := service.NewPaymentService(orderRepo, doku.New(cfg.DokuClientID, cfg.DokuSecretKey, cfg.DokuBaseURL), cfg.AppBaseURL)
 
 	// Inisialisasi & Jalankan Midnight Scheduler (Jam 12 Malam Tutup Buku)
 	midnightScheduler := scheduler.NewMidnightScheduler(reportService, waService, cfg.OwnerWANumber)
@@ -64,6 +66,7 @@ func main() {
 	categoryHandler := handler.NewCategoryHandler(categoryRepo)
 	reportHandler := handler.NewReportHandler(reportService, waService, cfg.OwnerWANumber)
 	auditHandler := handler.NewAuditHandler(auditRepo)
+	paymentHandler := handler.NewPaymentHandler(paymentService)
 
 	// 6. Router Setup
 	r := gin.New()
@@ -114,12 +117,10 @@ func main() {
 		authLimit := middleware.RateLimit(10, time.Minute) // per IP
 		apiV1.POST("/auth/login", authLimit, authHandler.Login)
 		apiV1.POST("/auth/register", authLimit, authHandler.Register)
-		apiV1.POST("/auth/google", authLimit, authHandler.GoogleLogin)
-		apiV1.POST("/auth/admin/request-otp", authLimit, authHandler.AdminRequestOTP)
-		apiV1.POST("/auth/admin/verify-otp", authLimit, authHandler.AdminVerifyOTP)
+		apiV1.POST("/auth/forgot-password", authLimit, authHandler.ForgotPassword)
+		apiV1.POST("/auth/reset-password", authLimit, authHandler.ResetPassword)
 		apiV1.POST("/auth/logout", authHandler.Logout)
 		apiV1.GET("/auth/session", authHandler.Session)
-		apiV1.GET("/auth/me", middleware.AuthMiddleware(cfg, authService.SessionValid), authHandler.Me)
 
 		// === PRODUK (PUBLIC) ===
 		apiV1.GET("/products", productHandler.GetAllProducts)
@@ -134,6 +135,9 @@ func main() {
 		optionalAuth := middleware.OptionalAuth(cfg, authService.SessionValid)
 		apiV1.POST("/orders", orderWriteLimit, optionalAuth, orderHandler.CreateOrder)
 		apiV1.GET("/orders/:id", trackLimit, orderHandler.GetOrderByID)
+		apiV1.POST("/orders/:id/pay", trackLimit, paymentHandler.Pay)
+		apiV1.GET("/payments/methods", paymentHandler.Methods)
+		apiV1.POST("/payments/doku/notify", paymentHandler.Notify)
 		apiV1.POST("/orders/hajatan", orderWriteLimit, optionalAuth, orderHandler.CreateHajatanOrder)
 		apiV1.GET("/account/orders", middleware.AuthMiddleware(cfg, authService.SessionValid), orderHandler.GetMyOrders)
 		apiV1.GET("/orders/hajatan/:id", trackLimit, orderHandler.GetHajatanOrderByID)
@@ -162,9 +166,6 @@ func main() {
 			}),
 		)
 		{
-			// Auth Profile
-			admin.GET("/auth/me", authHandler.GetMe)
-
 			// Produk Management
 			admin.POST("/products", productHandler.CreateProduct)
 			admin.PUT("/products/:id", productHandler.UpdateProduct)
@@ -172,6 +173,7 @@ func main() {
 
 			// Order Management
 			admin.GET("/orders", orderHandler.GetAllOrders)
+			admin.GET("/orders/stamp", orderHandler.GetOrdersStamp)
 			admin.PATCH("/orders/:id/status", orderHandler.UpdateOrderStatus)
 			admin.DELETE("/orders/:id", orderHandler.DeleteOrder)
 
@@ -179,9 +181,6 @@ func main() {
 			admin.GET("/orders/hajatan", orderHandler.GetAllHajatanOrders)
 			admin.PATCH("/orders/hajatan/:id/status", orderHandler.UpdateHajatanOrderStatus)
 			admin.DELETE("/orders/hajatan/:id", orderHandler.DeleteHajatanOrder)
-
-			// CRM Customers
-			admin.GET("/customers", orderHandler.GetCustomerCRM)
 
 			// Promo Management
 			admin.POST("/promos", promoHandler.CreatePromo)

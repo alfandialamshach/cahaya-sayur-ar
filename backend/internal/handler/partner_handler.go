@@ -38,7 +38,7 @@ func (h *PartnerHandler) CreatePartner(c *gin.Context) {
 	}
 
 	if err := h.partnerService.CreatePartner(&partner); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		serviceError(c, "Gagal menyimpan mitra", err)
 		return
 	}
 
@@ -65,7 +65,7 @@ func (h *PartnerHandler) UpdatePartner(c *gin.Context) {
 
 	partner.ID = uint(id)
 	if err := h.partnerService.UpdatePartner(&partner); err != nil {
-		badRequestOrNotFound(c, err)
+		serviceError(c, "Gagal memperbarui mitra", err)
 		return
 	}
 

@@ -2,6 +2,14 @@ package model
 
 import "time"
 
+const (
+	PaymentUnpaid = "UNPAID"
+	PaymentPaid   = "PAID"
+	PaymentFailed = "FAILED"
+
+	PaymentMethodDoku = "DOKU"
+)
+
 type OrderStatus string
 
 const (
@@ -31,6 +39,11 @@ type Order struct {
 	PromoCode           string      `gorm:"size:50" json:"promoCode,omitempty"`
 	PromoDiscount       float64     `json:"promoDiscount,omitempty"`
 	Notes               string      `gorm:"type:text" json:"notes"`
+	// Pembayaran online (DOKU). PaymentMethod "DOKU" = bayar lewat halaman DOKU; selain itu dikonfirmasi manual.
+	PaymentStatus    string     `gorm:"size:20;not null;default:'UNPAID'" json:"paymentStatus"`
+	PaidAt           *time.Time `json:"paidAt,omitempty"`
+	PaymentURL       string     `gorm:"type:text" json:"-"`
+	PaymentExpiresAt *time.Time `json:"-"`
 	// UserID: akun pembeli yang sedang masuk saat memesan (nil = tamu). Tidak pernah dari klien.
 	UserID    *uint       `gorm:"index" json:"-"`
 	Items     []OrderItem `gorm:"foreignKey:OrderID;constraint:OnDelete:CASCADE" json:"items"`

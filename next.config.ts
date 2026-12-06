@@ -9,12 +9,12 @@ const apiOrigin = new URL(process.env.NEXT_PUBLIC_API_URL || "http://localhost:8
 // dirender dinamis (lebih berat untuk VPS 2 vCPU); ambil bila ada kewajiban kepatuhan atau ditemukan sink XSS.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:", // logo mitra berasal dari URL yang diisi admin
   "font-src 'self' data:",
-  `connect-src 'self' ${apiOrigin} https://accounts.google.com/gsi/`,
-  "frame-src https://accounts.google.com/gsi/ https://maps.google.com https://www.google.com",
+  `connect-src 'self' ${apiOrigin}`,
+  "frame-src https://maps.google.com https://www.google.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -40,7 +40,6 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "ui-avatars.com" },
-      { protocol: "https", hostname: "lh3.googleusercontent.com" },
     ],
   },
 };

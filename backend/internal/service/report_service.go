@@ -12,6 +12,11 @@ import (
 	"gorm.io/gorm"
 )
 
+const (
+	lowStockLimit      = 10 // stok sampai sebanyak ini dianggap menipis
+	activeOrdersListed = 8  // jumlah pesanan aktif yang dirinci di laporan
+)
+
 type ReportService interface {
 	GetDailySummary(targetDate time.Time) (*model.DailySummary, error)
 	BuildWhatsAppSummaryMessage(summary *model.DailySummary) string
@@ -103,32 +108,55 @@ func (s *reportService) GetDailySummary(targetDate time.Time) (*model.DailySumma
 		return topProducts[i].Name < topProducts[j].Name
 	})
 
-	// Low stock products (< 10)
+	// Stok menipis (<= 10). Produk bervarian dijual per varian (stok produknya tidak ikut berkurang),
+	// jadi produk yang punya varian dilewati dan yang dilaporkan adalah varian-variannya.
 	var lowStockProducts []model.LowStockStat
 	var prods []model.Product
-	if err := s.db.Where("stock <= ?", 10).Order("stock ASC").Limit(10).Find(&prods).Error; err != nil {
+	if err := s.db.Where("stock <= ? AND NOT EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id = products.id)", lowStockLimit).
+		Order("stock ASC").Limit(10).Find(&prods).Error; err != nil {
 		log.Printf("[Report] gagal query stok menipis: %v", err)
 	}
 	for _, p := range prods {
-		lowStockProducts = append(lowStockProducts, model.LowStockStat{
-			Name:  p.Name,
-			Stock: p.Stock,
-			Unit:  p.Unit,
-		})
+		lowStockProducts = append(lowStockProducts, model.LowStockStat{Name: p.Name, Stock: p.Stock, Unit: p.Unit})
+	}
+	var lowVariants []struct {
+		ProductName string
+		VariantName string
+		Unit        string
+		Stock       int
+	}
+	if err := s.db.Table("product_variants").
+		Select("products.name AS product_name, product_variants.name AS variant_name, product_variants.unit AS unit, product_variants.stock AS stock").
+		Joins("JOIN products ON products.id = product_variants.product_id").
+		Where("product_variants.stock <= ?", lowStockLimit).Order("product_variants.stock ASC").Limit(10).
+		Scan(&lowVariants).Error; err != nil {
+		log.Printf("[Report] gagal query stok varian menipis: %v", err)
+	}
+	for _, v := range lowVariants {
+		unit := v.Unit
+		if unit == "" {
+			unit = v.VariantName
+		}
+		lowStockProducts = append(lowStockProducts, model.LowStockStat{Name: v.ProductName + " (" + v.VariantName + ")", Stock: v.Stock, Unit: unit})
+	}
+	sort.SliceStable(lowStockProducts, func(i, j int) bool { return lowStockProducts[i].Stock < lowStockProducts[j].Stock })
+	if len(lowStockProducts) > 10 {
+		lowStockProducts = lowStockProducts[:10]
 	}
 
-	// Tomorrow subuh/pagi deliveries
-	var tomorrowDeliveries []model.DeliveryNoticeStat
-	var activeOrders []model.Order
-	if err := s.db.Where("status IN ?", []string{"PENDING", "DIPROSES"}).
-		Order("created_at ASC").
-		Limit(8).
-		Find(&activeOrders).Error; err != nil {
+	// Pesanan yang belum selesai: 8 terlama (diantar lebih dulu) dan jumlah seluruhnya.
+	var activeOrders []model.DeliveryNoticeStat
+	var activeTotal int64
+	activeStatuses := []string{"PENDING", "DIPROSES"}
+	if err := s.db.Model(&model.Order{}).Where("status IN ?", activeStatuses).Count(&activeTotal).Error; err != nil {
+		log.Printf("[Report] gagal menghitung pesanan aktif: %v", err)
+	}
+	var activeRows []model.Order
+	if err := s.db.Where("status IN ?", activeStatuses).Order("created_at ASC").Limit(activeOrdersListed).Find(&activeRows).Error; err != nil {
 		log.Printf("[Report] gagal query pesanan aktif: %v", err)
 	}
-
-	for _, ao := range activeOrders {
-		tomorrowDeliveries = append(tomorrowDeliveries, model.DeliveryNoticeStat{
+	for _, ao := range activeRows {
+		activeOrders = append(activeOrders, model.DeliveryNoticeStat{
 			OrderID:      ao.ID,
 			CustomerName: ao.FullName,
 			Address:      ao.Address,
@@ -154,18 +182,19 @@ func (s *reportService) GetDailySummary(targetDate time.Time) (*model.DailySumma
 	formattedDate := fmt.Sprintf("%s, %d %s %d", dayName, targetDate.Day(), monthName, targetDate.Year())
 
 	summary := &model.DailySummary{
-		Date:               formattedDate,
-		TotalOrders:        len(orders),
-		TotalHajatan:       len(hajatanOrders),
-		TotalRevenue:       totalRevenue,
-		CashPayment:        cashPayment,
-		DigitalPayment:     digitalPayment,
-		PendingCount:       pendingCount,
-		ProcessedCount:     processedCount,
-		CompletedCount:     completedCount,
-		TopProducts:        topProducts,
-		LowStockProducts:   lowStockProducts,
-		TomorrowDeliveries: tomorrowDeliveries,
+		Date:              formattedDate,
+		TotalOrders:       len(orders),
+		TotalHajatan:      len(hajatanOrders),
+		TotalRevenue:      totalRevenue,
+		CashPayment:       cashPayment,
+		DigitalPayment:    digitalPayment,
+		PendingCount:      pendingCount,
+		ProcessedCount:    processedCount,
+		CompletedCount:    completedCount,
+		TopProducts:       topProducts,
+		LowStockProducts:  lowStockProducts,
+		ActiveOrders:      activeOrders,
+		ActiveOrdersTotal: int(activeTotal),
 	}
 
 	summary.FormattedWAMessage = s.BuildWhatsAppSummaryMessage(summary)
@@ -210,10 +239,13 @@ func (s *reportService) BuildWhatsAppSummaryMessage(summary *model.DailySummary)
 		sb.WriteString("\n")
 	}
 
-	if len(summary.TomorrowDeliveries) > 0 {
-		sb.WriteString("🚚 *PESANAN BELUM SELESAI (8 TERLAMA, SIAP PACKING):*\n")
-		for i, d := range summary.TomorrowDeliveries {
+	if len(summary.ActiveOrders) > 0 {
+		sb.WriteString(fmt.Sprintf("🚚 *PESANAN BELUM SELESAI (%d TERLAMA DARI %d, SIAP PACKING):*\n", len(summary.ActiveOrders), summary.ActiveOrdersTotal))
+		for i, d := range summary.ActiveOrders {
 			sb.WriteString(fmt.Sprintf("%d. [%s] %s (%s) — Bayar: %s\n", i+1, d.OrderID, d.CustomerName, d.Address, strings.ToUpper(d.Payment)))
+		}
+		if more := summary.ActiveOrdersTotal - len(summary.ActiveOrders); more > 0 {
+			sb.WriteString(fmt.Sprintf("...dan %d pesanan lain (lihat panel admin)\n", more))
 		}
 		sb.WriteString("\n")
 	}

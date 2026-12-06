@@ -2,10 +2,11 @@ package handler
 
 import (
 	"errors"
-
-	"cahaya-sayur-backend/internal/repository"
 	"log/slog"
 	"net/http"
+
+	"cahaya-sayur-backend/internal/repository"
+	"cahaya-sayur-backend/internal/service"
 
 	"github.com/gin-gonic/gin"
 )
@@ -44,11 +45,16 @@ func writeError(c *gin.Context, msg string, err error) {
 	}
 }
 
-// badRequestOrNotFound untuk error service pada create/update: input salah -> 400, ID tidak ada -> 404.
-func badRequestOrNotFound(c *gin.Context, err error) {
-	if errors.Is(err, repository.ErrNotFound) {
+// serviceError untuk error service pada create/update: input salah (service.ErrInvalid) -> 400 dengan pesannya,
+// ID tidak ada -> 404, selain itu 500 dengan msg generik (detail hanya di log, tidak bocor ke klien).
+func serviceError(c *gin.Context, msg string, err error) {
+	var inv *service.ErrInvalid
+	switch {
+	case errors.As(err, &inv):
+		c.JSON(http.StatusBadRequest, gin.H{"error": inv.Msg})
+	case errors.Is(err, repository.ErrNotFound):
 		c.JSON(http.StatusNotFound, gin.H{"error": "Data tidak ditemukan"})
-		return
+	default:
+		internalError(c, msg, err)
 	}
-	c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 }

@@ -18,6 +18,7 @@ import HajatanInvoiceModal, { HajatanInvoiceData } from '@/src/components/Hajata
 import HajatanEstimator from '@/src/components/HajatanEstimator';
 
 import { submitHajatanOrderToBackend } from '@/src/services/api';
+import { formatOrderDate } from '@/src/utils/format';
 
 export default function PesananHajatanPage() {
   const showToast = useToastStore((state) => state.showToast);
@@ -50,13 +51,7 @@ export default function PesananHajatanPage() {
 
     return {
       requestId: '', // diisi server setelah pesanan tersimpan
-      date: new Date().toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      }),
+      date: formatOrderDate(new Date()),
       fullName,
       whatsapp,
       eventType,

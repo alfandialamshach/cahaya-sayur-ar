@@ -54,7 +54,7 @@ func (h *PromoHandler) CreatePromo(c *gin.Context) {
 	}
 
 	if err := h.promoService.CreatePromo(&promo); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		serviceError(c, "Gagal menyimpan voucher", err)
 		return
 	}
 
@@ -75,7 +75,7 @@ func (h *PromoHandler) UpdatePromo(c *gin.Context) {
 
 	promo.ID = id
 	if err := h.promoService.UpdatePromo(&promo); err != nil {
-		badRequestOrNotFound(c, err)
+		serviceError(c, "Gagal memperbarui voucher", err)
 		return
 	}
 

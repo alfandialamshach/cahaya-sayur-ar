@@ -8,7 +8,9 @@ import { whatsappUrl } from '@/src/utils/phone';
 import { useHydrated } from '@/src/hooks/useHydrated';
 import InvoiceModal, { InvoiceData } from '@/src/components/InvoiceModal';
 import HajatanInvoiceModal, { HajatanInvoiceData } from '@/src/components/HajatanInvoiceModal';
-import { Search, Trash2, RefreshCw, FileText, PhoneCall, PartyPopper, ShoppingBag, Eye } from 'lucide-react';
+import { Search, Trash2, RefreshCw, FileText, PhoneCall, PartyPopper, ShoppingBag, Eye, Download } from 'lucide-react';
+import { ordersToCsv, downloadCsv } from '@/src/utils/csv';
+import { isDokuPayment } from '@/src/utils/payment';
 import { adminUpdateOrderStatus, adminDeleteOrder } from '@/src/services/api';
 import { formatRupiah } from '@/src/utils/format';
 
@@ -89,8 +91,6 @@ export default function OrdersTab({ orders, setOrders }: { orders: OrderRecord[]
     }
   };
 
-  // LOGIN MODAL
-
   return (
     <>
     <div className="space-y-6">
@@ -133,6 +133,16 @@ export default function OrdersTab({ orders, setOrders }: { orders: OrderRecord[]
             <option value="SELESAI">SELESAI</option>
             <option value="DIBATALKAN">DIBATALKAN</option>
           </select>
+
+          <button
+            type="button"
+            disabled={filteredOrders.length === 0}
+            onClick={() => downloadCsv(`pesanan-${new Date().toISOString().slice(0, 10)}.csv`, ordersToCsv(filteredOrders))}
+            className="bg-slate-900 border border-slate-700 hover:border-emerald-500 disabled:opacity-50 text-slate-200 rounded-xl px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <Download className="w-4 h-4" />
+            <span>Ekspor CSV</span>
+          </button>
         </div>
       </div>
 
@@ -214,6 +224,11 @@ export default function OrdersTab({ orders, setOrders }: { orders: OrderRecord[]
 
                       <td data-label="Total / Budget" className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
                         <div className="font-black text-emerald-400 text-sm">{totalStr}</div>
+                        {!isHajatan && ord.checkoutData && isDokuPayment(ord.checkoutData.paymentMethod) && (
+                          <span className={`mt-1 inline-block px-2 py-0.5 rounded text-[10px] font-extrabold border ${ord.checkoutData.paymentStatus === 'PAID' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-amber-500/20 text-amber-300 border-amber-500/40'}`}>
+                            {ord.checkoutData.paymentStatus === 'PAID' ? 'LUNAS (DOKU)' : 'BELUM DIBAYAR (DOKU)'}
+                          </span>
+                        )}
                       </td>
 
                       <td data-label="Status" className="block md:table-cell py-1.5 md:py-3 md:px-4 md:text-center before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">

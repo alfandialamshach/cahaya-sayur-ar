@@ -3,7 +3,7 @@
 import { usePromoStore } from '@/src/store/promoStore';
 import { useToastStore } from '@/src/store/toastStore';
 import { useHydrated } from '@/src/hooks/useHydrated';
-import { Tag, Sparkles, Copy, Check, ArrowRight } from 'lucide-react';
+import { Tag, Copy, Check, ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 import Link from 'next/link';
 import { formatRupiah } from '@/src/utils/format';
@@ -37,7 +37,6 @@ export default function PromoSection() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-emerald-800/80 pb-4">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-black text-xs shadow-md">
-              <Sparkles className="w-3.5 h-3.5 fill-slate-950" />
               <span>VOUCHER PROMO &amp; DISKON HARI INI</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight pt-1">
@@ -83,11 +82,11 @@ export default function PromoSection() {
                 {/* Scope Info */}
                 <div className="text-[11px] text-emerald-300 font-semibold pt-0.5">
                   {promo.applicableScope === 'product' ? (
-                    <span>🎯 Khusus: <strong>{promo.applicableProductName || 'Produk Tertentu'}</strong></span>
+                    <span>Khusus: <strong>{promo.applicableProductName || 'Produk Tertentu'}</strong></span>
                   ) : promo.applicableScope === 'category' ? (
-                    <span>🏷️ Khusus Kategori: <strong className="capitalize">{promo.applicableCategory}</strong></span>
+                    <span>Khusus kategori: <strong className="capitalize">{promo.applicableCategory}</strong></span>
                   ) : (
-                    <span>🌐 Berlaku Seluruh Produk</span>
+                    <span>Berlaku untuk semua produk</span>
                   )}
                   {promo.minSubtotal > 0 && ` (Min. ${formatRupiah(promo.minSubtotal)})`}
                 </div>

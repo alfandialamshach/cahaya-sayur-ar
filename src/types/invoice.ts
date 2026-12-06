@@ -1,4 +1,7 @@
-export interface InvoiceItem {
+interface InvoiceItem {
+  // Diisi server untuk pesanan checkout; dipakai fitur "Pesan Ulang".
+  productId?: number;
+  variantId?: string;
   name: string;
   unit: string;
   price: number;
@@ -25,6 +28,8 @@ export interface InvoiceData {
   netShippingFee: number;
   grandTotal: number;
   notes?: string;
+  // Pembayaran online DOKU: UNPAID | PAID | FAILED (kosong untuk nota lama).
+  paymentStatus?: string;
 }
 
 export interface HajatanInvoiceData {

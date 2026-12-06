@@ -8,7 +8,6 @@ import { useCustomerAuthStore, CustomerUser } from '@/src/store/customerAuthStor
 import { useUserProfileStore } from '@/src/store/userProfileStore';
 import { useToastStore } from '@/src/store/toastStore';
 import { useHydrated } from '@/src/hooks/useHydrated';
-import GoogleAuthModal from '@/src/components/GoogleAuthModal';
 import { 
   authLoginCustomer, 
   authRegisterCustomer 
@@ -40,7 +39,6 @@ function LoginContent() {
   const [activeTab, setActiveTab] = useState<'login' | 'register'>('login');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [isGoogleModalOpen, setIsGoogleModalOpen] = useState(false);
 
   // Form State: Login
   const [loginEmail, setLoginEmail] = useState('');
@@ -70,7 +68,6 @@ function LoginContent() {
           email: res.user.email,
           avatar: res.user.avatar,
           phone: res.user.phone,
-          googleId: res.user.googleId,
           role: 'customer',
         };
 
@@ -122,7 +119,6 @@ function LoginContent() {
           email: res.user.email,
           avatar: res.user.avatar,
           phone: res.user.phone,
-          googleId: res.user.googleId,
           role: 'customer',
         };
 
@@ -144,10 +140,6 @@ function LoginContent() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleGoogleSuccess = () => {
-    router.push(redirectPath);
   };
 
   // 1. KONDISI SUDAH LOGIN: Tampilkan Profil & Hilangkan Form/Tombol Login
@@ -215,7 +207,7 @@ function LoginContent() {
     );
   }
 
-  // 2. KONDISI BELUM LOGIN: Form Standar Web + Bikin Akun Lewat Google
+  // 2. KONDISI BELUM LOGIN: Form Masuk / Daftar
   return (
     <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 bg-slate-50">
       <div className="bg-white rounded-3xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
@@ -269,39 +261,6 @@ function LoginContent() {
         {/* Body Content */}
         <div className="p-6 sm:p-8 space-y-6">
 
-          {/* OPSI 1: TOMBOL BIKIN AKUN / MASUK LEWAT GOOGLE */}
-          <div className="space-y-2">
-            <button
-              type="button"
-              onClick={() => setIsGoogleModalOpen(true)}
-              className="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-50 text-slate-800 font-bold py-3.5 px-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 shadow-sm hover:shadow-md transition-all cursor-pointer group"
-            >
-              <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0">
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
-              </svg>
-              <span className="text-xs sm:text-sm">
-                {activeTab === 'login' ? 'Masuk dengan Akun Google (1-Klik)' : 'Bikin Akun Lewat Google (1-Klik Cepat)'}
-              </span>
-              <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-emerald-700 group-hover:translate-x-1 transition-all" />
-            </button>
-            <p className="text-[11px] text-center text-slate-500">
-              {activeTab === 'register' 
-                ? '⭐ Rekomendasi: Tanpa perlu buat password baru, langsung otomatis terdaftar lewat Google.' 
-                : 'Akses instan dengan akun Google terdaftar.'}
-            </p>
-          </div>
-
-          <div className="relative flex py-1 items-center">
-            <div className="flex-grow border-t border-slate-200"></div>
-            <span className="flex-shrink mx-3 text-[11px] uppercase font-bold text-slate-500">
-              atau via formulir biasa
-            </span>
-            <div className="flex-grow border-t border-slate-200"></div>
-          </div>
-
           {/* OPSI 2A: FORM LOGIN STANDAR */}
           {activeTab === 'login' && (
             <form onSubmit={handleStandardLogin} className="space-y-4">
@@ -324,6 +283,9 @@ function LoginContent() {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-xs font-bold text-slate-700">Kata Sandi *</label>
+                  <Link href="/lupa-password" className="text-xs font-bold text-emerald-700 hover:underline">
+                    Lupa kata sandi?
+                  </Link>
                 </div>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5" />
@@ -477,12 +439,6 @@ function LoginContent() {
         </div>
       </div>
 
-      {/* Google Login / Register Modal */}
-      <GoogleAuthModal
-        isOpen={isGoogleModalOpen}
-        onClose={() => setIsGoogleModalOpen(false)}
-        onSuccess={handleGoogleSuccess}
-      />
     </div>
   );
 }

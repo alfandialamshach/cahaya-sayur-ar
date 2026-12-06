@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"cahaya-sayur-backend/internal/model"
+	"cahaya-sayur-backend/internal/phone"
 
 	"gorm.io/gorm"
 )
@@ -95,6 +96,65 @@ var migrations = []migration{
 			return nil
 		},
 	},
+	{
+		// Buang data karangan dari seed lama: ulasan/rating palsu (belum ada fitur ulasan) dan 4 mitra contoh.
+		ID: "0006_remove_dummy_seed_data",
+		Up: func(tx *gorm.DB) error {
+			if err := tx.Exec("UPDATE products SET rating = 0, reviews_count = 0").Error; err != nil {
+				return err
+			}
+			return tx.Exec("DELETE FROM partners WHERE name IN (?)", []string{
+				"Warung Makan Bu Yanti", "Katering Berkah Kalipetung",
+				"Kelompok Tani Kalipetung", "Resto Sambal Desa Wangon",
+			}).Error
+		},
+	},
+	{
+		// Nomor HP pembeli dulu teks bebas dan tidak unik, padahal dipakai sebagai alternatif login. Seragamkan ke
+		// 62xxxxxxxx, kosongkan yang bukan nomor, dan kosongkan duplikat (id terkecil dipertahankan).
+		ID: "0007_normalize_user_phones",
+		Up: func(tx *gorm.DB) error { return normalizeUserPhones(tx) },
+	},
+	{
+		// Pembayaran online DOKU: status bayar dan sesi pembayaran per pesanan.
+		ID: "0008_orders_payment",
+		Up: func(tx *gorm.DB) error {
+			for _, stmt := range []string{
+				"ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_status varchar(20) NOT NULL DEFAULT 'UNPAID'",
+				"ALTER TABLE orders ADD COLUMN IF NOT EXISTS paid_at timestamptz",
+				"ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_url text",
+				"ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_expires_at timestamptz",
+			} {
+				if err := tx.Exec(stmt).Error; err != nil {
+					return err
+				}
+			}
+			return nil
+		},
+	},
+}
+
+// normalizeUserPhones: idempoten; hanya mengubah kolom phone (updated_at tidak disentuh).
+func normalizeUserPhones(tx *gorm.DB) error {
+	var users []model.User
+	if err := tx.Select("id", "phone").Where("phone <> ''").Order("id").Find(&users).Error; err != nil {
+		return err
+	}
+	seen := map[string]bool{}
+	for _, u := range users {
+		n := phone.Normalize(u.Phone)
+		if len(n) < 9 || len(n) > 15 || seen[n] {
+			n = ""
+		} else {
+			seen[n] = true
+		}
+		if n != u.Phone {
+			if err := tx.Model(&model.User{}).Where("id = ?", u.ID).UpdateColumn("phone", n).Error; err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 type schemaMigration struct {

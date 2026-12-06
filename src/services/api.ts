@@ -3,6 +3,7 @@ import type { Partner } from '@/src/types/partner';
 import type { PromoCode, PromoValidationResult } from '@/src/types/promo';
 import type { OrderRecord } from '@/src/types/order';
 import type { InvoiceData, HajatanInvoiceData } from '@/src/types/invoice';
+import { formatOrderDate } from '@/src/utils/format';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1';
 
@@ -23,7 +24,6 @@ export interface SessionUser {
   fullName: string;
   email: string;
   avatar?: string;
-  googleId?: string;
   phone?: string;
   role: 'customer' | 'admin';
 }
@@ -111,13 +111,7 @@ export async function submitCheckoutOrderToBackend(payload: CheckoutOrderPayload
   const { data } = await res.json();
   return {
     orderId: data.id,
-    date: new Date(data.createdAt).toLocaleDateString('id-ID', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }),
+    date: formatOrderDate(data.createdAt),
     fullName: data.fullName,
     whatsapp: data.whatsapp,
     address: data.address,
@@ -139,7 +133,30 @@ export async function submitCheckoutOrderToBackend(payload: CheckoutOrderPayload
     netShippingFee: data.netShippingFee,
     grandTotal: data.grandTotal,
     notes: data.notes,
+    paymentStatus: data.paymentStatus,
   };
+}
+
+/** Apakah pembayaran online (DOKU) aktif di server. */
+export async function fetchDokuEnabled(): Promise<boolean> {
+  try {
+    const res = await apiFetch(`${API_BASE_URL}/payments/methods`, { cache: 'no-store' });
+    return res.ok && Boolean((await res.json()).data?.doku);
+  } catch {
+    return false;
+  }
+}
+
+/** Buat/ambil halaman bayar DOKU untuk pesanan; butuh nomor WA pemesan. */
+export async function startDokuPayment(orderId: string, whatsapp: string): Promise<string> {
+  const res = await apiFetch(`${API_BASE_URL}/orders/${encodeURIComponent(orderId)}/pay`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ whatsapp }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || !body.data?.paymentUrl) throw new Error(body.error || 'Gagal membuka halaman pembayaran');
+  return body.data.paymentUrl;
 }
 
 export async function submitHajatanOrderToBackend(
@@ -197,7 +214,7 @@ export async function validatePromoCodeWithBackend(
 }
 
 // ==========================================
-// 5. AUTH & DASHBOARD (ADMIN & CUSTOMER GOOGLE)
+// 5. AUTH & DASHBOARD (ADMIN & CUSTOMER)
 // ==========================================
 interface AuthUserResponse {
   user: SessionUser;
@@ -231,13 +248,14 @@ export async function authRegisterCustomer(payload: RegisterPayload): Promise<Au
 }
 
 /**
- * Login Standar Pembeli (Email / No. HP & Kata Sandi)
+ * Login dengan email / username / no. HP & kata sandi. Dipakai pembeli dan admin (peran ada di respons).
+ * `code`: kode autentikator 6 digit, hanya untuk admin bila diaktifkan di server.
  */
-export async function authLoginCustomer(username: string, password: string): Promise<AuthUserResponse> {
+export async function authLoginCustomer(username: string, password: string, code?: string): Promise<AuthUserResponse> {
   const res = await apiFetch(`${API_BASE_URL}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ username, password, code }),
   });
 
   if (!res.ok) {
@@ -250,72 +268,35 @@ export async function authLoginCustomer(username: string, password: string): Pro
 }
 
 /**
- * Login / Buat Akun Cepat Lewat Akun Google untuk Pembeli
+ * Minta tautan reset kata sandi ke email. Server selalu menjawab sukses (email terdaftar atau tidak).
  */
-export async function authLoginWithGoogle(idToken: string): Promise<AuthUserResponse> {
-  const res = await apiFetch(`${API_BASE_URL}/auth/google`, {
+export async function requestPasswordReset(email: string): Promise<string> {
+  const res = await apiFetch(`${API_BASE_URL}/auth/forgot-password`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ idToken }),
+    body: JSON.stringify({ email }),
   });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || 'Gagal login dengan akun Google');
-  }
-
-  const json = await res.json();
-  return json.data;
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || 'Gagal meminta tautan reset');
+  return json.message as string;
 }
 
 /**
- * Minta OTP Verifikasi Nomor Telepon Admin
+ * Pasang kata sandi baru memakai token dari tautan email.
  */
-export async function adminRequestPhoneOTP(phone: string, pin: string): Promise<{
-  success: boolean;
-  message: string;
-}> {
-  const res = await apiFetch(`${API_BASE_URL}/auth/admin/request-otp`, {
+export async function resetPassword(token: string, password: string): Promise<string> {
+  const res = await apiFetch(`${API_BASE_URL}/auth/reset-password`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ phone, pin }),
+    body: JSON.stringify({ token, password }),
   });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || 'Gagal meminta kode OTP');
-  }
-
-  return res.json();
-}
-
-/**
- * Verifikasi Kode OTP Nomor Telepon Admin
- */
-export async function adminVerifyPhoneOTP(phone: string, otpCode: string): Promise<AuthUserResponse> {
-  const res = await apiFetch(`${API_BASE_URL}/auth/admin/verify-otp`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ phone, otpCode }),
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || 'Kode OTP tidak valid atau kedaluwarsa');
-  }
-
-  const json = await res.json();
-  return json.data;
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || 'Gagal mengatur ulang kata sandi');
+  return json.message as string;
 }
 
 // ---- Pemetaan respons pesanan server -> OrderRecord (dipakai admin dan riwayat pembeli) ----
 /* eslint-disable @typescript-eslint/no-explicit-any */
-function formatOrderDate(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-}
-
 function toCheckoutRecord(item: any): OrderRecord {
   return {
     id: item.id,
@@ -340,6 +321,7 @@ function toCheckoutRecord(item: any): OrderRecord {
       discountAmount: item.promoDiscount || 0,
       grandTotal: item.grandTotal,
       notes: item.notes,
+      paymentStatus: item.paymentStatus,
       items: item.items || [],
     },
   };
@@ -372,6 +354,17 @@ function sortNewestFirst(orders: OrderRecord[]): OrderRecord[] {
   return orders.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 }
 
+/**
+ * Cap ringkas perubahan pesanan (jumlah + waktu ubah terakhir). Panel admin memeriksa ini tiap 30 detik
+ * dan baru mengunduh daftar penuh bila capnya berubah.
+ */
+export async function adminFetchOrdersStamp(): Promise<string> {
+  const res = await apiFetch(`${API_BASE_URL}/admin/orders/stamp`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('Gagal memeriksa perubahan pesanan');
+  const { data } = await res.json();
+  return `${data.count}|${data.latestUpdate}`;
+}
+
 export async function adminFetchOrders(status = '', search = ''): Promise<OrderRecord[]> {
   const params = new URLSearchParams();
   if (status && status !== 'ALL') params.set('status', status);
@@ -393,6 +386,18 @@ export async function adminFetchOrders(status = '', search = ''): Promise<OrderR
 
   // Sort urut waktu terbaru
   return sortNewestFirst(orders);
+}
+
+/** Lacak pesanan publik (checkout atau hajatan menurut prefix ID); wajib nomor WA pemesan. Data mentah server. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function fetchTrackedOrder(id: string, whatsapp: string): Promise<any> {
+  const path = id.startsWith('HAJATAN') ? 'orders/hajatan' : 'orders';
+  const res = await apiFetch(
+    `${API_BASE_URL}/${path}/${encodeURIComponent(id)}?whatsapp=${encodeURIComponent(whatsapp)}`,
+    { cache: 'no-store' }
+  );
+  if (!res.ok) throw new Error('Pesanan tidak ditemukan');
+  return (await res.json()).data;
 }
 
 /** Riwayat pesanan akun yang sedang masuk (dari server; tidak disimpan di browser). */
@@ -499,13 +504,14 @@ export interface DailySummaryReport {
     completedCount: number;
     topProducts?: Array<{ name: string; quantity: number; unit: string; total: number }>;
     lowStockProducts?: Array<{ name: string; stock: number; unit: string }>;
-    tomorrowDeliveries?: Array<{
+    activeOrders?: Array<{
       orderId: string;
       customerName: string;
       address: string;
       slot: string;
       payment: string;
     }>;
+    activeOrdersTotal?: number;
     formattedWaMessage: string;
   };
   targetPhone: string;

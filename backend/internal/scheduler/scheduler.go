@@ -11,7 +11,6 @@ type MidnightScheduler struct {
 	reportService service.ReportService
 	waService     service.WAService
 	ownerNumber   string
-	stopChan      chan struct{}
 }
 
 func NewMidnightScheduler(reportService service.ReportService, waService service.WAService, ownerNumber string) *MidnightScheduler {
@@ -19,7 +18,6 @@ func NewMidnightScheduler(reportService service.ReportService, waService service
 		reportService: reportService,
 		waService:     waService,
 		ownerNumber:   ownerNumber,
-		stopChan:      make(chan struct{}),
 	}
 }
 
@@ -40,19 +38,10 @@ func (s *MidnightScheduler) Start() {
 			log.Printf("[Scheduler] Laporan tutup buku berikutnya dalam %v (Pukul %s)",
 				duration.Round(time.Minute), nextMidnight.Format("02 Jan 2006 15:04:05"))
 
-			select {
-			case <-time.After(duration):
-				s.ExecuteMidnightReport()
-			case <-s.stopChan:
-				log.Println("[Scheduler] Scheduler dihentikan.")
-				return
-			}
+			time.Sleep(duration)
+			s.ExecuteMidnightReport()
 		}
 	}()
-}
-
-func (s *MidnightScheduler) Stop() {
-	close(s.stopChan)
 }
 
 func (s *MidnightScheduler) ExecuteMidnightReport() {

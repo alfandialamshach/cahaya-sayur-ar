@@ -5,7 +5,7 @@ import { useUserProfileStore } from '@/src/store/userProfileStore';
 export type CustomerUser = SessionUser;
 
 // Sesi hidup di cookie HttpOnly. Store ini hanya cermin di memori (tidak ditulis ke storage browser)
-// dan dipulihkan lewat hydrate() dari /auth/me.
+// dan dipulihkan lewat hydrate() dari /auth/session.
 interface CustomerAuthState {
   customer: CustomerUser | null;
   isAuthenticated: boolean;

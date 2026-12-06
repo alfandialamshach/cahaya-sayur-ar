@@ -21,6 +21,10 @@ import Button from '@/src/components/Button';
 import { formatRupiah } from '@/src/utils/format';
 import { storeWhatsappUrl } from '@/src/utils/contact';
 import { useUserProfileStore } from '@/src/store/userProfileStore';
+import { fetchTrackedOrder, startDokuPayment } from '@/src/services/api';
+import { formatOrderDate } from '@/src/utils/format';
+import { canPayOnline, isDokuPayment } from '@/src/utils/payment';
+import { ORDER_STATUS_LABELS } from '@/src/types/order';
 
 interface TrackedOrder {
   id: string;
@@ -32,6 +36,7 @@ interface TrackedOrder {
   address: string;
   deliveryTime?: string;
   paymentMethod?: string;
+  paymentStatus?: string;
   subtotal?: number;
   grandTotal?: number;
   notes?: string;
@@ -62,30 +67,20 @@ function TrackingContent() {
     setError(null);
 
     const isHajatan = cleanId.startsWith('HAJATAN');
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1';
-    const base = isHajatan ? `${apiUrl}/orders/hajatan` : `${apiUrl}/orders`;
-    const endpoint = `${base}/${encodeURIComponent(cleanId)}?whatsapp=${encodeURIComponent(whatsapp.trim())}`;
 
     try {
-      const res = await fetch(endpoint, { cache: 'no-store' });
-      if (!res.ok) throw new Error('not found');
-      const { data } = await res.json();
+      const data = await fetchTrackedOrder(cleanId, whatsapp.trim());
       setOrder({
         id: data.id,
         type: isHajatan ? 'hajatan' : 'checkout',
         status: data.status,
-        createdAt: new Date(data.createdAt).toLocaleDateString('id-ID', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-        }),
+        createdAt: formatOrderDate(data.createdAt),
         fullName: data.fullName,
         whatsapp: data.whatsapp,
         address: data.address,
         deliveryTime: data.deliveryTime,
         paymentMethod: data.paymentMethod,
+        paymentStatus: data.paymentStatus,
         subtotal: data.subtotal,
         grandTotal: data.grandTotal,
         notes: data.notes,
@@ -204,7 +199,7 @@ function TrackingContent() {
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-black uppercase text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-md">
-                  {order.type === 'hajatan' ? '🎉 Pesanan Hajatan Borongan' : '🛒 Pesanan Belanja Toko'}
+                  {order.type === 'hajatan' ? 'Pesanan Hajatan Borongan' : 'Pesanan Belanja Toko'}
                 </span>
                 <span className="text-xs text-slate-500 font-bold">•</span>
                 <span className="text-xs text-slate-500 font-medium">{order.createdAt}</span>
@@ -215,29 +210,51 @@ function TrackingContent() {
             </div>
 
             {/* Status Badge */}
-            <div>
+            <div className="space-y-2">
+              {order.type === 'checkout' && isDokuPayment(order.paymentMethod) && (
+                order.paymentStatus === 'PAID' ? (
+                  <div className="bg-emerald-600 text-white px-4 py-2 rounded-2xl flex items-center gap-2 font-black text-sm">
+                    <CheckCircle2 className="w-5 h-5" />
+                    <span>SUDAH DIBAYAR (DOKU)</span>
+                  </div>
+                ) : canPayOnline(order.paymentMethod, order.paymentStatus, order.status) && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        window.location.assign(await startDokuPayment(order.id, order.whatsapp));
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : 'Gagal membuka halaman pembayaran.');
+                      }
+                    }}
+                    className="w-full bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-2xl font-black text-sm cursor-pointer"
+                  >
+                    Bayar Sekarang (DOKU)
+                  </button>
+                )
+              )}
               {order.status === 'SELESAI' && (
                 <div className="bg-emerald-100 border border-emerald-300 text-emerald-900 px-4 py-2 rounded-2xl flex items-center gap-2 font-black text-sm">
                   <CheckCircle2 className="w-5 h-5 text-emerald-700" />
-                  <span>SELESAI / SEDANG DIANTAR</span>
+                  <span className="uppercase">{ORDER_STATUS_LABELS.SELESAI}</span>
                 </div>
               )}
               {order.status === 'DIPROSES' && (
                 <div className="bg-blue-100 border border-blue-300 text-blue-900 px-4 py-2 rounded-2xl flex items-center gap-2 font-black text-sm">
                   <Sparkles className="w-5 h-5 text-blue-600 animate-spin" />
-                  <span>SEDANG DIPACKING SEGAR</span>
+                  <span className="uppercase">{ORDER_STATUS_LABELS.DIPROSES}</span>
                 </div>
               )}
               {order.status === 'PENDING' && (
                 <div className="bg-amber-100 border border-amber-300 text-amber-900 px-4 py-2 rounded-2xl flex items-center gap-2 font-black text-sm">
                   <Clock className="w-5 h-5 text-amber-600" />
-                  <span>MENUNGGU KONFIRMASI / PANEN</span>
+                  <span className="uppercase">{ORDER_STATUS_LABELS.PENDING}</span>
                 </div>
               )}
               {order.status === 'DIBATALKAN' && (
                 <div className="bg-rose-100 border border-rose-300 text-rose-900 px-4 py-2 rounded-2xl flex items-center gap-2 font-black text-sm">
                   <AlertCircle className="w-5 h-5 text-rose-600" />
-                  <span>PESANAN DIBATALKAN</span>
+                  <span className="uppercase">{ORDER_STATUS_LABELS.DIBATALKAN}</span>
                 </div>
               )}
             </div>

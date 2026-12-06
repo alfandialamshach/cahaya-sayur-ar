@@ -11,7 +11,6 @@ type User struct {
 	FullName string `gorm:"size:150" json:"fullName"`
 	Email    string `gorm:"index;size:150" json:"email"`
 	Phone    string `gorm:"size:50" json:"phone"`
-	GoogleID string `gorm:"index;size:150" json:"googleId"`
 	Avatar   string `gorm:"size:255" json:"avatar"`
 	Role     string `gorm:"size:50;default:'customer'" json:"role"` // 'admin' atau 'customer'
 	// TokenVersion naik saat logout; JWT dengan versi lama langsung tidak berlaku (pencabutan sesi).
@@ -21,8 +20,12 @@ type User struct {
 }
 
 type LoginRequest struct {
-	Username string `json:"username" binding:"required"`
-	Password string `json:"password" binding:"required"`
+	Username string `json:"username" binding:"required,max=150"`
+	Password string `json:"password" binding:"required,max=72"` // bcrypt memotong di 72 byte
+	// Code: kode autentikator 6 digit; wajib untuk akun admin bila ADMIN_TOTP_SECRET diisi.
+	Code string `json:"code" binding:"max=10"`
+	// ClientIP diisi handler (bukan dari body): login gagal dihitung per IP + akun.
+	ClientIP string `json:"-"`
 }
 
 type RegisterRequest struct {
@@ -37,21 +40,13 @@ type LoginResponse struct {
 	User  User   `json:"user"`
 }
 
-// GoogleAuthRequest hanya membawa ID token; identitas diambil dari token yang diverifikasi server.
-type GoogleAuthRequest struct {
-	IDToken string `json:"idToken" binding:"required"`
+type ForgotPasswordRequest struct {
+	Email string `json:"email" binding:"required,max=150"`
 }
 
-type AdminOTPRequest struct {
-	Phone string `json:"phone" binding:"required"`
-	PIN   string `json:"pin" binding:"required"`
-	// ClientIP diisi handler (bukan dari body): kegagalan PIN dihitung per IP + nomor.
-	ClientIP string `json:"-"`
-}
-
-type AdminVerifyOTPRequest struct {
-	Phone   string `json:"phone" binding:"required"`
-	OTPCode string `json:"otpCode" binding:"required"`
+type ResetPasswordRequest struct {
+	Token    string `json:"token" binding:"required,max=200"`
+	Password string `json:"password" binding:"required,max=72"` // bcrypt memotong di 72 byte
 }
 
 type AuthResponse struct {

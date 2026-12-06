@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { authLoginWithGoogle } from '@/src/services/api';
+import { authLoginCustomer } from '@/src/services/api';
 import { useCustomerAuthStore } from './customerAuthStore';
 
 const user = {
@@ -17,26 +17,26 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-describe('authLoginWithGoogle', () => {
-  it('mengirim idToken ke /auth/google dengan cookie dan tidak menyimpan token di storage', async () => {
+describe('authLoginCustomer', () => {
+  it('mengirim kredensial ke /auth/login dengan cookie dan tidak menyimpan token di storage', async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ data: { user } }) });
     vi.stubGlobal('fetch', fetchMock);
 
-    const res = await authLoginWithGoogle('id-token-google');
+    const res = await authLoginCustomer('siti@example.com', 'rahasia-123');
 
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toMatch(/\/auth\/google$/);
+    expect(url).toMatch(/\/auth\/login$/);
     expect(init.method).toBe('POST');
     expect(init.credentials).toBe('include');
     expect(new Headers(init.headers).get('X-Requested-With')).toBe('XMLHttpRequest');
-    expect(JSON.parse(init.body)).toEqual({ idToken: 'id-token-google' });
+    expect(JSON.parse(init.body)).toEqual({ username: 'siti@example.com', password: 'rahasia-123' });
     expect(res.user.email).toBe('siti@example.com');
     expect(sessionStorage.length + localStorage.length).toBe(0);
   });
 
   it('melempar pesan server bila ditolak', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: 'token Google tidak valid' }) }));
-    await expect(authLoginWithGoogle('palsu')).rejects.toThrow('token Google tidak valid');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: 'email atau kata sandi tidak sesuai' }) }));
+    await expect(authLoginCustomer('siti@example.com', 'salah')).rejects.toThrow('email atau kata sandi tidak sesuai');
   });
 });
 

@@ -1,7 +1,6 @@
 package service
 
 import (
-	"errors"
 	"fmt"
 	"math"
 	"strings"
@@ -12,7 +11,6 @@ import (
 
 type PromoService interface {
 	GetAllPromos() ([]model.PromoCode, error)
-	GetPromoByCode(code string) (*model.PromoCode, error)
 	ValidatePromo(req model.PromoValidateRequest) (*model.PromoValidateResponse, error)
 	CreatePromo(promo *model.PromoCode) error
 	UpdatePromo(promo *model.PromoCode) error
@@ -30,10 +28,6 @@ func NewPromoService(repo repository.PromoRepository) PromoService {
 
 func (s *promoService) GetAllPromos() ([]model.PromoCode, error) {
 	return s.repo.FindAll()
-}
-
-func (s *promoService) GetPromoByCode(code string) (*model.PromoCode, error) {
-	return s.repo.FindByCode(code)
 }
 
 func (s *promoService) ValidatePromo(req model.PromoValidateRequest) (*model.PromoValidateResponse, error) {
@@ -118,13 +112,13 @@ func (s *promoService) ValidatePromo(req model.PromoValidateRequest) (*model.Pro
 
 func (s *promoService) CreatePromo(promo *model.PromoCode) error {
 	if promo.Code == "" {
-		return errors.New("kode voucher tidak boleh kosong")
+		return invalid("kode voucher tidak boleh kosong")
 	}
 	if promo.DiscountType == "percentage" && (promo.DiscountValue <= 0 || promo.DiscountValue > 100) {
-		return errors.New("diskon persentase harus antara 1% sampai 100%")
+		return invalid("diskon persentase harus antara 1%% sampai 100%%")
 	}
 	if promo.DiscountType == "fixed" && promo.DiscountValue <= 0 {
-		return errors.New("nilai potongan tetap harus lebih besar dari Rp 0")
+		return invalid("nilai potongan tetap harus lebih besar dari Rp 0")
 	}
 
 	promo.Code = strings.ToUpper(strings.TrimSpace(promo.Code))
@@ -135,7 +129,7 @@ func (s *promoService) CreatePromo(promo *model.PromoCode) error {
 
 	existing, _ := s.repo.FindByCode(promo.Code)
 	if existing != nil {
-		return errors.New("kode voucher sudah terdaftar")
+		return invalid("kode voucher sudah terdaftar")
 	}
 
 	return s.repo.Create(promo)
@@ -143,10 +137,10 @@ func (s *promoService) CreatePromo(promo *model.PromoCode) error {
 
 func (s *promoService) UpdatePromo(promo *model.PromoCode) error {
 	if promo.DiscountType == "percentage" && (promo.DiscountValue <= 0 || promo.DiscountValue > 100) {
-		return errors.New("diskon persentase harus antara 1% sampai 100%")
+		return invalid("diskon persentase harus antara 1%% sampai 100%%")
 	}
 	if promo.DiscountType == "fixed" && promo.DiscountValue <= 0 {
-		return errors.New("nilai potongan tetap harus lebih besar dari Rp 0")
+		return invalid("nilai potongan tetap harus lebih besar dari Rp 0")
 	}
 
 	promo.Code = strings.ToUpper(strings.TrimSpace(promo.Code))

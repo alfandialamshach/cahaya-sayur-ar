@@ -3,6 +3,7 @@ package repository
 import (
 	"cmp"
 	"slices"
+	"time"
 
 	"cahaya-sayur-backend/internal/model"
 
@@ -10,13 +11,10 @@ import (
 	"gorm.io/gorm/clause"
 )
 
-type CustomerStat struct {
-	FullName    string  `json:"fullName"`
-	WhatsApp    string  `json:"whatsapp"`
-	Address     string  `json:"address"`
-	TotalOrders int     `json:"totalOrders"`
-	TotalSpent  float64 `json:"totalSpent"`
-	LastOrderAt string  `json:"lastOrderAt"`
+// OrdersStamp adalah cap ringkas seluruh pesanan (checkout + hajatan): berubah bila ada pesanan baru, diubah, atau dihapus.
+type OrdersStamp struct {
+	Count        int64     `json:"count"`
+	LatestUpdate time.Time `json:"latestUpdate"`
 }
 
 type OrderRepository interface {
@@ -25,6 +23,9 @@ type OrderRepository interface {
 	FindOrderByID(id string) (*model.Order, error)
 	UpdateOrderStatus(id string, status model.OrderStatus) error
 	DeleteOrder(id string) error
+	SetPaymentSession(id, url string, expiresAt time.Time) error
+	// MarkPayment mengubah status bayar; PAID bersifat final (notifikasi gagal susulan tidak menimpanya).
+	MarkPayment(id, status string, at time.Time) error
 
 	CreateHajatanOrder(hajatan *model.HajatanOrder) error
 	FindAllHajatanOrders(status string, search string) ([]model.HajatanOrder, error)
@@ -33,10 +34,8 @@ type OrderRepository interface {
 	DeleteHajatanOrder(id string) error
 
 	FindOrdersByUser(userID uint) ([]model.Order, error)
+	OrdersStamp() (OrdersStamp, error)
 	FindHajatanOrdersByUser(userID uint) ([]model.HajatanOrder, error)
-
-	GetCustomerStats() ([]CustomerStat, error)
-	CountOrders() (int64, error)
 }
 
 type orderRepo struct {
@@ -70,6 +69,16 @@ const maxAdminOrders = 500
 
 // maxOrdersPerUser membatasi riwayat yang dikembalikan agar respons tetap kecil.
 const maxOrdersPerUser = 100
+
+// OrdersStamp memungkinkan panel admin memeriksa perubahan tanpa mengunduh ratusan pesanan lengkap tiap kali.
+func (r *orderRepo) OrdersStamp() (OrdersStamp, error) {
+	var st OrdersStamp
+	err := r.db.Raw(`SELECT
+		(SELECT COUNT(*) FROM orders) + (SELECT COUNT(*) FROM hajatan_orders) AS count,
+		GREATEST(COALESCE((SELECT MAX(updated_at) FROM orders), 'epoch'::timestamptz),
+		         COALESCE((SELECT MAX(updated_at) FROM hajatan_orders), 'epoch'::timestamptz)) AS latest_update`).Scan(&st).Error
+	return st, err
+}
 
 func (r *orderRepo) FindOrdersByUser(userID uint) ([]model.Order, error) {
 	var orders []model.Order
@@ -211,31 +220,6 @@ func (r *orderRepo) DeleteHajatanOrder(id string) error {
 	return affected(r.db.Where("id = ?", id).Delete(&model.HajatanOrder{}))
 }
 
-func (r *orderRepo) GetCustomerStats() ([]CustomerStat, error) {
-	var stats []CustomerStat
-	query := `
-		SELECT 
-			full_name,
-			whats_app,
-			MAX(address) as address,
-			COUNT(id) as total_orders,
-			SUM(grand_total) as total_spent,
-			TO_CHAR(MAX(created_at), 'DD Mon YYYY, HH24:MI') as last_order_at
-		FROM orders
-		WHERE status <> 'DIBATALKAN'
-		GROUP BY full_name, whats_app
-		ORDER BY total_spent DESC, total_orders DESC
-	`
-	err := r.db.Raw(query).Scan(&stats).Error
-	return stats, err
-}
-
-func (r *orderRepo) CountOrders() (int64, error) {
-	var count int64
-	err := r.db.Model(&model.Order{}).Count(&count).Error
-	return count, err
-}
-
 // StockDeduction adalah pengurangan stok satu baris pesanan.
 type StockDeduction struct {
 	ProductID uint
@@ -291,4 +275,18 @@ func (r *orderRepo) CreateOrderWithStock(order *model.Order, deductions []StockD
 		}
 		return tx.Create(order).Error
 	})
+}
+
+func (r *orderRepo) SetPaymentSession(id, url string, expiresAt time.Time) error {
+	return r.db.Model(&model.Order{}).Where("id = ?", id).
+		Updates(map[string]any{"payment_url": url, "payment_expires_at": expiresAt}).Error
+}
+
+func (r *orderRepo) MarkPayment(id, status string, at time.Time) error {
+	upd := map[string]any{"payment_status": status}
+	if status == model.PaymentPaid {
+		upd["paid_at"] = at
+	}
+	return r.db.Model(&model.Order{}).
+		Where("id = ? AND payment_status <> ?", id, model.PaymentPaid).Updates(upd).Error
 }

@@ -7,6 +7,7 @@ import { Product, ProductVariant } from '@/src/types/product';
 import { useCartStore } from '@/src/store/cartStore';
 import { useFavoriteStore } from '@/src/store/favoritesStore';
 import { useToastStore } from '@/src/store/toastStore';
+import { availableStock, defaultVariant } from '@/src/utils/stock';
 import { ShoppingBag, Heart, Star, Check, Sparkles } from 'lucide-react';
 import { formatRupiah } from '@/src/utils/format';
 
@@ -17,9 +18,7 @@ interface ProductCardProps {
 export default function ProductCard({ product }: ProductCardProps) {
   const [imgError, setImgError] = useState(false);
   const [added, setAdded] = useState(false);
-  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | undefined>(
-    product.variants && product.variants.length > 0 ? product.variants[0] : undefined
-  );
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | undefined>(defaultVariant(product));
 
   const addItem = useCartStore((state) => state.addItem);
   const { toggleFavorite, isFavorite } = useFavoriteStore();
@@ -30,6 +29,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   const currentPrice = selectedVariant ? selectedVariant.price : product.price;
   const currentOriginalPrice = selectedVariant ? selectedVariant.originalPrice : product.originalPrice;
   const currentUnit = selectedVariant ? selectedVariant.name : product.unit;
+  const stock = availableStock(product, selectedVariant);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -81,17 +81,17 @@ export default function ProductCard({ product }: ProductCardProps) {
 
         {/* Badges */}
         <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 flex flex-col gap-1.5 z-10">
-          {product.stock <= 0 && (
+          {stock <= 0 && (
             <span className="bg-slate-900/90 text-rose-300 border border-rose-500/40 text-[11px] font-black px-2 py-0.5 rounded-md shadow-sm">
               Stok Habis
             </span>
           )}
-          {product.stock > 0 && discountPercent > 0 && (
+          {stock > 0 && discountPercent > 0 && (
             <span className="bg-rose-600 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-md shadow-sm">
               -{discountPercent}%
             </span>
           )}
-          {product.stock > 0 && product.isNew && (
+          {stock > 0 && product.isNew && (
             <span className="bg-emerald-700 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-md shadow-sm">
               Baru
             </span>
@@ -167,9 +167,6 @@ export default function ProductCard({ product }: ProductCardProps) {
                 <span className="font-bold text-slate-800">{product.rating}</span>
               </>
             )}
-            <span className="hidden min-[400px]:inline text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded">
-              Segar Terjamin
-            </span>
           </div>
         </div>
 
@@ -192,20 +189,20 @@ export default function ProductCard({ product }: ProductCardProps) {
           {/* Add to Cart Button */}
           <button
             onClick={handleAddToCart}
-            disabled={added || product.stock <= 0}
+            disabled={added || stock <= 0}
             className={`p-2 sm:p-2.5 rounded-xl font-semibold transition-all duration-200 flex items-center justify-center shrink-0 focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
-              product.stock <= 0
+              stock <= 0
                 ? 'bg-slate-200 text-slate-500 cursor-not-allowed border border-slate-300'
                 : added
                 ? 'bg-emerald-700 text-white shadow-md shadow-emerald-700/20 cursor-pointer'
                 : 'bg-emerald-700 hover:bg-emerald-800 text-white shadow-md shadow-emerald-600/20 hover:shadow-lg cursor-pointer'
             }`}
-            aria-label={product.stock <= 0 ? `${product.name} stok habis` : `Tambah ${product.name} ke keranjang`}
-            title={product.stock <= 0 ? 'Stok Habis' : 'Tambah ke keranjang'}
+            aria-label={stock <= 0 ? `${product.name} stok habis` : `Tambah ${product.name} ke keranjang`}
+            title={stock <= 0 ? 'Stok Habis' : 'Tambah ke keranjang'}
           >
             {added ? (
               <Check className="w-5 h-5 animate-bounce" />
-            ) : product.stock <= 0 ? (
+            ) : stock <= 0 ? (
               <span className="text-[10px] font-extrabold uppercase px-1">Habis</span>
             ) : (
               <ShoppingBag className="w-5 h-5" />

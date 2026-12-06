@@ -42,12 +42,19 @@ services:
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?isi CORS_ALLOWED_ORIGINS}
       ADMIN_DEFAULT_USERNAME: ${ADMIN_DEFAULT_USERNAME:-admin}
       ADMIN_DEFAULT_PASSWORD: ${ADMIN_DEFAULT_PASSWORD:?isi ADMIN_DEFAULT_PASSWORD}
-      ADMIN_OTP_PIN: ${ADMIN_OTP_PIN:?isi ADMIN_OTP_PIN}
-      ADMIN_ALLOWED_PHONES: ${ADMIN_ALLOWED_PHONES:?isi ADMIN_ALLOWED_PHONES}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      ADMIN_TOTP_SECRET: ${ADMIN_TOTP_SECRET:-}
       OWNER_WA_NUMBER: ${OWNER_WA_NUMBER:-}
       WA_GATEWAY_URL: ${WA_GATEWAY_URL:-}
       WA_GATEWAY_TOKEN: ${WA_GATEWAY_TOKEN:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      DOKU_CLIENT_ID: ${DOKU_CLIENT_ID:-}
+      DOKU_SECRET_KEY: ${DOKU_SECRET_KEY:-}
+      DOKU_BASE_URL: ${DOKU_BASE_URL:-https://api-sandbox.doku.com}
+      APP_BASE_URL: ${APP_BASE_URL:-}
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
@@ -69,7 +76,6 @@ services:
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?isi NEXT_PUBLIC_API_URL}
-        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     container_name: cahaya_sayur_frontend
     restart: unless-stopped
     environment:

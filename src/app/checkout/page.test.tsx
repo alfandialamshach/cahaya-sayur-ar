@@ -9,6 +9,8 @@ vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams()
 vi.mock('@/src/services/api', () => ({
   fetchProductsFromBackend: vi.fn().mockResolvedValue([]),
   validatePromoCodeWithBackend: vi.fn(),
+  fetchDokuEnabled: vi.fn().mockResolvedValue(false),
+  startDokuPayment: vi.fn(),
   submitCheckoutOrderToBackend: (...args: unknown[]) => submit(...args),
 }));
 

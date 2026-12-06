@@ -4,13 +4,15 @@ import { useState } from 'react';
 import Image, { type ImageProps } from 'next/image';
 import { ImageOff } from 'lucide-react';
 
-// next/image dengan cadangan: bila gambar gagal dimuat (URL mati / host tidak diizinkan), tampilkan
-// kotak netral beraksesibilitas, bukan ikon gambar rusak.
+// next/image dengan cadangan: bila gambar kosong atau gagal dimuat (URL mati), tampilkan kotak netral
+// beraksesibilitas, bukan ikon gambar rusak. Selalu unoptimized: foto produk diisi admin dari host mana pun, dan
+// daftar host next/image akan menolaknya; membuka daftar itu menjadikan server proxy gambar terbuka.
 export default function SafeImage({ alt, ...props }: ImageProps) {
   const src = typeof props.src === 'string' ? props.src : '';
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
-  if (src && failedSrc === src) {
+  const emptyUrl = typeof props.src === 'string' && !props.src;
+  if (emptyUrl || (src && failedSrc === src)) {
     const sized = props.fill ? undefined : { width: props.width, height: props.height };
     return (
       <div
@@ -23,5 +25,5 @@ export default function SafeImage({ alt, ...props }: ImageProps) {
       </div>
     );
   }
-  return <Image alt={alt} {...props} onError={() => setFailedSrc(src)} />;
+  return <Image alt={alt} unoptimized {...props} onError={() => setFailedSrc(src)} />;
 }

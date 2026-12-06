@@ -1,8 +1,6 @@
 package handler
 
 import (
-	"errors"
-	"log"
 	"net/http"
 
 	"cahaya-sayur-backend/internal/middleware"
@@ -34,13 +32,7 @@ func (h *OrderHandler) CreateOrder(c *gin.Context) {
 
 	created, err := h.orderService.CreateOrder(req)
 	if err != nil {
-		var invalid *service.ErrOrderInvalid
-		if errors.As(err, &invalid) {
-			c.JSON(http.StatusBadRequest, gin.H{"error": invalid.Error()})
-			return
-		}
-		log.Printf("[Order] gagal membuat pesanan: %v", err)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menyimpan pesanan. Silakan coba lagi."})
+		serviceError(c, "Gagal menyimpan pesanan. Silakan coba lagi.", err)
 		return
 	}
 
@@ -77,7 +69,7 @@ func (h *OrderHandler) CreateHajatanOrder(c *gin.Context) {
 
 	created, err := h.orderService.CreateHajatanOrder(&hajatan)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		serviceError(c, "Gagal menyimpan pesanan hajatan. Silakan coba lagi.", err)
 		return
 	}
 
@@ -197,6 +189,16 @@ func (h *OrderHandler) DeleteHajatanOrder(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Pesanan hajatan berhasil dihapus"})
 }
 
+// GET /api/v1/admin/orders/stamp (Admin): cap perubahan pesanan; frontend mengunduh daftar penuh hanya bila cap berubah.
+func (h *OrderHandler) GetOrdersStamp(c *gin.Context) {
+	stamp, err := h.orderService.OrdersStamp()
+	if err != nil {
+		internalError(c, "Gagal memeriksa perubahan pesanan", err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": stamp})
+}
+
 // GET /api/v1/account/orders (pembeli yang sedang masuk)
 func (h *OrderHandler) GetMyOrders(c *gin.Context) {
 	uid, ok := sessionUserID(c)
@@ -210,15 +212,4 @@ func (h *OrderHandler) GetMyOrders(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"data": gin.H{"orders": orders, "hajatan": hajatan}})
-}
-
-// GET /api/v1/admin/customers (Admin)
-func (h *OrderHandler) GetCustomerCRM(c *gin.Context) {
-	stats, err := h.orderService.GetCustomerStats()
-	if err != nil {
-		internalError(c, "Gagal mengambil data pelanggan", err)
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{"data": stats})
 }

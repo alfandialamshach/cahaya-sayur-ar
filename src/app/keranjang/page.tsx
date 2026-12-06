@@ -223,7 +223,7 @@ export default function CartPage() {
                       className="text-[10px] font-mono font-bold bg-white hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 border border-slate-300 hover:border-emerald-400 px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 cursor-pointer shadow-sm"
                       title={p.description}
                     >
-                      <span>🏷️ {p.code}</span>
+                      <span>{p.code}</span>
                       <span className="text-[9px] text-emerald-700 font-extrabold">
                         ({p.discountType === 'percentage' ? `${p.discountValue}%` : `-${formatRupiah(p.discountValue)}`})
                       </span>
@@ -332,7 +332,7 @@ export default function CartPage() {
                 </div>
               ) : (
                 <div className="text-[11px] text-emerald-900 bg-emerald-50 p-3 rounded-2xl border border-emerald-200 font-medium">
-                  🎉 Selamat! Pesanan Anda memenuhi syarat <strong>100% GRATIS ONGKIR</strong>!
+                  Pesanan Anda memenuhi syarat <strong>100% GRATIS ONGKIR</strong>!
                 </div>
               )}
 

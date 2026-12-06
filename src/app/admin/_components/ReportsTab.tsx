@@ -126,9 +126,7 @@ export default function ReportsTab() {
             <div className="bg-slate-900/80 p-4 rounded-2xl border border-slate-700 space-y-1">
               <div className="text-[11px] text-slate-400 font-bold uppercase">Pesanan Belum Selesai</div>
               <div className="text-base font-black text-emerald-400">
-                {/* Server hanya mengirim 8 pesanan aktif terlama */}
-                {dailyReport.summary.tomorrowDeliveries?.length || 0}
-                {(dailyReport.summary.tomorrowDeliveries?.length || 0) >= 8 ? '+' : ''} Pesanan Aktif
+                {dailyReport.summary.activeOrdersTotal ?? 0} Pesanan Aktif
               </div>
               <div className="text-[10px] text-rose-400">
                 {dailyReport.summary.lowStockProducts?.length || 0} Komoditas Stok Menipis

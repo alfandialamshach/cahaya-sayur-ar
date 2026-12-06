@@ -3,16 +3,20 @@ package config
 import (
 	"fmt"
 	"log"
+	"net/mail"
 	"os"
 	"strconv"
 	"strings"
 
-	"cahaya-sayur-backend/internal/phone"
-
 	"github.com/joho/godotenv"
+
+	"cahaya-sayur-backend/internal/totp"
 )
 
-const minJWTSecretLen = 32
+const (
+	minJWTSecretLen     = 32
+	minAdminPasswordLen = 12 // password adalah satu-satunya faktor login admin
+)
 
 type Config struct {
 	Port               string
@@ -27,15 +31,26 @@ type Config struct {
 	CORSAllowedOrigins []string
 	AdminDefaultUser   string
 	AdminDefaultPass   string
-	AdminOTPPin        string
-	AdminAllowedPhones []string
-	GoogleClientID     string
+	AdminTOTPSecret    string // base32; kosong = login admin hanya dengan password
 	TrustedProxies     []string
 	OwnerWANumber      string
 	WAGatewayURL       string
 	WAGatewayToken     string
-	AppEnv             string // "development" melonggarkan cookie Secure dan mengizinkan OTP tanpa gateway
+	AppEnv             string // "development" melonggarkan cookie Secure
 	SentryDSN          string
+
+	// Email (SMTP) untuk reset password. SMTPHost kosong = email nonaktif.
+	SMTPHost     string
+	SMTPPort     string
+	SMTPUser     string
+	SMTPPassword string
+	SMTPFrom     string
+	AppBaseURL   string // alamat situs untuk tautan di email; default origin CORS pertama
+
+	// DOKU Checkout. Client ID/Secret kosong = pembayaran online nonaktif.
+	DokuClientID  string
+	DokuSecretKey string
+	DokuBaseURL   string // default sandbox; produksi: https://api.doku.com
 }
 
 // IsDev: true hanya bila APP_ENV=development. Default aman = production.
@@ -48,6 +63,10 @@ func LoadConfig() *Config {
 	cfg, err := fromEnv()
 	if err != nil {
 		log.Fatalf("[Config] Konfigurasi tidak valid: %v", err)
+	}
+
+	if cfg.AdminTOTPSecret == "" && !cfg.IsDev() {
+		log.Printf("[Peringatan] ADMIN_TOTP_SECRET kosong: login admin hanya dilindungi satu password. Aktifkan kode autentikator (lihat DEPLOYMENT_VPS.md).")
 	}
 
 	log.Printf("[Config] Server config loaded. DB Target: %s@%s:%s/%s", cfg.DBUser, cfg.DBHost, cfg.DBPort, cfg.DBName)
@@ -73,8 +92,7 @@ func fromEnv() (*Config, error) {
 		CORSAllowedOrigins: splitCSV(getEnv("CORS_ALLOWED_ORIGINS", "")),
 		AdminDefaultUser:   getEnv("ADMIN_DEFAULT_USERNAME", "admin"),
 		AdminDefaultPass:   getEnv("ADMIN_DEFAULT_PASSWORD", ""),
-		AdminOTPPin:        getEnv("ADMIN_OTP_PIN", ""),
-		GoogleClientID:     getEnv("GOOGLE_CLIENT_ID", ""),
+		AdminTOTPSecret:    getEnv("ADMIN_TOTP_SECRET", ""),
 		// Hanya proxy dari jaringan privat/Docker yang dipercaya untuk X-Forwarded-For (anti spoof IP).
 		TrustedProxies: splitCSV(getEnv("TRUSTED_PROXIES", "127.0.0.1,::1,172.16.0.0/12,10.0.0.0/8,192.168.0.0/16")),
 		OwnerWANumber:  getEnv("OWNER_WA_NUMBER", ""),
@@ -82,13 +100,17 @@ func fromEnv() (*Config, error) {
 		WAGatewayToken: getEnv("WA_GATEWAY_TOKEN", ""),
 		AppEnv:         strings.ToLower(getEnv("APP_ENV", "production")),
 		SentryDSN:      getEnv("SENTRY_DSN", ""),
-	}
+		SMTPHost:       getEnv("SMTP_HOST", ""),
+		SMTPPort:       getEnv("SMTP_PORT", "587"),
+		SMTPUser:       getEnv("SMTP_USER", ""),
+		SMTPPassword:   getEnv("SMTP_PASSWORD", ""),
+		SMTPFrom:       getEnv("SMTP_FROM", ""),
 
-	for _, p := range splitCSV(getEnv("ADMIN_ALLOWED_PHONES", "")) {
-		if n := phone.Normalize(p); n != "" {
-			cfg.AdminAllowedPhones = append(cfg.AdminAllowedPhones, n)
-		}
+		DokuClientID:  getEnv("DOKU_CLIENT_ID", ""),
+		DokuSecretKey: getEnv("DOKU_SECRET_KEY", ""),
+		DokuBaseURL:   strings.TrimRight(getEnv("DOKU_BASE_URL", "https://api-sandbox.doku.com"), "/"),
 	}
+	cfg.AppBaseURL = strings.TrimRight(getEnv("APP_BASE_URL", firstOrEmpty(cfg.CORSAllowedOrigins)), "/")
 
 	var missing []string
 	for name, val := range map[string]string{
@@ -96,7 +118,6 @@ func fromEnv() (*Config, error) {
 		"DB_PASSWORD":            cfg.DBPassword,
 		"DB_NAME":                cfg.DBName,
 		"ADMIN_DEFAULT_PASSWORD": cfg.AdminDefaultPass,
-		"ADMIN_OTP_PIN":          cfg.AdminOTPPin,
 	} {
 		if val == "" {
 			missing = append(missing, name)
@@ -105,16 +126,39 @@ func fromEnv() (*Config, error) {
 	if len(cfg.CORSAllowedOrigins) == 0 {
 		missing = append(missing, "CORS_ALLOWED_ORIGINS")
 	}
-	if len(cfg.AdminAllowedPhones) == 0 {
-		missing = append(missing, "ADMIN_ALLOWED_PHONES")
-	}
 	if len(missing) > 0 {
 		return nil, fmt.Errorf("env wajib belum diisi: %s", strings.Join(missing, ", "))
+	}
+	if cfg.SMTPHost != "" {
+		if _, err := mail.ParseAddress(cfg.SMTPFrom); err != nil {
+			return nil, fmt.Errorf("SMTP_FROM wajib diisi alamat email yang valid bila SMTP_HOST diisi")
+		}
+	}
+	if (cfg.DokuClientID == "") != (cfg.DokuSecretKey == "") {
+		return nil, fmt.Errorf("DOKU_CLIENT_ID dan DOKU_SECRET_KEY harus diisi bersamaan")
+	}
+	if cfg.DokuClientID != "" && !strings.HasPrefix(cfg.DokuBaseURL, "https://") {
+		return nil, fmt.Errorf("DOKU_BASE_URL wajib https://")
+	}
+	if cfg.AdminTOTPSecret != "" {
+		if _, err := totp.DecodeSecret(cfg.AdminTOTPSecret); err != nil {
+			return nil, fmt.Errorf("ADMIN_TOTP_SECRET tidak valid: %v", err)
+		}
+	}
+	if len(cfg.AdminDefaultPass) < minAdminPasswordLen {
+		return nil, fmt.Errorf("ADMIN_DEFAULT_PASSWORD wajib minimal %d karakter (satu-satunya faktor login admin)", minAdminPasswordLen)
 	}
 	if len(cfg.JWTSecret) < minJWTSecretLen {
 		return nil, fmt.Errorf("JWT_SECRET wajib diisi minimal %d karakter acak", minJWTSecretLen)
 	}
 	return cfg, nil
+}
+
+func firstOrEmpty(list []string) string {
+	if len(list) == 0 {
+		return ""
+	}
+	return list[0]
 }
 
 func splitCSV(raw string) []string {

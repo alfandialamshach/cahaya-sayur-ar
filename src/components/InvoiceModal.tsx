@@ -5,9 +5,9 @@ import Image from 'next/image';
 import { Printer, X, Receipt, FileText, CheckCircle2 } from 'lucide-react';
 import { terbilang } from '@/src/utils/terbilang';
 import { formatRupiah } from '@/src/utils/format';
-import type { InvoiceData, InvoiceItem } from '@/src/types/invoice';
+import type { InvoiceData } from '@/src/types/invoice';
 
-export type { InvoiceData, InvoiceItem };
+export type { InvoiceData };
 
 interface InvoiceModalProps {
   isOpen: boolean;

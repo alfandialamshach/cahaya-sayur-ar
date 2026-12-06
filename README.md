@@ -31,13 +31,12 @@ Semua secret wajib diisi; server menolak start bila kosong atau lemah (tidak ada
 
 ```bash
 cd backend
-cp .env.example .env     # lalu ganti semua nilai (JWT_SECRET min 32 karakter, ADMIN_OTP_PIN, ADMIN_ALLOWED_PHONES, dst.)
+cp .env.example .env     # lalu ganti semua nilai (JWT_SECRET min 32 karakter, ADMIN_DEFAULT_PASSWORD min 12 karakter, dst.)
 docker compose up -d --build
 ```
 * **PostgreSQL:** `127.0.0.1:5432`
 * **Backend REST API:** `http://localhost:8080`
-* **Login admin:** nomor WhatsApp di `ADMIN_ALLOWED_PHONES` + `ADMIN_OTP_PIN`, lalu kode OTP.
-  Tanpa `WA_GATEWAY_URL`, OTP hanya dibuat bila `APP_ENV=development` (dicetak di log backend; lokal saja).
+* **Login admin:** username `ADMIN_DEFAULT_USERNAME` + password `ADMIN_DEFAULT_PASSWORD` (tanpa OTP).
 
 ### 2. Jalankan Frontend Next.js
 Buka terminal baru di root direktori project:
@@ -103,8 +102,8 @@ cahaya-sayur-ar/
 3. **Voucher Promo Dinamis:** Kode kupon dengan diskon toko, per kategori, maupun per produk spesifik.
 4. **Pesanan Borongan Hajatan:** Form khusus pemesanan sayur partai besar untuk pernikahan/acara syukuran dengan kalkulator otomatis & cetak invoice.
 5. **Autentikasi & RBAC (Role-Based Access Control):**
-   * **Akun Pembeli (Customer):** Standar Web Login & Register + Google Sign-In (ID token diverifikasi server; butuh `GOOGLE_CLIENT_ID`). Riwayat pesanan privat di `/pesanan-saya`.
-   * **Akun Admin (2FA WhatsApp):** Portal internal khusus dengan verifikasi Nomor Telepon + PIN & OTP WhatsApp 6-digit.
+   * **Akun Pembeli (Customer):** Login & Register dengan email / nomor HP + password. Riwayat pesanan privat di `/pesanan-saya`.
+   * **Akun Admin:** Portal internal khusus, login dengan username + password kuat (min 12 karakter) dan, bila `ADMIN_TOTP_SECRET` diisi, kode autentikator 6 digit; percobaan gagal dibatasi per IP + akun.
    * **Perlindungan Akses:** Endpoint backend `/api/v1/admin/*` diproteksi ketat dengan `RequireRole("admin")` (memblokir akun pembeli dengan HTTP 403 Forbidden).
 6. **Sinkronisasi WhatsApp Otomatis:**
    * Scheduler otomatis jam 12 malam (00:00 WIB) merekap omzet dan status pesanan hari ini langsung ke WhatsApp pemilik toko.

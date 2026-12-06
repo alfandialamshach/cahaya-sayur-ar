@@ -74,10 +74,21 @@ openssl rand -hex 32   # untuk JWT_SECRET
 ```
 
 Penting:
-- `ADMIN_OTP_PIN` dan `ADMIN_ALLOWED_PHONES` mengatur siapa yang bisa login admin (PIN + OTP WhatsApp).
-- Isi `WA_GATEWAY_URL` agar OTP admin terkirim lewat WhatsApp. Di production (`APP_ENV` default
-  `production`) permintaan OTP **ditolak** bila gateway kosong; OTP hanya dicetak ke log bila
-  `APP_ENV=development`.
+- Lupa password pembeli butuh email: isi `SMTP_HOST`, `SMTP_PORT` (587/STARTTLS), `SMTP_USER`, `SMTP_PASSWORD`,
+  `SMTP_FROM`, dan `APP_BASE_URL` (mis. `https://domainanda.com`) di `.env`. Tanpa SMTP, tautan reset tidak terkirim.
+
+**Pembayaran online DOKU (opsional).** Isi `DOKU_CLIENT_ID`, `DOKU_SECRET_KEY` dari DOKU Back Office (Integration > API Keys), dan `DOKU_BASE_URL=https://api.doku.com` untuk produksi (sandbox: `https://api-sandbox.doku.com`). Lalu di Back Office, atur **Notification URL** untuk metode pembayaran yang dipakai ke `https://domainanda.com/api/v1/payments/doku/notify`. Path URL itu ikut menjadi bagian tanda tangan, jadi Nginx harus meneruskan `/api/v1/` apa adanya (sudah begitu di konfigurasi bagian 5). Status "Lunas" hanya berubah lewat notifikasi DOKU yang bertanda tangan sah dan nominalnya sama dengan total pesanan.
+  Akun admin tidak bisa direset lewat fitur ini (password admin diatur lewat `ADMIN_DEFAULT_PASSWORD`).
+- Login admin memakai username + `ADMIN_DEFAULT_PASSWORD` (minimal 12 karakter) tanpa OTP, jadi password itu
+  satu-satunya pelindung panel admin: pakai yang panjang dan acak, dan jangan dipakai di tempat lain.
+  Percobaan gagal dibatasi 5 kali per IP + akun (kunci 15 menit).
+- **Aktifkan kode autentikator (sangat dianjurkan)** supaya panel admin tidak jatuh hanya karena password bocor:
+  buat kunci `head -c 20 /dev/urandom | base32`, isi `ADMIN_TOTP_SECRET` di `.env`, restart backend, lalu tambahkan
+  kunci itu di aplikasi autentikator (pilih "masukkan kunci setup", jenis berbasis waktu). Sejak itu login admin
+  butuh password + kode 6 digit (kode yang sama tidak bisa dipakai dua kali). Simpan kunci di pengelola password.
+  Bila HP hilang: ganti `ADMIN_TOTP_SECRET` di `.env` dan restart.
+- Ganti password admin: ubah `ADMIN_DEFAULT_PASSWORD` di `.env` lalu restart backend. Password di database ikut
+  diganti dan semua sesi admin lama otomatis keluar.
 - Sesi login memakai cookie `HttpOnly` + `Secure`, jadi situs harus diakses lewat HTTPS dan API harus
   satu domain induk dengan frontend (reverse proxy yang sama). `SENTRY_DSN` opsional untuk pelaporan error.
 - Health check: `/health` (hidup) dan `/ready` (database terjangkau).
@@ -189,15 +200,37 @@ Aplikasi akan diperbarui secara otomatis tanpa kehilangan data pesanan atau data
 
 ## 8. Backup Database PostgreSQL
 
-```bash
-# Backup harian (jalankan dari cron)
-docker exec cahaya_sayur_postgres pg_dump -U "$DB_USER" "$DB_NAME" | gzip > ~/backup/cahaya_$(date +%F).sql.gz
+Skrip `scripts/backup-db.sh` membuat dump terkompresi, memeriksa isinya (gagal bila rusak atau tanpa tabel
+pesanan), membuang backup lebih tua dari 14 hari, dan menyalin ke luar VPS bila `BACKUP_REMOTE` diisi.
 
-# Restore
-gunzip -c ~/backup/cahaya_YYYY-MM-DD.sql.gz | docker exec -i cahaya_sayur_postgres psql -U "$DB_USER" "$DB_NAME"
+```bash
+# 1) Pasang jadwal harian jam 02:00
+crontab -e
+0 2 * * * BACKUP_REMOTE=gdrive:cahaya-backup /opt/cahaya-sayur/scripts/backup-db.sh >> /var/log/cahaya-backup.log 2>&1
+
+# 2) Salinan di luar VPS: pasang rclone (https://rclone.org), lalu `rclone config` untuk membuat remote
+#    (Google Drive, S3, dll.). Tanpa BACKUP_REMOTE, backup hanya ada di VPS yang sama dan ikut hilang bila disk rusak.
+
+# 3) Jalankan sekali sekarang dan lihat hasilnya
+/opt/cahaya-sayur/scripts/backup-db.sh && ls -lh ~/backup
 ```
 
-Simpan salinan backup di luar VPS.
+**Uji restore** (lakukan sekali setelah memasang, dan tiap beberapa bulan). Ini memakai database sementara,
+jadi data asli tidak tersentuh:
+
+```bash
+F=$(ls -t ~/backup/cahaya_*.sql.gz | head -1)
+docker exec cahaya_sayur_postgres psql -U "$DB_USER" -d postgres -c "CREATE DATABASE restore_test"
+gunzip -c "$F" | docker exec -i cahaya_sayur_postgres psql -U "$DB_USER" -d restore_test -v ON_ERROR_STOP=1 -q
+docker exec cahaya_sayur_postgres psql -U "$DB_USER" -d restore_test -c "select count(*) from orders"
+docker exec cahaya_sayur_postgres psql -U "$DB_USER" -d postgres -c "DROP DATABASE restore_test"
+```
+
+**Restore sungguhan** (menimpa data saat ini; hentikan backend dulu: `docker compose -f docker-compose.prod.yml stop backend`):
+
+```bash
+gunzip -c ~/backup/cahaya_YYYY-MM-DD_HHMM.sql.gz | docker exec -i cahaya_sayur_postgres psql -U "$DB_USER" -d "$DB_NAME"
+```
 
 ---
 
@@ -205,6 +238,5 @@ Simpan salinan backup di luar VPS.
 
 - **JWT_SECRET**: ganti di `.env`, lalu `docker compose -f docker-compose.prod.yml up -d backend`.
   Semua sesi login (admin dan pembeli) otomatis keluar.
-- **ADMIN_OTP_PIN / ADMIN_ALLOWED_PHONES**: ubah di `.env`, restart backend.
 - **DB_PASSWORD**: ubah password di Postgres (`ALTER USER ... PASSWORD '...'`) *dan* di `.env`,
   lalu restart backend.

@@ -1,7 +1,7 @@
 import { normalizePhone } from '@/src/utils/phone';
 
 export type DeliverySlot = 'subuh' | 'pagi' | 'sore';
-export type PaymentMethod = 'qris' | 'transfer' | 'cod';
+export type PaymentMethod = 'qris' | 'transfer' | 'cod' | 'doku';
 
 /** Teks slot yang dikirim ke server & tampil di nota. */
 export const DELIVERY_LABELS: Record<DeliverySlot, string> = {

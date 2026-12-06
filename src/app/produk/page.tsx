@@ -150,14 +150,14 @@ function ProductCatalogContent() {
           </div>
 
           {/* Sort Dropdown */}
-          <div className="flex items-center gap-2 shrink-0 self-end lg:self-auto">
+          <div className="flex items-center gap-2 min-w-0 lg:shrink-0">
             <ArrowUpDown className="w-4 h-4 text-slate-500" />
             <span className="text-xs font-semibold text-slate-500">Urutkan:</span>
             <select
               aria-label="Urutkan produk"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+              className="min-w-0 flex-1 lg:flex-none bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
             >
               <option value="rekomendasi">Rekomendasi Utama</option>
               <option value="harga-terendah">Harga: Terendah ke Tertinggi</option>

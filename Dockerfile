@@ -19,9 +19,7 @@ COPY . .
 
 # NEXT_PUBLIC_* di-inline ke bundle browser saat build, jadi harus diberikan sebagai build arg.
 ARG NEXT_PUBLIC_API_URL
-ARG NEXT_PUBLIC_GOOGLE_CLIENT_ID
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
-ENV NEXT_PUBLIC_GOOGLE_CLIENT_ID=$NEXT_PUBLIC_GOOGLE_CLIENT_ID
 
 # Nonaktifkan telemetri Next.js saat build
 ENV NEXT_TELEMETRY_DISABLED=1

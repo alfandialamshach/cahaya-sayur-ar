@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"sync"
 	"testing"
+	"time"
 
 	"cahaya-sayur-backend/internal/database"
 	"cahaya-sayur-backend/internal/model"
@@ -75,29 +76,6 @@ func TestConcurrentOrdersWithOppositeCartOrderDoNotDeadlock(t *testing.T) {
 	}
 }
 
-func TestCustomerStatsIgnoreCancelledOrders(t *testing.T) {
-	db := testdb.Open(t)
-	if err := database.Migrate(db); err != nil {
-		t.Fatal(err)
-	}
-	for id, o := range map[string]model.Order{
-		"A": {Status: model.StatusSelesai, GrandTotal: 30000},
-		"B": {Status: model.StatusDibatalkan, GrandTotal: 900000},
-	} {
-		o.ID, o.FullName, o.WhatsApp, o.Address = id, "Budi", "6281", "x"
-		if err := db.Create(&o).Error; err != nil {
-			t.Fatal(err)
-		}
-	}
-	stats, err := NewOrderRepository(db).GetCustomerStats()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(stats) != 1 || stats[0].TotalOrders != 1 || stats[0].TotalSpent != 30000 {
-		t.Fatalf("stats = %+v, want 1 pesanan senilai 30000", stats)
-	}
-}
-
 func TestAuditRepositoryReturnsNewestFirstWithLimit(t *testing.T) {
 	db := testdb.Open(t)
 	if err := database.Migrate(db); err != nil {
@@ -115,5 +93,85 @@ func TestAuditRepositoryReturnsNewestFirstWithLimit(t *testing.T) {
 	}
 	if len(got) != 2 || got[0].Action != "C" || got[1].Action != "B" || got[0].CreatedAt.IsZero() {
 		t.Fatalf("Recent(2) = %+v", got)
+	}
+}
+
+func TestOrdersStampChangesOnCreateUpdateAndDelete(t *testing.T) {
+	db := testdb.Open(t)
+	if err := database.Migrate(db); err != nil {
+		t.Fatal(err)
+	}
+	repo := NewOrderRepository(db)
+	stamp := func() OrdersStamp {
+		st, err := repo.OrdersStamp()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return st
+	}
+
+	empty := stamp()
+	if empty.Count != 0 {
+		t.Fatalf("awal harus kosong: %+v", empty)
+	}
+
+	o := model.Order{ID: "S1", Status: model.StatusPending, FullName: "x", WhatsApp: "1", Address: "x"}
+	if err := db.Create(&o).Error; err != nil {
+		t.Fatal(err)
+	}
+	afterCreate := stamp()
+	if afterCreate.Count != 1 || !afterCreate.LatestUpdate.After(empty.LatestUpdate) {
+		t.Errorf("pesanan baru harus mengubah cap: %+v -> %+v", empty, afterCreate)
+	}
+
+	if err := repo.UpdateOrderStatus("S1", model.StatusDiproses); err != nil {
+		t.Fatal(err)
+	}
+	afterUpdate := stamp()
+	if afterUpdate.Count != 1 || !afterUpdate.LatestUpdate.After(afterCreate.LatestUpdate) {
+		t.Errorf("ubah status harus memajukan cap: %+v -> %+v", afterCreate, afterUpdate)
+	}
+
+	h := model.HajatanOrder{ID: "H1", Status: model.StatusPending, FullName: "x", WhatsApp: "1", EventType: "x", EventDate: "x", Address: "x", RequestDetails: "x"}
+	if err := db.Create(&h).Error; err != nil {
+		t.Fatal(err)
+	}
+	if st := stamp(); st.Count != 2 {
+		t.Errorf("pesanan hajatan ikut dihitung: %+v", st)
+	}
+
+	if err := repo.DeleteOrder("S1"); err != nil {
+		t.Fatal(err)
+	}
+	if st := stamp(); st.Count != 1 {
+		t.Errorf("hapus pesanan harus mengubah jumlah: %+v", st)
+	}
+}
+
+func TestMarkPaymentPaidIsFinalAndSessionIsStored(t *testing.T) {
+	db := testdb.Open(t)
+	if err := database.Migrate(db); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Create(&model.Order{ID: "CS-AR-PAY", FullName: "A", WhatsApp: "0812345678", Address: "x", PaymentMethod: "DOKU"}).Error; err != nil {
+		t.Fatal(err)
+	}
+	repo := NewOrderRepository(db)
+
+	if err := repo.SetPaymentSession("CS-AR-PAY", "https://pay.test/x", time.Now().Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if err := repo.MarkPayment("CS-AR-PAY", model.PaymentPaid, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if err := repo.MarkPayment("CS-AR-PAY", model.PaymentFailed, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	got, err := repo.FindOrderByID("CS-AR-PAY")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.PaymentStatus != model.PaymentPaid || got.PaidAt == nil || got.PaymentURL != "https://pay.test/x" {
+		t.Fatalf("status=%s paidAt=%v url=%q", got.PaymentStatus, got.PaidAt, got.PaymentURL)
 	}
 }

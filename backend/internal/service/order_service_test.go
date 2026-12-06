@@ -149,9 +149,9 @@ func TestCreateOrderRejectsBadInput(t *testing.T) {
 		req := baseReq()
 		mutate(&req)
 		_, err := svc.CreateOrder(req)
-		var inv *ErrOrderInvalid
+		var inv *ErrInvalid
 		if !errors.As(err, &inv) {
-			t.Errorf("%s: harus ErrOrderInvalid, got %v", name, err)
+			t.Errorf("%s: harus ErrInvalid, got %v", name, err)
 		}
 	}
 }
@@ -160,9 +160,9 @@ func TestCreateOrderInsufficientStock(t *testing.T) {
 	svc, repo := newTestOrders()
 	repo.failStock = true
 	_, err := svc.CreateOrder(baseReq())
-	var inv *ErrOrderInvalid
+	var inv *ErrInvalid
 	if !errors.As(err, &inv) || !strings.Contains(inv.Msg, "stok") {
-		t.Errorf("stok habis harus ErrOrderInvalid, got %v", err)
+		t.Errorf("stok habis harus ErrInvalid, got %v", err)
 	}
 }
 

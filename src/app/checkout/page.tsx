@@ -9,12 +9,11 @@ import { useToastStore } from '@/src/store/toastStore';
 import { useHydrated } from '@/src/hooks/useHydrated';
 import Button from '@/src/components/Button';
 import InvoiceModal from '@/src/components/InvoiceModal';
-import GoogleAuthModal from '@/src/components/GoogleAuthModal';
 import { useCustomerAuthStore } from '@/src/store/customerAuthStore';
 import { useStoreSettings } from '@/src/store/settingsStore';
 import { useUserProfileStore } from '@/src/store/userProfileStore';
 import { calculateShipping } from '@/src/utils/shipping';
-import { fetchProductsFromBackend, submitCheckoutOrderToBackend, validatePromoCodeWithBackend } from '@/src/services/api';
+import { fetchProductsFromBackend, submitCheckoutOrderToBackend, validatePromoCodeWithBackend, fetchDokuEnabled, startDokuPayment } from '@/src/services/api';
 import type { InvoiceData } from '@/src/types/invoice';
 import { formatRupiah } from '@/src/utils/format';
 import AccountBanner from './_components/AccountBanner';
@@ -42,7 +41,6 @@ function CheckoutContent() {
 
   const { profile, saveProfile } = useUserProfileStore();
   const { customer } = useCustomerAuthStore();
-  const [isGoogleModalOpen, setIsGoogleModalOpen] = useState(false);
 
   // Nota hanya terisi setelah server mengonfirmasi pesanan; ini juga penanda "pesanan berhasil".
   const [isInvoiceOpen, setIsInvoiceOpen] = useState(false);
@@ -64,6 +62,10 @@ function CheckoutContent() {
   };
   const [deliveryTime, setDeliveryTime] = useState<DeliverySlot>('subuh');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('qris');
+  const [dokuEnabled, setDokuEnabled] = useState(false);
+  useEffect(() => {
+    void fetchDokuEnabled().then(setDokuEnabled);
+  }, []);
 
   const { items, clearCart, getTotal, getItemCount, refreshFromServer } = useCartStore();
 
@@ -99,7 +101,7 @@ function CheckoutContent() {
       .catch(() => setDiscountAmount(0));
   }, [promoCode, items]);
 
-  // Isi otomatis dari akun Google atau profil tersimpan (akun menang untuk nama & WA; tidak menimpa ketikan).
+  // Isi otomatis dari akun atau profil tersimpan (akun menang untuk nama & WA; tidak menimpa ketikan).
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect */
     if (isHydrated && !hasAutoFilled) {
@@ -173,8 +175,18 @@ function CheckoutContent() {
     saveProfile({ fullName, whatsapp, address, subDistrict, city });
 
     setCurrentInvoice(invoiceData);
-    setLoading(false);
     clearCart();
+
+    if (paymentMethod === 'doku') {
+      // Pesanan sudah tersimpan; bila halaman bayar gagal dibuka, pembeli bisa membayar dari Pesanan Saya / Lacak.
+      try {
+        window.location.assign(await startDokuPayment(invoiceData.orderId, whatsapp));
+        return; // loading dibiarkan aktif sampai halaman berpindah
+      } catch {
+        showToast('Pesanan tersimpan, tetapi halaman pembayaran belum bisa dibuka. Bayar lewat menu Pesanan Saya atau Lacak.', 'warning');
+      }
+    }
+    setLoading(false);
   };
 
   if (items.length === 0 && !currentInvoice) {
@@ -223,10 +235,10 @@ function CheckoutContent() {
 
       <form id="checkout-form" noValidate onSubmit={handleOrderSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
         <div className="lg:col-span-7 space-y-6">
-          <AccountBanner customer={customer} onLoginClick={() => setIsGoogleModalOpen(true)} />
+          <AccountBanner customer={customer} />
           <RecipientFormCard form={form} errors={errors} onChange={setField} zone={shippingCalc.zone} />
           <DeliverySlotPicker value={deliveryTime} onChange={setDeliveryTime} />
-          <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} />
+          <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} dokuEnabled={dokuEnabled} />
         </div>
 
         <div className="lg:col-span-5">
@@ -258,7 +270,6 @@ function CheckoutContent() {
 
       <InvoiceModal isOpen={isInvoiceOpen} onClose={() => setIsInvoiceOpen(false)} invoice={currentInvoice} />
 
-      <GoogleAuthModal isOpen={isGoogleModalOpen} onClose={() => setIsGoogleModalOpen(false)} />
     </div>
   );
 }

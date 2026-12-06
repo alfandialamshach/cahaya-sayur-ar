@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import Image from 'next/image';
+import SafeImage from '@/src/components/SafeImage';
 import { Product, CategorySlug } from '@/src/types/product';
 import { useCategoryStore } from '@/src/store/categoryStore';
 import { useToastStore } from '@/src/store/toastStore';
@@ -9,6 +9,9 @@ import { Plus, Search, Edit3, Trash2, Download, RefreshCw, Check, X, Sparkles, P
 import { adminCreateProduct, adminUpdateProduct, adminDeleteProduct } from '@/src/services/api';
 import { formatRupiah } from '@/src/utils/format';
 import { askConfirm } from '@/src/store/confirmStore';
+import { availableStock } from '@/src/utils/stock';
+
+const LOW_STOCK = 10; // sama dengan lowStockLimit di backend (laporan harian)
 
 export default function ProductsTab({ products, setProducts, loading, fetchProducts }: { products: Product[]; setProducts: React.Dispatch<React.SetStateAction<Product[]>>; loading: boolean; fetchProducts: () => Promise<void> }) {
   const showToast = useToastStore((state) => state.showToast);
@@ -166,9 +169,8 @@ export default function ProductsTab({ products, setProducts, loading, fetchProdu
     return result;
   }, [products, searchQuery, selectedCategory]);
 
-  // Filtered orders list for Admin
-
-  const totalStock = useMemo(() => products.reduce((sum, p) => sum + (p.stock || 0), 0), [products]);
+  const totalStock = useMemo(() => products.reduce((sum, p) => sum + availableStock(p), 0), [products]);
+  const lowStockCount = useMemo(() => products.filter((p) => availableStock(p) <= LOW_STOCK).length, [products]);
   const featuredCount = useMemo(() => products.filter((p) => p.featured).length, [products]);
   const avgPrice = useMemo(() => (products.length > 0 ? Math.round(products.reduce((sum, p) => sum + p.price, 0) / products.length) : 0), [products]);
 
@@ -192,7 +194,9 @@ export default function ProductsTab({ products, setProducts, loading, fetchProdu
             <Sparkles className="w-4 h-4 text-amber-400" />
           </div>
           <div className="text-2xl sm:text-3xl font-black text-white">{totalStock}</div>
-          <div className="text-[11px] text-amber-400 font-semibold">Unit siap dipanen/jual</div>
+          <div className={`text-[11px] font-semibold ${lowStockCount > 0 ? 'text-rose-400' : 'text-amber-400'}`}>
+            {lowStockCount > 0 ? `${lowStockCount} produk stok menipis/habis` : 'Unit siap dipanen/jual'}
+          </div>
         </div>
 
         <div className="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-5 space-y-1 shadow-sm">
@@ -300,7 +304,7 @@ export default function ProductsTab({ products, setProducts, loading, fetchProdu
                     <td data-label="Produk" className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl overflow-hidden bg-slate-900 shrink-0 border border-slate-700 relative">
-                          <Image src={p.image} alt={p.name} fill sizes="40px" className="object-cover" />
+                          <SafeImage src={p.image} alt={p.name} fill sizes="40px" className="object-cover" />
                         </div>
                         <div>
                           <div className="font-bold text-white text-sm">{p.name}</div>
@@ -320,9 +324,14 @@ export default function ProductsTab({ products, setProducts, loading, fetchProdu
                       )}
                     </td>
                     <td data-label="Stok" className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
-                      <span className={`font-bold ${p.stock < 10 ? 'text-rose-400' : 'text-slate-200'}`}>
-                        {p.stock} unit
+                      <span className={`font-bold ${availableStock(p) <= LOW_STOCK ? 'text-rose-400' : 'text-slate-200'}`}>
+                        {availableStock(p)} unit
                       </span>
+                      {availableStock(p) <= LOW_STOCK && (
+                        <span className="ml-2 bg-rose-500/20 text-rose-300 border border-rose-500/30 px-2 py-0.5 rounded text-[10px] font-bold">
+                          {availableStock(p) === 0 ? 'Habis' : 'Menipis'}
+                        </span>
+                      )}
                     </td>
                     <td data-label="Status" className="block md:table-cell py-1.5 md:py-3 md:px-4 md:text-center before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5">
                       <div className="flex items-center justify-center gap-1">

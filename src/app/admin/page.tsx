@@ -9,7 +9,7 @@ import { usePromoStore } from '@/src/store/promoStore';
 import { useHydrated } from '@/src/hooks/useHydrated';
 import { ShieldCheck, LogOut, Package, Tag, ArrowLeft, FileText, Users, Handshake, MessageSquare } from 'lucide-react';
 import { usePartnerStore } from '@/src/store/partnerStore';
-import { adminFetchOrders, fetchProductsFromBackend, verifyAdminSession, logoutSession } from '@/src/services/api';
+import { adminFetchOrders, adminFetchOrdersStamp, fetchProductsFromBackend, verifyAdminSession, logoutSession } from '@/src/services/api';
 import AdminLogin from './_components/AdminLogin';
 import StoreStatusForm from './_components/StoreStatusForm';
 import ProductsTab from './_components/ProductsTab';
@@ -57,11 +57,16 @@ export default function AdminPage() {
 
   // ID pesanan yang sudah pernah dilihat; null = belum pernah memuat (muatan pertama tidak memicu notifikasi).
   const seenOrderIds = useRef<Set<string> | null>(null);
+  // Cap perubahan pesanan pada unduhan terakhir; polling hanya mengunduh daftar penuh bila capnya berubah.
+  const ordersStamp = useRef<string | null>(null);
 
   const refreshOrders = useCallback(
     async (background: boolean) => {
       try {
+        const stamp = await adminFetchOrdersStamp();
+        if (background && stamp === ordersStamp.current) return;
         const latest = (await adminFetchOrders()) || [];
+        ordersStamp.current = stamp;
         const seen = seenOrderIds.current;
         if (seen) {
           const fresh = latest.filter((o) => !seen.has(o.id)).length;

@@ -40,9 +40,10 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
+	req.ClientIP = c.ClientIP()
 	res, err := h.authService.Login(req)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
+		c.JSON(authErrorStatus(err), gin.H{"error": err.Error()})
 		return
 	}
 
@@ -74,88 +75,36 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	})
 }
 
-// 3. Google OAuth untuk Pembeli (Login / Bikin Akun Lewat Google)
-func (h *AuthHandler) GoogleLogin(c *gin.Context) {
-	var req model.GoogleAuthRequest
+// POST /auth/forgot-password: selalu 200 dengan pesan sama, apa pun emailnya (anti enumerasi akun).
+func (h *AuthHandler) ForgotPassword(c *gin.Context) {
+	var req model.ForgotPasswordRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Format Google auth tidak valid"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Mohon isi alamat email"})
 		return
 	}
+	_ = h.authService.RequestPasswordReset(req.Email)
+	c.JSON(http.StatusOK, gin.H{"message": "Jika email terdaftar, tautan untuk mengatur ulang kata sandi sudah dikirim. Periksa kotak masuk dan folder spam."})
+}
 
-	res, err := h.authService.GoogleAuth(c.Request.Context(), req)
-	if err != nil {
+// POST /auth/reset-password: pasang password baru lewat tautan dari email.
+func (h *AuthHandler) ResetPassword(c *gin.Context) {
+	var req model.ResetPasswordRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Tautan atau kata sandi tidak valid"})
+		return
+	}
+	if err := h.authService.ResetPassword(req.Token, req.Password); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-
-	h.startSession(c, res.Token, res.User.Role)
-	c.JSON(http.StatusOK, gin.H{
-		"message": res.Message,
-		"data":    res,
-	})
+	c.JSON(http.StatusOK, gin.H{"message": "Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru."})
 }
 
-// 4. Admin Request OTP Telepon / WhatsApp
-func (h *AuthHandler) AdminRequestOTP(c *gin.Context) {
-	var req model.AdminOTPRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Mohon isi nomor telepon dan PIN keamanan"})
-		return
-	}
-
-	req.ClientIP = c.ClientIP()
-	message, err := h.authService.RequestAdminOTP(req)
-	if err != nil {
-		c.JSON(authErrorStatus(err), gin.H{"error": err.Error()})
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": message,
-	})
-}
-
-// 5. Admin Verify OTP Telepon
-func (h *AuthHandler) AdminVerifyOTP(c *gin.Context) {
-	var req model.AdminVerifyOTPRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Mohon lengkapi kode OTP"})
-		return
-	}
-
-	res, err := h.authService.VerifyAdminOTP(req)
-	if err != nil {
-		c.JSON(authErrorStatus(err), gin.H{"error": err.Error()})
-		return
-	}
-
-	h.startSession(c, res.Token, res.User.Role)
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": res.Message,
-		"data":    res,
-	})
-}
-
-// 6. Profil Admin / Token Verify
-func (h *AuthHandler) GetMe(c *gin.Context) {
-	username, _ := c.Get("username")
-	role, _ := c.Get("role")
-
-	c.JSON(http.StatusOK, gin.H{
-		"data": gin.H{
-			"username": username,
-			"role":     role,
-		},
-	})
-}
-
-// 7. Logout: cabut semua sesi akun (token_version naik) dan hapus cookie.
+// 3. Logout: cabut semua sesi akun (token_version naik) dan hapus cookie.
 func (h *AuthHandler) Logout(c *gin.Context) {
 	if cookie, err := c.Cookie(middleware.SessionCookie); err == nil {
-		if claims, err := h.authService.VerifyToken(cookie); err == nil {
-			if sub, ok := (*claims)["sub"].(float64); ok {
+		if claims, err := middleware.ParseToken(h.cfg, cookie); err == nil {
+			if sub, ok := claims["sub"].(float64); ok {
 				if err := h.authService.Logout(uint(sub)); err != nil {
 					slog.Error("gagal mencabut sesi", "err", err, "user_id", uint(sub))
 				}
@@ -166,23 +115,7 @@ func (h *AuthHandler) Logout(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Anda sudah keluar"})
 }
 
-// 8. Profil akun yang sedang masuk (dipakai frontend untuk memulihkan sesi dari cookie).
-func (h *AuthHandler) Me(c *gin.Context) {
-	id, _ := c.Get("userID")
-	uid, ok := id.(float64) // klaim "sub" dari JWT berupa angka
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Sesi tidak valid"})
-		return
-	}
-	user, err := h.authService.Profile(uint(uid))
-	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Sesi tidak valid"})
-		return
-	}
-	c.JSON(http.StatusOK, gin.H{"data": user})
-}
-
-// 9. Sesi saat ini untuk frontend: 200 dengan data null bila belum masuk (tamu tidak memicu error 401).
+// 4. Sesi saat ini untuk frontend: 200 dengan data null bila belum masuk (tamu tidak memicu error 401).
 func (h *AuthHandler) Session(c *gin.Context) {
 	guest := func() { c.JSON(http.StatusOK, gin.H{"data": nil}) }
 	cookie, err := c.Cookie(middleware.SessionCookie)
@@ -190,12 +123,12 @@ func (h *AuthHandler) Session(c *gin.Context) {
 		guest()
 		return
 	}
-	claims, err := h.authService.VerifyToken(cookie)
-	if err != nil || !h.authService.SessionValid(*claims) {
+	claims, err := middleware.ParseToken(h.cfg, cookie)
+	if err != nil || !h.authService.SessionValid(claims) {
 		guest()
 		return
 	}
-	sub, ok := (*claims)["sub"].(float64)
+	sub, ok := claims["sub"].(float64)
 	if !ok {
 		guest()
 		return

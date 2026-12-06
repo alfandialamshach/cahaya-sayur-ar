@@ -66,7 +66,7 @@ func (h *ProductHandler) CreateProduct(c *gin.Context) {
 	}
 
 	if err := h.productService.CreateProduct(&product); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		serviceError(c, "Gagal menyimpan produk", err)
 		return
 	}
 
@@ -92,7 +92,7 @@ func (h *ProductHandler) UpdateProduct(c *gin.Context) {
 
 	product.ID = uint(id)
 	if err := h.productService.UpdateProduct(&product); err != nil {
-		badRequestOrNotFound(c, err)
+		serviceError(c, "Gagal memperbarui produk", err)
 		return
 	}
 

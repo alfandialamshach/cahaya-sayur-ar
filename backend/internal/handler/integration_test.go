@@ -44,7 +44,7 @@ func newStack(t *testing.T) *stack {
 	partnerH := NewPartnerHandler(service.NewPartnerService(repository.NewPartnerRepository(db)))
 	promoH := NewPromoHandler(promoSvc)
 	cfg := &config.Config{JWTSecret: "0123456789abcdef0123456789abcdef", JWTExpirationHours: 1}
-	authSvc := service.NewAuthService(repository.NewUserRepository(db), cfg, stubWA{}, stubGoogle{})
+	authSvc := service.NewAuthService(repository.NewUserRepository(db), cfg, nil)
 
 	r := gin.New() // tanpa middleware auth: ditangani tes terpisah
 	r.POST("/orders", middleware.OptionalAuth(cfg, authSvc.SessionValid), orderH.CreateOrder)

@@ -60,10 +60,12 @@ dengan pesan jelas bila ada yang kosong atau `JWT_SECRET` < 32 karakter. Variabe
 | Variabel | Fungsi |
 |---|---|
 | `JWT_SECRET` | Kunci tanda tangan JWT (min 32 karakter acak) |
-| `ADMIN_DEFAULT_PASSWORD` | Password akun admin saat seeding pertama |
-| `ADMIN_OTP_PIN`, `ADMIN_ALLOWED_PHONES` | PIN + daftar nomor WA yang boleh login admin (OTP dikirim via WhatsApp) |
-| `GOOGLE_CLIENT_ID` | Client ID untuk verifikasi login Google pembeli (opsional) |
-| `WA_GATEWAY_URL`, `WA_GATEWAY_TOKEN` | Gateway pengirim WhatsApp; kosong = OTP ditolak di production, hanya dicetak ke log bila `APP_ENV=development` |
+| `ADMIN_DEFAULT_PASSWORD` | Password akun admin (min 12 karakter; satu-satunya faktor login admin). Setiap start, password di database disamakan dengan nilai ini dan sesi lama dicabut bila berubah |
+| `ADMIN_TOTP_SECRET` | Kunci base32 untuk kode autentikator admin (opsional tapi dianjurkan; kosong = admin hanya dengan password). Kode dipakai sekali per 30 detik |
+| `DOKU_CLIENT_ID`, `DOKU_SECRET_KEY`, `DOKU_BASE_URL` | Pembayaran online DOKU Checkout; kosong = nonaktif. Default `DOKU_BASE_URL` sandbox, produksi `https://api.doku.com` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Email (STARTTLS, port 587) untuk tautan reset password; kosong = email nonaktif (di `development` tautan dicetak ke log) |
+| `APP_BASE_URL` | Alamat situs untuk tautan di email (default: origin pertama `CORS_ALLOWED_ORIGINS`) |
+| `WA_GATEWAY_URL`, `WA_GATEWAY_TOKEN` | Gateway pengirim WhatsApp untuk laporan harian (opsional) |
 | `APP_ENV` | `production` (default: cookie `Secure`, HSTS) atau `development` (hanya mesin lokal) |
 | `SENTRY_DSN` | Pelaporan error ke Sentry (opsional, kosong = nonaktif) |
 | `CORS_ALLOWED_ORIGINS` | Origin frontend yang diizinkan |
@@ -78,10 +80,9 @@ dengan pesan jelas bila ada yang kosong atau `JWT_SECRET` < 32 karakter. Variabe
 |---|---|---|
 | `GET` | `/health` | Liveness server |
 | `GET` | `/ready` | Readiness: 200 bila database terjangkau |
-| `POST` | `/api/v1/auth/login` | Login pembeli (email/HP + password) |
-| `POST` | `/api/v1/auth/google` | Login pembeli lewat Google (`idToken`) |
-| `POST` | `/api/v1/auth/admin/request-otp` | Minta OTP admin (nomor + PIN; OTP dikirim via WhatsApp) |
-| `POST` | `/api/v1/auth/admin/verify-otp` | Verifikasi OTP admin; JWT dikirim sebagai cookie `HttpOnly` (bukan di body) |
+| `POST` | `/api/v1/auth/forgot-password` | Minta tautan reset ke email pembeli (selalu 200; berlaku 30 menit, sekali pakai) |
+| `POST` | `/api/v1/auth/reset-password` | Pasang password baru dengan `token` dari email; semua sesi akun dicabut |
+| `POST` | `/api/v1/auth/login` | Login pembeli dan admin (email/username/HP + password); percobaan gagal dibatasi per IP + akun |
 | `GET` | `/api/v1/products` | Ambil semua produk (filter: `search`, `category`, `sort`) |
 | `GET` | `/api/v1/products/:slug` | Ambil detail produk by slug atau ID |
 | `POST` | `/api/v1/orders` | Checkout: kirim `productId`/`variantId`/`quantity`/`promoCode`/`shippingZoneId`; server menghitung harga, ongkir, promo, total, dan mengurangi stok |
@@ -99,17 +100,16 @@ Skema database dikelola migrasi berversi di `internal/database/migrate.go` (tabe
 tambah migrasi baru di akhir daftar, jangan ubah yang sudah dirilis).
 | Method | Endpoint | Deskripsi |
 |---|---|---|
-| `GET` | `/api/v1/admin/auth/me` | Cek profil token admin |
 | `POST` | `/api/v1/admin/products` | Tambah produk baru |
 | `PUT` | `/api/v1/admin/products/:id` | Update data produk & stok |
 | `DELETE` | `/api/v1/admin/products/:id` | Hapus produk |
 | `GET` | `/api/v1/admin/orders` | Ambil semua order (filter: `status`, `search`) |
+| `GET` | `/api/v1/admin/orders/stamp` | Cap perubahan pesanan (jumlah + waktu ubah terakhir) untuk polling ringan |
 | `PATCH` | `/api/v1/admin/orders/:id/status` | Ubah status order (`PENDING`, `DIPROSES`, `SELESAI`, `DIBATALKAN`) |
 | `DELETE` | `/api/v1/admin/orders/:id` | Hapus order |
 | `GET` | `/api/v1/admin/orders/hajatan` | Ambil daftar pesanan hajatan |
 | `PATCH` | `/api/v1/admin/orders/hajatan/:id/status` | Update status pesanan hajatan |
 | `DELETE` | `/api/v1/admin/orders/hajatan/:id` | Hapus pesanan hajatan |
-| `GET` | `/api/v1/admin/customers` | Agregasi data pelanggan CRM (total belanja & frekuensi order) |
 | `POST` | `/api/v1/admin/promos` | Buat voucher promo baru |
 | `PUT` | `/api/v1/admin/promos/:id` | Update voucher promo |
 | `PATCH` | `/api/v1/admin/promos/:id/toggle` | Aktifkan/nonaktifkan voucher promo |

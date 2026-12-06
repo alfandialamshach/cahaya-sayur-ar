@@ -13,13 +13,6 @@ import (
 	"cahaya-sayur-backend/internal/repository"
 )
 
-// ErrOrderInvalid membungkus kesalahan input pesanan yang aman ditampilkan ke pembeli.
-type ErrOrderInvalid struct{ Msg string }
-
-func (e *ErrOrderInvalid) Error() string { return e.Msg }
-
-func invalid(format string, a ...any) error { return &ErrOrderInvalid{Msg: fmt.Sprintf(format, a...)} }
-
 type OrderService interface {
 	CreateOrder(req model.CreateOrderRequest) (*model.Order, error)
 	GetAllOrders(status, search string) ([]model.Order, error)
@@ -33,10 +26,11 @@ type OrderService interface {
 	UpdateHajatanOrderStatus(id string, status model.OrderStatus) error
 	DeleteHajatanOrder(id string) error
 
-	GetCustomerStats() ([]repository.CustomerStat, error)
-
 	// GetMyOrders: riwayat pesanan (checkout dan hajatan) milik satu akun.
 	GetMyOrders(userID uint) ([]model.Order, []model.HajatanOrder, error)
+
+	// OrdersStamp: cap perubahan pesanan untuk polling ringan panel admin.
+	OrdersStamp() (repository.OrdersStamp, error)
 }
 
 type orderService struct {
@@ -209,7 +203,7 @@ func (s *orderService) DeleteOrder(id string) error {
 
 func (s *orderService) CreateHajatanOrder(hajatan *model.HajatanOrder) (*model.HajatanOrder, error) {
 	if hajatan.FullName == "" || hajatan.WhatsApp == "" || hajatan.Address == "" || hajatan.RequestDetails == "" {
-		return nil, errors.New("nama, no WhatsApp, alamat, dan rincian pesanan hajatan wajib diisi")
+		return nil, invalid("nama, no WhatsApp, alamat, dan rincian pesanan hajatan wajib diisi")
 	}
 
 	id, err := newOrderID("HAJATAN-")
@@ -259,6 +253,6 @@ func (s *orderService) GetMyOrders(userID uint) ([]model.Order, []model.HajatanO
 	return orders, hajatan, nil
 }
 
-func (s *orderService) GetCustomerStats() ([]repository.CustomerStat, error) {
-	return s.orderRepo.GetCustomerStats()
+func (s *orderService) OrdersStamp() (repository.OrdersStamp, error) {
+	return s.orderRepo.OrdersStamp()
 }

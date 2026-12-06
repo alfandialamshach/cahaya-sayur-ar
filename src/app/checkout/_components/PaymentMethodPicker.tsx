@@ -1,4 +1,4 @@
-import { CreditCard, QrCode, Building2, Banknote } from 'lucide-react';
+import { CreditCard, QrCode, Building2, Banknote, Wallet } from 'lucide-react';
 import type { PaymentMethod } from './options';
 
 const METHODS = [
@@ -7,13 +7,18 @@ const METHODS = [
   { id: 'cod', Icon: Banknote, title: 'COD (Bayar Tempat)', desc: 'Bayar saat sayur sampai' },
 ] as const;
 
+const DOKU_METHOD = { id: 'doku', Icon: Wallet, title: 'Bayar Online (DOKU)', desc: 'QRIS, VA bank, e-wallet, kartu' } as const;
+
 export default function PaymentMethodPicker({
   value,
   onChange,
+  dokuEnabled = false,
 }: {
   value: PaymentMethod;
   onChange: (method: PaymentMethod) => void;
+  dokuEnabled?: boolean;
 }) {
+  const methods = dokuEnabled ? [DOKU_METHOD, ...METHODS] : METHODS;
   return (
     <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
       <h2 className="font-extrabold text-slate-900 text-lg border-b border-slate-100 pb-3 flex items-center gap-2">
@@ -21,8 +26,8 @@ export default function PaymentMethodPicker({
         <span>Metode Pembayaran</span>
       </h2>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {METHODS.map(({ id, Icon, title, desc }) => (
+      <div className={`grid grid-cols-1 gap-3 ${dokuEnabled ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
+        {methods.map(({ id, Icon, title, desc }) => (
           <label
             key={id}
             className={`p-4 rounded-2xl border-2 transition-all cursor-pointer flex flex-col items-center text-center space-y-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-emerald-500 has-[:focus-visible]:ring-offset-2 ${

@@ -23,6 +23,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { formatRupiah } from '@/src/utils/format';
+import { availableStock, defaultVariant } from '@/src/utils/stock';
 
 interface ProductDetailClientProps {
   product: Product;
@@ -33,9 +34,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
   const router = useRouter();
   const [quantity, setQuantity] = useState(1);
   const [imgError, setImgError] = useState(false);
-  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | undefined>(
-    product.variants && product.variants.length > 0 ? product.variants[0] : undefined
-  );
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | undefined>(defaultVariant(product));
 
   const addItem = useCartStore((state) => state.addItem);
   const { toggleFavorite, isFavorite } = useFavoriteStore();
@@ -46,6 +45,8 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
   const currentPrice = selectedVariant ? selectedVariant.price : product.price;
   const currentOriginalPrice = selectedVariant ? selectedVariant.originalPrice : product.originalPrice;
   const currentUnit = selectedVariant ? selectedVariant.name : product.unit;
+  const stock = availableStock(product, selectedVariant);
+  const otherVariantInStock = (product.variants ?? []).some((v) => v.id !== selectedVariant?.id && (v.stock ?? 0) > 0);
 
   const handleAddToCart = () => {
     addItem(product, quantity, selectedVariant);
@@ -172,19 +173,16 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
                     <span className="font-extrabold text-sm">{product.rating}</span>
                   </>
                 )}
-                <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded text-[11px]">
-                  Kualitas Terjamin 100% Segar
-                </span>
               </div>
               <div className="h-4 w-px bg-slate-200" />
-              {product.stock <= 0 ? (
+              {stock <= 0 ? (
                 <div className="flex items-center gap-1 text-rose-600 font-extrabold bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200">
-                  <span>⚠️ Stok Habis / Belum Dipanen</span>
+                  <span>Stok habis / belum dipanen</span>
                 </div>
               ) : (
                 <div className="flex items-center gap-1 text-emerald-700 font-bold">
                   <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-                  <span>Stok Tersedia ({selectedVariant?.stock ?? product.stock} {currentUnit})</span>
+                  <span>Stok Tersedia ({stock} {currentUnit})</span>
                 </div>
               )}
             </div>
@@ -202,7 +200,10 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
                       <button
                         key={v.id}
                         type="button"
-                        onClick={() => setSelectedVariant(v)}
+                        onClick={() => {
+                          setSelectedVariant(v);
+                          setQuantity(1);
+                        }}
                         className={`px-4 py-2.5 rounded-xl text-xs font-extrabold border transition-all flex items-center gap-2 cursor-pointer ${
                           isSelected
                             ? 'bg-emerald-700 text-white border-emerald-600 shadow-md shadow-emerald-600/20 ring-2 ring-emerald-600/30'
@@ -265,19 +266,21 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
 
           {/* Quantity Selector & Action CTAs */}
           <div className="space-y-4 pt-4 border-t border-slate-100">
-            {product.stock <= 0 ? (
+            {stock <= 0 ? (
               <div className="bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 text-center space-y-1">
-                <div className="font-extrabold text-sm">Produk Ini Sedang Habis</div>
-                <div className="text-xs text-rose-600">Silakan hubungi WhatsApp CS atau tunggu panen berikutnya.</div>
+                <div className="font-extrabold text-sm">{otherVariantInStock ? 'Varian Ini Sedang Habis' : 'Produk Ini Sedang Habis'}</div>
+                <div className="text-xs text-rose-600">
+                  {otherVariantInStock ? 'Pilih ukuran lain di atas.' : 'Silakan hubungi WhatsApp CS atau tunggu panen berikutnya.'}
+                </div>
               </div>
             ) : (
               <div className="flex items-center gap-4">
                 <span className="font-bold text-slate-800 text-sm">Jumlah:</span>
                 <QuantitySelector
                   quantity={quantity}
-                  onIncrease={() => setQuantity((q) => Math.min(q + 1, selectedVariant?.stock ?? product.stock))}
+                  onIncrease={() => setQuantity((q) => Math.min(q + 1, stock))}
                   onDecrease={() => setQuantity((q) => Math.max(q - 1, 1))}
-                  max={selectedVariant?.stock ?? product.stock}
+                  max={stock}
                   size="md"
                 />
                 <span className="text-xs text-slate-500 font-medium">
@@ -291,23 +294,23 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
                 variant="outline"
                 size="lg"
                 onClick={handleAddToCart}
-                disabled={product.stock <= 0}
+                disabled={stock <= 0}
                 fullWidth
                 className="font-bold"
               >
                 <ShoppingBag className="w-5 h-5 text-emerald-700" />
-                <span>{product.stock <= 0 ? 'Stok Habis' : '+ Keranjang'}</span>
+                <span>{stock <= 0 ? 'Stok Habis' : '+ Keranjang'}</span>
               </Button>
 
               <Button
                 variant="primary"
                 size="lg"
                 onClick={handleBuyNow}
-                disabled={product.stock <= 0}
+                disabled={stock <= 0}
                 fullWidth
                 className="font-extrabold bg-emerald-700 hover:bg-emerald-800 shadow-lg shadow-emerald-600/30 disabled:bg-slate-300 disabled:shadow-none"
               >
-                <span>{product.stock <= 0 ? 'Stok Habis' : 'Beli Sekarang'}</span>
+                <span>{stock <= 0 ? 'Stok Habis' : 'Beli Sekarang'}</span>
               </Button>
             </div>
 

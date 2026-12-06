@@ -2,6 +2,7 @@ package database
 
 import (
 	"encoding/json"
+	"errors"
 	"log"
 	"os"
 
@@ -17,22 +18,25 @@ func RunSeeder(db *gorm.DB, cfg *config.Config) {
 	seedCategories(db)
 	seedProducts(db)
 	seedPromos(db)
-	seedPartners(db)
 	seedSettings(db)
 	syncSequences(db)
 }
 
+// seedAdmin menjadikan ADMIN_DEFAULT_PASSWORD sumber kebenaran password admin: akun dibuat bila belum ada,
+// dan bila password di env berbeda dari yang tersimpan, hash diganti dan semua sesi lama dicabut.
+// Rotasi password = ubah env lalu restart backend.
 func seedAdmin(db *gorm.DB, cfg *config.Config) {
-	var count int64
-	db.Model(&model.User{}).Count(&count)
-	if count == 0 {
-		hashedPass, err := bcrypt.GenerateFromPassword([]byte(cfg.AdminDefaultPass), bcrypt.DefaultCost)
-		if err != nil {
-			log.Printf("[Seeder] Gagal hash admin password: %v", err)
-			return
-		}
+	hashedPass, err := bcrypt.GenerateFromPassword([]byte(cfg.AdminDefaultPass), bcrypt.DefaultCost)
+	if err != nil {
+		log.Printf("[Seeder] Gagal hash admin password: %v", err)
+		return
+	}
 
-		admin := model.User{
+	var admin model.User
+	err = db.Where("username = ?", cfg.AdminDefaultUser).First(&admin).Error
+	switch {
+	case errors.Is(err, gorm.ErrRecordNotFound):
+		admin = model.User{
 			Username: cfg.AdminDefaultUser,
 			Password: string(hashedPass),
 			FullName: "Admin Cahaya Sayur AR",
@@ -42,6 +46,20 @@ func seedAdmin(db *gorm.DB, cfg *config.Config) {
 			log.Printf("[Seeder] Gagal membuat admin default: %v", err)
 		} else {
 			log.Printf("[Seeder] Admin default berhasil dibuat: username='%s'", cfg.AdminDefaultUser)
+		}
+	case err != nil:
+		log.Printf("[Seeder] Gagal membaca akun admin: %v", err)
+	case admin.Role != "admin":
+		log.Printf("[Seeder] Username '%s' dipakai akun non-admin; admin tidak dibuat", cfg.AdminDefaultUser)
+	case bcrypt.CompareHashAndPassword([]byte(admin.Password), []byte(cfg.AdminDefaultPass)) != nil:
+		err := db.Model(&admin).Updates(map[string]any{
+			"password":      string(hashedPass),
+			"token_version": gorm.Expr("token_version + 1"),
+		}).Error
+		if err != nil {
+			log.Printf("[Seeder] Gagal memperbarui password admin: %v", err)
+		} else {
+			log.Printf("[Seeder] Password admin '%s' diperbarui sesuai env; sesi lama dicabut", cfg.AdminDefaultUser)
 		}
 	}
 }
@@ -164,40 +182,6 @@ func seedPromos(db *gorm.DB) {
 			db.Create(&p)
 		}
 		log.Println("[Seeder] Voucher promo awal berhasil di-seed!")
-	}
-}
-
-func seedPartners(db *gorm.DB) {
-	var count int64
-	db.Model(&model.Partner{}).Count(&count)
-	if count == 0 {
-		partners := []model.Partner{
-			{
-				Name:        "Warung Makan Bu Yanti",
-				Category:    "Warung & Resto",
-				Description: "Pelanggan rutin sayuran harian Wangon",
-			},
-			{
-				Name:        "Katering Berkah Kalipetung",
-				Category:    "Catering & Hajatan",
-				Description: "Pasokan borongan acara hajatan",
-			},
-			{
-				Name:        "Kelompok Tani Kalipetung",
-				Category:    "Pemasok / Supplier",
-				Description: "Mitra pemasok sayur hijau segar",
-			},
-			{
-				Name:        "Resto Sambal Desa Wangon",
-				Category:    "Warung & Resto",
-				Description: "Pasokan bumbu & cabai harian",
-			},
-		}
-
-		for _, p := range partners {
-			db.Create(&p)
-		}
-		log.Println("[Seeder] Mitra bisnis awal berhasil di-seed!")
 	}
 }
 

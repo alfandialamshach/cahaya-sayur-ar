@@ -16,7 +16,6 @@ import {
   Menu, 
   X, 
   PhoneCall, 
-  Sparkles,
   AlertTriangle,
   LogOut,
   ChevronDown,
@@ -89,14 +88,13 @@ export default function Navbar() {
       {/* Store Closed Banner (Hanya muncul jika toko ditutup) */}
       {storeIsClosed && (
         <div className="bg-amber-500 text-slate-950 text-xs py-2 px-4 text-center font-bold flex items-center justify-center gap-2 border-b border-amber-600 shadow-inner">
-          <AlertTriangle className="w-4 h-4 shrink-0 animate-bounce" />
+          <AlertTriangle className="w-4 h-4 shrink-0" />
           <span><strong>PENGUMUMAN TOKO LIBUR:</strong> {closedNotice || 'Toko sedang libur sementara.'}</span>
         </div>
       )}
 
       {/* Top Banner Promo & Layanan */}
       <div className="bg-emerald-800 text-emerald-50 text-xs py-1.5 px-4 text-center font-medium flex items-center justify-center gap-2">
-        <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-pulse shrink-0" />
         <span className="sm:hidden">Gratis Ongkir min. belanja Rp 50.000!</span>
         <span className="hidden sm:inline">Gratis Ongkir (Subsidi s/d Rp 10.000) Pembelian di Atas Rp 50.000! | Pesanan Borongan Hajatan Siap Antar!</span>
         <Link href="/pesanan-hajatan" className="underline hover:text-amber-200 font-semibold ml-1 hidden sm:inline">
@@ -123,7 +121,7 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Nav Links */}
-          <nav aria-label="Navigasi utama" className="hidden md:flex items-center gap-1 lg:gap-2">
+          <nav aria-label="Navigasi utama" className="hidden lg:flex items-center gap-1 lg:gap-2">
             {navLinks.map((link) => {
               const isActive = pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href));
               return (
@@ -276,7 +274,7 @@ export default function Navbar() {
             {/* Mobile Menu Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl md:hidden text-slate-700 hover:bg-slate-100 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+              className="p-2 rounded-xl lg:hidden text-slate-700 hover:bg-slate-100 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
               aria-label="Menu navigasi"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -312,7 +310,7 @@ export default function Navbar() {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-slate-100 bg-white px-4 pt-3 pb-6 space-y-2 shadow-lg max-h-[calc(100dvh-7rem)] overflow-y-auto">
+        <div className="lg:hidden border-t border-slate-100 bg-white px-4 pt-3 pb-6 space-y-2 shadow-lg max-h-[calc(100dvh-7rem)] overflow-y-auto">
           {/* Status Pelanggan di Menu Mobile */}
           <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100 mb-2">
             {isCustomerLoggedIn && customer ? (

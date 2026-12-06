@@ -1,7 +1,6 @@
 package service
 
 import (
-	"errors"
 	"fmt"
 	"net/url"
 	"regexp"
@@ -32,16 +31,16 @@ func NewProductService(repo repository.ProductRepository, categories repository.
 // validate memeriksa field yang tidak boleh dipercaya dari klien dan mengisi nama kategori dari DB.
 func (s *productService) validate(p *model.Product) error {
 	if strings.TrimSpace(p.Name) == "" {
-		return errors.New("nama produk wajib diisi")
+		return invalid("nama produk wajib diisi")
 	}
 	if p.Price <= 0 {
-		return errors.New("harga produk harus lebih besar dari Rp 0")
+		return invalid("harga produk harus lebih besar dari Rp 0")
 	}
 	if p.Stock < 0 {
-		return errors.New("stok produk tidak boleh negatif")
+		return invalid("stok produk tidak boleh negatif")
 	}
 	if !validImageURL(p.Image) {
-		return errors.New("URL gambar harus diawali http:// atau https:// (atau path / di situs ini)")
+		return invalid("URL gambar harus diawali http:// atau https:// (atau path / di situs ini)")
 	}
 	cats, err := s.categories.FindAll()
 	if err != nil {
@@ -53,7 +52,7 @@ func (s *productService) validate(p *model.Product) error {
 			return nil
 		}
 	}
-	return errors.New("kategori tidak dikenal")
+	return invalid("kategori tidak dikenal")
 }
 
 // validImageURL: kosong boleh; selain itu hanya http(s) atau path lokal (menolak javascript:, data:, dst).

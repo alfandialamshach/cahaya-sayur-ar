@@ -136,15 +136,15 @@ export default function PromosTab({ products }: { products: Product[] }) {
                 <div className="pt-1">
                   {promo.applicableScope === 'product' ? (
                     <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-teal-950 text-teal-300 border border-teal-700 px-2.5 py-0.5 rounded-full">
-                      🎯 Khusus Produk: {promo.applicableProductName || 'Spesifik'}
+                      Khusus produk: {promo.applicableProductName || 'Spesifik'}
                     </span>
                   ) : promo.applicableScope === 'category' ? (
                     <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-indigo-950 text-indigo-300 border border-indigo-700 px-2.5 py-0.5 rounded-full">
-                      🏷️ Khusus Kategori: {promo.applicableCategory}
+                      Khusus kategori: {promo.applicableCategory}
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-slate-700 text-slate-300 border border-slate-600 px-2.5 py-0.5 rounded-full">
-                      🌐 Berlaku Semua Produk
+                      Berlaku semua produk
                     </span>
                   )}
                 </div>
@@ -239,9 +239,9 @@ export default function PromosTab({ products }: { products: Product[] }) {
               onChange={(e) => setPromoScopeInput(e.target.value as 'all' | 'category' | 'product')}
               className="w-full bg-slate-900 border border-slate-700 text-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
             >
-              <option value="all">🌐 Berlaku Semua Produk (Umum)</option>
-              <option value="product">🎯 Khusus Produk / Barang Tertentu</option>
-              <option value="category">🏷️ Khusus Kategori Produk</option>
+              <option value="all">Berlaku semua produk (umum)</option>
+              <option value="product">Khusus produk / barang tertentu</option>
+              <option value="category">Khusus kategori produk</option>
             </select>
           </div>
 
@@ -256,7 +256,7 @@ export default function PromosTab({ products }: { products: Product[] }) {
               >
                 {products.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name} ({p.categoryName}) - Rp {p.price.toLocaleString('id-ID')}
+                    {p.name} ({p.categoryName}) - {formatRupiah(p.price)}
                   </option>
                 ))}
               </select>
