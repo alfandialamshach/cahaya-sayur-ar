@@ -44,7 +44,11 @@ func main() {
 	// 4. Inisialisasi Services
 	waService := service.NewWAService(cfg.WAGatewayURL, cfg.WAGatewayToken)
 	authService := service.NewAuthService(userRepo, cfg, service.NewSMTPMailer(cfg))
-	productService := service.NewProductService(productRepo, categoryRepo)
+	var stockAlertService *service.StockAlertService
+	if cfg.WAGatewayURL != "" { // tanpa gateway tidak ada yang bisa dikabari, jadi fitur dimatikan
+		stockAlertService = service.NewStockAlertService(repository.NewStockAlertRepository(db), productRepo, waService, cfg.AppBaseURL)
+	}
+	productService := service.NewProductService(productRepo, categoryRepo, stockAlertService)
 	promoService := service.NewPromoService(promoRepo)
 	var statusNotifier *service.StatusNotifier
 	if cfg.WAGatewayURL != "" { // tanpa gateway, pembeli tidak dikabari (tidak ada pengiriman simulasi)
@@ -129,6 +133,9 @@ func main() {
 		// === PRODUK (PUBLIC) ===
 		apiV1.GET("/products", productHandler.GetAllProducts)
 		apiV1.GET("/products/:slug", productHandler.GetProductBySlugOrID)
+		stockAlertHandler := handler.NewStockAlertHandler(stockAlertService)
+		apiV1.GET("/stock-alerts", stockAlertHandler.Enabled)
+		apiV1.POST("/products/:slug/stock-alert", middleware.RateLimit(10, 10*time.Minute), stockAlertHandler.Subscribe) // per IP, cegah spam nomor
 
 		// === KATEGORI (PUBLIC) ===
 		apiV1.GET("/categories", categoryHandler.GetAllCategories)

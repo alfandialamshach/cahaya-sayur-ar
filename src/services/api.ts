@@ -143,6 +143,27 @@ export async function fetchDokuEnabled(): Promise<boolean> {
   }
 }
 
+/** Fitur "kabari saya saat stok ada" aktif hanya bila backend punya gateway WhatsApp. */
+export async function fetchStockAlertsEnabled(): Promise<boolean> {
+  try {
+    const res = await apiFetch(`${API_BASE_URL}/stock-alerts`, { cache: 'no-store' });
+    return res.ok && Boolean((await res.json()).data?.enabled);
+  } catch {
+    return false;
+  }
+}
+
+export async function subscribeStockAlert(productId: number, whatsapp: string): Promise<string> {
+  const res = await apiFetch(`${API_BASE_URL}/products/${productId}/stock-alert`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ whatsapp }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || 'Gagal menyimpan permintaan');
+  return body.message || 'Kami akan mengabari Anda.';
+}
+
 /** Buat/ambil halaman bayar DOKU untuk pesanan; butuh nomor WA pemesan. */
 export async function startDokuPayment(orderId: string, whatsapp: string): Promise<string> {
   const res = await apiFetch(`${API_BASE_URL}/orders/${encodeURIComponent(orderId)}/pay`, {

@@ -40,7 +40,7 @@ func newStack(t *testing.T) *stack {
 	promoRepo := repository.NewPromoRepository(db)
 	promoSvc := service.NewPromoService(promoRepo)
 	orderH := NewOrderHandler(service.NewOrderService(repository.NewOrderRepository(db), productRepo, promoSvc, nil))
-	productH := NewProductHandler(service.NewProductService(productRepo, repository.NewCategoryRepository(db)))
+	productH := NewProductHandler(service.NewProductService(productRepo, repository.NewCategoryRepository(db), nil))
 	partnerH := NewPartnerHandler(service.NewPartnerService(repository.NewPartnerRepository(db)))
 	promoH := NewPromoHandler(promoSvc)
 	cfg := &config.Config{JWTSecret: "0123456789abcdef0123456789abcdef", JWTExpirationHours: 1}

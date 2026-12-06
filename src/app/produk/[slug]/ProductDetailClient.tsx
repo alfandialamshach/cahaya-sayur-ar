@@ -14,6 +14,7 @@ import Button from '@/src/components/Button';
 import { ShoppingBag, Heart, Star, ShieldCheck, Truck, ArrowLeft, MapPin, CheckCircle2, Sparkles } from 'lucide-react';
 import { formatRupiah } from '@/src/utils/format';
 import { availableStock, defaultVariant } from '@/src/utils/stock';
+import StockAlertForm from './StockAlertForm';
 
 interface ProductDetailClientProps {
   product: Product;
@@ -249,6 +250,11 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
                     ? 'Pilih ukuran lain di atas.'
                     : 'Silakan hubungi WhatsApp CS atau tunggu panen berikutnya.'}
                 </div>
+                {!otherVariantInStock && (
+                  <div className="pt-3">
+                    <StockAlertForm productId={product.id} />
+                  </div>
+                )}
               </div>
             ) : (
               <div className="flex items-center gap-4">

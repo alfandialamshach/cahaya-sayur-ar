@@ -131,6 +131,27 @@ var migrations = []migration{
 			}
 			return nil
 		},
+	}, {
+		// Permintaan "kabari saya saat stok ada". Indeks unik parsial: satu permintaan aktif per nomor per produk
+		// (ON CONFLICT DO NOTHING di repository); baris yang sudah dikabari tidak menghalangi permintaan baru.
+		ID: "0009_stock_alerts",
+		Up: func(tx *gorm.DB) error {
+			for _, stmt := range []string{
+				`CREATE TABLE IF NOT EXISTS stock_alerts (
+					id bigserial PRIMARY KEY,
+					product_id bigint NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+					whats_app varchar(20) NOT NULL,
+					created_at timestamptz NOT NULL,
+					notified_at timestamptz
+				)`,
+				"CREATE UNIQUE INDEX IF NOT EXISTS idx_stock_alerts_pending ON stock_alerts (product_id, whats_app) WHERE notified_at IS NULL",
+			} {
+				if err := tx.Exec(stmt).Error; err != nil {
+					return err
+				}
+			}
+			return nil
+		},
 	},
 }
 

@@ -65,7 +65,7 @@ dengan pesan jelas bila ada yang kosong atau `JWT_SECRET` < 32 karakter. Variabe
 | `DOKU_CLIENT_ID`, `DOKU_SECRET_KEY`, `DOKU_BASE_URL` | Pembayaran online DOKU Checkout; kosong = nonaktif. Default `DOKU_BASE_URL` sandbox, produksi `https://api.doku.com` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Email (STARTTLS, port 587) untuk tautan reset password; kosong = email nonaktif (di `development` tautan dicetak ke log) |
 | `APP_BASE_URL` | Alamat situs untuk tautan di email (default: origin pertama `CORS_ALLOWED_ORIGINS`) |
-| `WA_GATEWAY_URL`, `WA_GATEWAY_TOKEN` | Gateway pengirim WhatsApp untuk laporan harian dan kabar status pesanan ke pembeli (opsional; kosong = tidak ada pesan otomatis) |
+| `WA_GATEWAY_URL`, `WA_GATEWAY_TOKEN` | Gateway pengirim WhatsApp untuk laporan harian, kabar status pesanan ke pembeli, dan kabar stok tersedia lagi (opsional; kosong = tidak ada pesan otomatis dan tombol "kabari saya" disembunyikan) |
 | `APP_ENV` | `production` (default: cookie `Secure`, HSTS) atau `development` (hanya mesin lokal) |
 | `SENTRY_DSN` | Pelaporan error ke Sentry (opsional, kosong = nonaktif) |
 | `CORS_ALLOWED_ORIGINS` | Origin frontend yang diizinkan |

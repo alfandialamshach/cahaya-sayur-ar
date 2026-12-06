@@ -22,10 +22,11 @@ type ProductService interface {
 type productService struct {
 	repo       repository.ProductRepository
 	categories repository.CategoryRepository
+	alerts     *StockAlertService // nil = tanpa kabar stok kembali
 }
 
-func NewProductService(repo repository.ProductRepository, categories repository.CategoryRepository) ProductService {
-	return &productService{repo: repo, categories: categories}
+func NewProductService(repo repository.ProductRepository, categories repository.CategoryRepository, alerts *StockAlertService) ProductService {
+	return &productService{repo: repo, categories: categories, alerts: alerts}
 }
 
 // validate memeriksa field yang tidak boleh dipercaya dari klien dan mengisi nama kategori dari DB.
@@ -110,7 +111,11 @@ func (s *productService) UpdateProduct(product *model.Product) error {
 		product.Slug = existing.Slug
 	}
 
-	return s.repo.Update(product)
+	if err := s.repo.Update(product); err != nil {
+		return err
+	}
+	s.alerts.ProductSaved(existing, product)
+	return nil
 }
 
 func (s *productService) DeleteProduct(id uint) error {
