@@ -35,7 +35,7 @@ export function buildPrepList(orders: OrderRecord[]): PrepList {
     orderCount++;
     const slot = o.checkoutData.deliveryTime || NO_SLOT;
     slots.add(slot);
-    for (const it of o.checkoutData.items) {
+    for (const it of o.checkoutData.items ?? []) {
       // Varian (mis. 250 gram vs 1 kg) dihitung terpisah; nota lama tanpa productId memakai nama + satuan.
       const key = it.productId ? `${it.productId}:${it.variantId ?? ''}` : `${it.name}|${it.unit}`;
       const row = rows.get(key) ?? { name: it.name, unit: it.unit, total: 0, bySlot: {} };
