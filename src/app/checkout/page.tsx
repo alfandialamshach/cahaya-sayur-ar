@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, AlertTriangle } from 'lucide-react';
@@ -12,12 +12,13 @@ import InvoiceModal from '@/src/components/InvoiceModal';
 import { useCustomerAuthStore } from '@/src/store/customerAuthStore';
 import { useStoreSettings } from '@/src/store/settingsStore';
 import { useUserProfileStore } from '@/src/store/userProfileStore';
-import { calculateShipping } from '@/src/utils/shipping';
+import { calculateShipping, SHIPPING_ZONES } from '@/src/utils/shipping';
 import {
   fetchProductsFromBackend,
   submitCheckoutOrderToBackend,
   validatePromoCodeWithBackend,
   fetchDokuEnabled,
+  fetchMyOrders,
   startDokuPayment,
 } from '@/src/services/api';
 import type { InvoiceData } from '@/src/types/invoice';
@@ -123,6 +124,41 @@ function CheckoutContent() {
     }
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [isHydrated, profile, customer, hasAutoFilled]);
+
+  // Pembeli login yang belum punya alamat di sesi ini: isi dari pesanan checkout terakhirnya (hanya bila belum diketik).
+  const zoneParam = searchParams.get('zone');
+  const addressRef = useRef(form.address);
+  useEffect(() => {
+    addressRef.current = form.address;
+  }, [form.address]);
+  useEffect(() => {
+    if (!isHydrated || !customer || profile?.address) return;
+    let cancelled = false;
+    fetchMyOrders()
+      .then((orders) => {
+        const last = orders
+          .filter((o) => o.type === 'checkout' && o.checkoutData?.address)
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]?.checkoutData;
+        if (cancelled || !last || addressRef.current) return;
+        const zone = SHIPPING_ZONES.find((z) => z.name === last.shippingZoneName);
+        setForm((prev) =>
+          prev.address
+            ? prev
+            : {
+                ...prev,
+                address: last.address,
+                subDistrict: prev.subDistrict || last.subDistrict,
+                city: last.city || prev.city,
+                zoneId: !zoneParam && zone ? zone.id : prev.zoneId,
+              },
+        );
+        showToast('Alamat diisi dari pesanan terakhir Anda. Periksa sebelum memesan.', 'info');
+      })
+      .catch(() => {}); // gagal memuat riwayat: formulir tetap bisa diisi manual
+    return () => {
+      cancelled = true;
+    };
+  }, [isHydrated, customer, profile?.address, zoneParam, showToast]);
 
   if (!isHydrated) {
     return (

@@ -4,6 +4,7 @@ import type { InvoiceData } from '@/src/types/invoice';
 import type { Product } from '@/src/types/product';
 
 const submit = vi.fn();
+const myOrders = vi.fn();
 
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }));
 vi.mock('@/src/services/api', () => ({
@@ -11,12 +12,15 @@ vi.mock('@/src/services/api', () => ({
   validatePromoCodeWithBackend: vi.fn(),
   fetchDokuEnabled: vi.fn().mockResolvedValue(false),
   startDokuPayment: vi.fn(),
+  fetchMyOrders: (...args: unknown[]) => myOrders(...args),
   submitCheckoutOrderToBackend: (...args: unknown[]) => submit(...args),
 }));
 
 import CheckoutPage from './page';
 import { useCartStore } from '@/src/store/cartStore';
 import { useUserProfileStore } from '@/src/store/userProfileStore';
+import { useCustomerAuthStore } from '@/src/store/customerAuthStore';
+import type { OrderRecord } from '@/src/types/order';
 
 const invoice: InvoiceData = {
   orderId: 'CS-AR-TEST123',
@@ -43,6 +47,8 @@ const fill = (placeholder: RegExp, value: string) =>
 describe('CheckoutPage', () => {
   beforeEach(() => {
     submit.mockReset();
+    myOrders.mockReset().mockResolvedValue([]);
+    useCustomerAuthStore.setState({ customer: null, isAuthenticated: false });
     useCartStore.getState().clearCart();
     useUserProfileStore.getState().clearProfile();
   });
@@ -142,5 +148,41 @@ describe('CheckoutPage', () => {
     );
     expect(screen.queryByText('Pesanan Berhasil Dibuat!')).toBeNull();
     expect(useCartStore.getState().items).toHaveLength(1);
+  });
+
+  it('pembeli login: alamat dan zona diisi dari pesanan checkout terakhir', async () => {
+    useCartStore
+      .getState()
+      .addItem({ id: 1, name: 'Bayam', price: 5000, category: 'sayuran', stock: 10 } as Product, 1);
+    useCustomerAuthStore.setState({
+      customer: { id: 7, username: 'siti', fullName: 'Siti', phone: '0812', role: 'customer' } as never,
+      isAuthenticated: true,
+    });
+    const rec = (createdAt: string, address: string, zone: string) =>
+      ({
+        id: address,
+        type: 'checkout',
+        status: 'SELESAI',
+        createdAt,
+        checkoutData: { ...invoice, address, subDistrict: 'Jatilawang', shippingZoneName: zone },
+      }) as OrderRecord;
+    myOrders.mockResolvedValue([
+      rec('2026-01-01T00:00:00Z', 'Jl. Lama', 'Wangon Kota & Sekitarnya (0 - 5 km)'),
+      rec('2026-02-01T00:00:00Z', 'Jl. Terbaru 9', 'Jatilawang / Purwojati (5 - 10 km)'),
+    ]);
+    render(<CheckoutPage />);
+    await waitFor(() =>
+      expect((screen.getByPlaceholderText(/Kalipetung/) as HTMLTextAreaElement).value).toBe('Jl. Terbaru 9'),
+    );
+    expect((screen.getByPlaceholderText(/Contoh: Wangon/) as HTMLInputElement).value).toBe('Jatilawang');
+    expect((document.getElementById('field-zoneId') as HTMLSelectElement).value).toBe('jatilawang-purwojati');
+  });
+
+  it('tamu: riwayat pesanan tidak diminta', () => {
+    useCartStore
+      .getState()
+      .addItem({ id: 1, name: 'Bayam', price: 5000, category: 'sayuran', stock: 10 } as Product, 1);
+    render(<CheckoutPage />);
+    expect(myOrders).not.toHaveBeenCalled();
   });
 });
