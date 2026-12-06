@@ -201,27 +201,42 @@ Aplikasi akan diperbarui secara otomatis tanpa kehilangan data pesanan atau data
 ## 8. Backup Database PostgreSQL
 
 Skrip `scripts/backup-db.sh` membuat dump terkompresi, memeriksa isinya (gagal bila rusak atau tanpa tabel
-pesanan), membuang backup lebih tua dari 14 hari, dan menyalin ke luar VPS bila `BACKUP_REMOTE` diisi.
+pesanan), mengenkripsinya dengan [age](https://age-encryption.org), membuang backup lokal lebih tua dari 14 hari,
+dan menyalin ke luar VPS bila `BACKUP_REMOTE` diisi.
+
+Enkripsi memakai sepasang kunci: **public key** di VPS (hanya bisa mengunci), **private key** disimpan di luar VPS
+(hanya ini yang bisa membuka). Jadi bila VPS atau Google Drive bocor, isi backup tetap tidak terbaca.
+Skrip menolak mengirim ke remote tanpa enkripsi.
+
+Retensi di remote: `daily/` 14 hari (semua backup), `weekly/` 8 minggu (backup hari Minggu),
+`monthly/` 12 bulan (backup tanggal 1). Ubah lewat `BACKUP_REMOTE_KEEP_DAILY|WEEKLY|MONTHLY` (mis. `30d`).
 
 ```bash
-# 1) Pasang jadwal harian jam 02:00
+# 1) Buat kunci di LAPTOP (bukan di VPS). Simpan cahaya-backup.key di 2 tempat aman (password manager + flashdisk).
+#    Kunci hilang = semua backup tidak bisa dibuka.
+age-keygen -o cahaya-backup.key        # mencetak "Public key: age1..."
+
+# 2) Di VPS: pasang age dan rclone, lalu `rclone config` untuk membuat remote (Google Drive, S3, dll.)
+sudo apt install -y age rclone
+
+# 3) Pasang jadwal harian jam 02:00 (ganti age1... dengan public key dari langkah 1)
 crontab -e
-0 2 * * * BACKUP_REMOTE=gdrive:cahaya-backup /opt/cahaya-sayur/scripts/backup-db.sh >> /var/log/cahaya-backup.log 2>&1
+0 2 * * * BACKUP_AGE_RECIPIENT=age1... BACKUP_REMOTE=gdrive:cahaya-backup /opt/cahaya-sayur/scripts/backup-db.sh >> /var/log/cahaya-backup.log 2>&1
 
-# 2) Salinan di luar VPS: pasang rclone (https://rclone.org), lalu `rclone config` untuk membuat remote
-#    (Google Drive, S3, dll.). Tanpa BACKUP_REMOTE, backup hanya ada di VPS yang sama dan ikut hilang bila disk rusak.
-
-# 3) Jalankan sekali sekarang dan lihat hasilnya
-/opt/cahaya-sayur/scripts/backup-db.sh && ls -lh ~/backup
+# 4) Jalankan sekali sekarang dengan variabel yang sama dan lihat hasilnya
+BACKUP_AGE_RECIPIENT=age1... BACKUP_REMOTE=gdrive:cahaya-backup /opt/cahaya-sayur/scripts/backup-db.sh && ls -lh ~/backup
 ```
+
+Membuka backup butuh private key. Salin `cahaya-backup.key` ke VPS hanya saat restore, lalu hapus lagi
+(`shred -u cahaya-backup.key`). Backup dari remote diambil dengan `rclone copy gdrive:cahaya-backup/daily/<berkas> ~/backup/`.
 
 **Uji restore** (lakukan sekali setelah memasang, dan tiap beberapa bulan). Ini memakai database sementara,
 jadi data asli tidak tersentuh:
 
 ```bash
-F=$(ls -t ~/backup/cahaya_*.sql.gz | head -1)
+F=$(ls -t ~/backup/cahaya_*.sql.gz.age | head -1)
 docker exec cahaya_sayur_postgres psql -U "$DB_USER" -d postgres -c "CREATE DATABASE restore_test"
-gunzip -c "$F" | docker exec -i cahaya_sayur_postgres psql -U "$DB_USER" -d restore_test -v ON_ERROR_STOP=1 -q
+age -d -i cahaya-backup.key "$F" | gunzip | docker exec -i cahaya_sayur_postgres psql -U "$DB_USER" -d restore_test -v ON_ERROR_STOP=1 -q
 docker exec cahaya_sayur_postgres psql -U "$DB_USER" -d restore_test -c "select count(*) from orders"
 docker exec cahaya_sayur_postgres psql -U "$DB_USER" -d postgres -c "DROP DATABASE restore_test"
 ```
@@ -229,8 +244,10 @@ docker exec cahaya_sayur_postgres psql -U "$DB_USER" -d postgres -c "DROP DATABA
 **Restore sungguhan** (menimpa data saat ini; hentikan backend dulu: `docker compose -f docker-compose.prod.yml stop backend`):
 
 ```bash
-gunzip -c ~/backup/cahaya_YYYY-MM-DD_HHMM.sql.gz | docker exec -i cahaya_sayur_postgres psql -U "$DB_USER" -d "$DB_NAME"
+age -d -i cahaya-backup.key ~/backup/cahaya_YYYY-MM-DD_HHMM.sql.gz.age | gunzip | docker exec -i cahaya_sayur_postgres psql -U "$DB_USER" -d "$DB_NAME"
 ```
+
+Backup lama tanpa enkripsi (`.sql.gz`) dipulihkan seperti dulu: `gunzip -c <berkas> | docker exec -i ...`.
 
 ---
 
