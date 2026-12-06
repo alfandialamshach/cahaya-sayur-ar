@@ -110,15 +110,30 @@ func (s *promoService) ValidatePromo(req model.PromoValidateRequest) (*model.Pro
 	}, nil
 }
 
+// validateDiscount menolak tipe diskon di luar "percentage"/"fixed": tipe lain jatuh ke cabang potongan tetap
+// saat dihitung, sehingga "PERCENTAGE" 10 diam-diam menjadi potongan Rp 10.
+func validateDiscount(promo *model.PromoCode) error {
+	switch promo.DiscountType {
+	case "percentage":
+		if promo.DiscountValue <= 0 || promo.DiscountValue > 100 {
+			return invalid("diskon persentase harus antara 1%% sampai 100%%")
+		}
+	case "fixed":
+		if promo.DiscountValue <= 0 {
+			return invalid("nilai potongan tetap harus lebih besar dari Rp 0")
+		}
+	default:
+		return invalid("tipe diskon harus percentage atau fixed")
+	}
+	return nil
+}
+
 func (s *promoService) CreatePromo(promo *model.PromoCode) error {
 	if promo.Code == "" {
 		return invalid("kode voucher tidak boleh kosong")
 	}
-	if promo.DiscountType == "percentage" && (promo.DiscountValue <= 0 || promo.DiscountValue > 100) {
-		return invalid("diskon persentase harus antara 1%% sampai 100%%")
-	}
-	if promo.DiscountType == "fixed" && promo.DiscountValue <= 0 {
-		return invalid("nilai potongan tetap harus lebih besar dari Rp 0")
+	if err := validateDiscount(promo); err != nil {
+		return err
 	}
 
 	promo.Code = strings.ToUpper(strings.TrimSpace(promo.Code))
@@ -136,11 +151,8 @@ func (s *promoService) CreatePromo(promo *model.PromoCode) error {
 }
 
 func (s *promoService) UpdatePromo(promo *model.PromoCode) error {
-	if promo.DiscountType == "percentage" && (promo.DiscountValue <= 0 || promo.DiscountValue > 100) {
-		return invalid("diskon persentase harus antara 1%% sampai 100%%")
-	}
-	if promo.DiscountType == "fixed" && promo.DiscountValue <= 0 {
-		return invalid("nilai potongan tetap harus lebih besar dari Rp 0")
+	if err := validateDiscount(promo); err != nil {
+		return err
 	}
 
 	promo.Code = strings.ToUpper(strings.TrimSpace(promo.Code))

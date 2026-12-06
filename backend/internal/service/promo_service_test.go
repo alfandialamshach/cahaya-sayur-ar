@@ -1,6 +1,7 @@
 package service
 
 import (
+	"errors"
 	"testing"
 
 	"cahaya-sayur-backend/internal/model"
@@ -39,6 +40,25 @@ func TestValidatePromo(t *testing.T) {
 		}
 		if res.IsValid != c.wantOK || res.DiscountAmount != c.want {
 			t.Errorf("%s: got valid=%v diskon=%v, want valid=%v diskon=%v", c.name, res.IsValid, res.DiscountAmount, c.wantOK, c.want)
+		}
+	}
+}
+
+func TestCreateAndUpdatePromoRejectUnknownDiscountType(t *testing.T) {
+	svc := NewPromoService(&fakePromoRepo{promos: map[string]*model.PromoCode{}})
+	for _, typ := range []string{"PERCENTAGE", "", "persen"} {
+		p := &model.PromoCode{Code: "X", DiscountType: typ, DiscountValue: 10}
+		var e *ErrInvalid
+		if err := svc.CreatePromo(p); !errors.As(err, &e) {
+			t.Errorf("CreatePromo(%q): want ErrInvalid, got %v", typ, err)
+		}
+		if err := svc.UpdatePromo(p); !errors.As(err, &e) {
+			t.Errorf("UpdatePromo(%q): want ErrInvalid, got %v", typ, err)
+		}
+	}
+	for _, typ := range []string{"percentage", "fixed"} {
+		if err := validateDiscount(&model.PromoCode{DiscountType: typ, DiscountValue: 10}); err != nil {
+			t.Errorf("%s valid ditolak: %v", typ, err)
 		}
 	}
 }
