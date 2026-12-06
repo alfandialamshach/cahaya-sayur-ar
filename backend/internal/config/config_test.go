@@ -9,6 +9,7 @@ func setValidEnv(t *testing.T) {
 		"JWT_SECRET":             "0123456789abcdef0123456789abcdef",
 		"CORS_ALLOWED_ORIGINS":   "http://localhost:3000",
 		"ADMIN_DEFAULT_PASSWORD": "password-admin-kuat-123",
+		"ADMIN_TOTP_SECRET":      "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
 	} {
 		t.Setenv(k, v)
 	}
@@ -30,7 +31,7 @@ func TestFromEnvRejectsMissingAndWeak(t *testing.T) {
 	setValidEnv(t)
 	t.Setenv("ADMIN_DEFAULT_PASSWORD", "pendek")
 	if _, err := fromEnv(); err == nil {
-		t.Error("ADMIN_DEFAULT_PASSWORD pendek harus ditolak (satu-satunya faktor login admin)")
+		t.Error("ADMIN_DEFAULT_PASSWORD pendek harus ditolak")
 	}
 }
 
@@ -65,9 +66,15 @@ func TestSMTPAndAppBaseURL(t *testing.T) {
 
 func TestAdminTOTPSecretValidation(t *testing.T) {
 	setValidEnv(t)
-	if cfg, err := fromEnv(); err != nil || cfg.AdminTOTPSecret != "" {
-		t.Fatalf("TOTP boleh kosong (opsional): %v", err)
+	t.Setenv("ADMIN_TOTP_SECRET", "")
+	if _, err := fromEnv(); err == nil {
+		t.Error("TOTP kosong harus ditolak di production (default APP_ENV)")
 	}
+	t.Setenv("APP_ENV", "development")
+	if cfg, err := fromEnv(); err != nil || cfg.AdminTOTPSecret != "" {
+		t.Fatalf("TOTP boleh kosong di development: %v", err)
+	}
+	t.Setenv("APP_ENV", "")
 	t.Setenv("ADMIN_TOTP_SECRET", "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")
 	if _, err := fromEnv(); err != nil {
 		t.Errorf("kunci base32 sah harus diterima: %v", err)

@@ -110,7 +110,7 @@ cahaya-sayur-ar/
 4. **Pesanan Borongan Hajatan:** Form khusus pemesanan sayur partai besar untuk pernikahan/acara syukuran dengan kalkulator otomatis & cetak invoice.
 5. **Autentikasi & RBAC (Role-Based Access Control):**
    - **Akun Pembeli (Customer):** Login & Register dengan email / nomor HP + password. Riwayat pesanan privat di `/pesanan-saya`.
-   - **Akun Admin:** Portal internal khusus, login dengan username + password kuat (min 12 karakter) dan, bila `ADMIN_TOTP_SECRET` diisi, kode autentikator 6 digit; percobaan gagal dibatasi per IP + akun.
+   - **Akun Admin:** Portal internal khusus, login dengan username + password kuat (min 12 karakter) dan kode autentikator 6 digit (`ADMIN_TOTP_SECRET`, wajib di production); percobaan gagal dibatasi per IP + akun.
    - **Perlindungan Akses:** Endpoint backend `/api/v1/admin/*` diproteksi ketat dengan `RequireRole("admin")` (memblokir akun pembeli dengan HTTP 403 Forbidden).
 6. **Sinkronisasi WhatsApp Otomatis:**
    - Scheduler otomatis jam 12 malam (00:00 WIB) merekap omzet dan status pesanan hari ini langsung ke WhatsApp pemilik toko.

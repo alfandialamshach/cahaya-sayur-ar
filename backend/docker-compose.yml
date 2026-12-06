@@ -26,6 +26,8 @@ services:
     container_name: cahaya_sayur_backend
     restart: unless-stopped
     environment:
+      # Compose ini hanya untuk lokal (http): tanpa APP_ENV backend menganggap dirinya production.
+      APP_ENV: ${APP_ENV:-development}
       PORT: "8080"
       DB_HOST: postgres
       DB_PORT: "5432"

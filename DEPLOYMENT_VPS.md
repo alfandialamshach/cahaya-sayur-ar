@@ -81,10 +81,11 @@ Penting:
 **Pembayaran online DOKU (opsional).** Isi `DOKU_CLIENT_ID`, `DOKU_SECRET_KEY` dari DOKU Back Office (Integration > API Keys), dan `DOKU_BASE_URL=https://api.doku.com` untuk produksi (sandbox: `https://api-sandbox.doku.com`). Lalu di Back Office, atur **Notification URL** untuk metode pembayaran yang dipakai ke `https://domainanda.com/api/v1/payments/doku/notify`. Path URL itu ikut menjadi bagian tanda tangan, jadi Nginx harus meneruskan `/api/v1/` apa adanya (sudah begitu di konfigurasi bagian 5). Status "Lunas" hanya berubah lewat notifikasi DOKU yang bertanda tangan sah dan nominalnya sama dengan total pesanan.
 Akun admin tidak bisa direset lewat fitur ini (password admin diatur lewat `ADMIN_DEFAULT_PASSWORD`).
 
-- Login admin memakai username + `ADMIN_DEFAULT_PASSWORD` (minimal 12 karakter) tanpa OTP, jadi password itu
-  satu-satunya pelindung panel admin: pakai yang panjang dan acak, dan jangan dipakai di tempat lain.
+- Login admin memakai username + `ADMIN_DEFAULT_PASSWORD` (minimal 12 karakter) + kode autentikator: pakai password
+  yang panjang dan acak, dan jangan dipakai di tempat lain.
   Percobaan gagal dibatasi 5 kali per IP + akun (kunci 15 menit).
-- **Aktifkan kode autentikator (sangat dianjurkan)** supaya panel admin tidak jatuh hanya karena password bocor:
+- **Kode autentikator wajib di production** (backend menolak start bila `ADMIN_TOTP_SECRET` kosong), supaya panel
+  admin tidak jatuh hanya karena password bocor:
   buat kunci `head -c 20 /dev/urandom | base32`, isi `ADMIN_TOTP_SECRET` di `.env`, restart backend, lalu tambahkan
   kunci itu di aplikasi autentikator (pilih "masukkan kunci setup", jenis berbasis waktu). Sejak itu login admin
   butuh password + kode 6 digit (kode yang sama tidak bisa dipakai dua kali). Simpan kunci di pengelola password.

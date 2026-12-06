@@ -15,7 +15,7 @@ import (
 
 const (
 	minJWTSecretLen     = 32
-	minAdminPasswordLen = 12 // password adalah satu-satunya faktor login admin
+	minAdminPasswordLen = 12 // faktor pertama login admin (kedua: TOTP, wajib di production)
 )
 
 type Config struct {
@@ -63,10 +63,6 @@ func LoadConfig() *Config {
 	cfg, err := fromEnv()
 	if err != nil {
 		log.Fatalf("[Config] Konfigurasi tidak valid: %v", err)
-	}
-
-	if cfg.AdminTOTPSecret == "" && !cfg.IsDev() {
-		log.Printf("[Peringatan] ADMIN_TOTP_SECRET kosong: login admin hanya dilindungi satu password. Aktifkan kode autentikator (lihat DEPLOYMENT_VPS.md).")
 	}
 
 	log.Printf("[Config] Server config loaded. DB Target: %s@%s:%s/%s", cfg.DBUser, cfg.DBHost, cfg.DBPort, cfg.DBName)
@@ -144,9 +140,12 @@ func fromEnv() (*Config, error) {
 		if _, err := totp.DecodeSecret(cfg.AdminTOTPSecret); err != nil {
 			return nil, fmt.Errorf("ADMIN_TOTP_SECRET tidak valid: %v", err)
 		}
+	} else if !cfg.IsDev() {
+		// Produksi: password bocor saja tidak boleh cukup untuk membuka panel admin.
+		return nil, fmt.Errorf("ADMIN_TOTP_SECRET wajib diisi di production (kode autentikator admin, lihat DEPLOYMENT_VPS.md)")
 	}
 	if len(cfg.AdminDefaultPass) < minAdminPasswordLen {
-		return nil, fmt.Errorf("ADMIN_DEFAULT_PASSWORD wajib minimal %d karakter (satu-satunya faktor login admin)", minAdminPasswordLen)
+		return nil, fmt.Errorf("ADMIN_DEFAULT_PASSWORD wajib minimal %d karakter", minAdminPasswordLen)
 	}
 	if len(cfg.JWTSecret) < minJWTSecretLen {
 		return nil, fmt.Errorf("JWT_SECRET wajib diisi minimal %d karakter acak", minJWTSecretLen)

@@ -60,8 +60,8 @@ dengan pesan jelas bila ada yang kosong atau `JWT_SECRET` < 32 karakter. Variabe
 | Variabel | Fungsi |
 |---|---|
 | `JWT_SECRET` | Kunci tanda tangan JWT (min 32 karakter acak) |
-| `ADMIN_DEFAULT_PASSWORD` | Password akun admin (min 12 karakter; satu-satunya faktor login admin). Setiap start, password di database disamakan dengan nilai ini dan sesi lama dicabut bila berubah |
-| `ADMIN_TOTP_SECRET` | Kunci base32 untuk kode autentikator admin (opsional tapi dianjurkan; kosong = admin hanya dengan password). Kode dipakai sekali per 30 detik |
+| `ADMIN_DEFAULT_PASSWORD` | Password akun admin (min 12 karakter; faktor pertama login admin, kedua `ADMIN_TOTP_SECRET`). Setiap start, password di database disamakan dengan nilai ini dan sesi lama dicabut bila berubah |
+| `ADMIN_TOTP_SECRET` | Kunci base32 untuk kode autentikator admin (wajib di production, server menolak start bila kosong; boleh kosong hanya bila `APP_ENV=development`). Kode dipakai sekali per 30 detik |
 | `DOKU_CLIENT_ID`, `DOKU_SECRET_KEY`, `DOKU_BASE_URL` | Pembayaran online DOKU Checkout; kosong = nonaktif. Default `DOKU_BASE_URL` sandbox, produksi `https://api.doku.com` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Email (STARTTLS, port 587) untuk tautan reset password; kosong = email nonaktif (di `development` tautan dicetak ke log) |
 | `APP_BASE_URL` | Alamat situs untuk tautan di email (default: origin pertama `CORS_ALLOWED_ORIGINS`) |
