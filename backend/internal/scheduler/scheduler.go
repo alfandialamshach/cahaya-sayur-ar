@@ -68,3 +68,23 @@ func (s *MidnightScheduler) ExecuteMidnightReport() {
 		log.Printf("[Scheduler - Sukses] Rekapan harian berhasil terkirim ke WA pemilik (%s): %s", s.ownerNumber, msg)
 	}
 }
+
+// RunDaily menjalankan fn setiap hari pada pukul hour:00 WIB di goroutine sendiri.
+func RunDaily(name string, hour int, fn func(now time.Time)) {
+	go func() {
+		loc, err := time.LoadLocation("Asia/Jakarta")
+		if err != nil {
+			loc = time.FixedZone("WIB", 7*3600)
+		}
+		for {
+			now := time.Now().In(loc)
+			next := time.Date(now.Year(), now.Month(), now.Day(), hour, 0, 0, 0, loc)
+			if !next.After(now) {
+				next = next.AddDate(0, 0, 1)
+			}
+			log.Printf("[Scheduler] %s berikutnya pukul %s", name, next.Format("02 Jan 2006 15:04"))
+			time.Sleep(next.Sub(now))
+			fn(time.Now().In(loc))
+		}
+	}()
+}

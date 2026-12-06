@@ -55,6 +55,12 @@ func main() {
 		statusNotifier = service.NewStatusNotifier(waService, cfg.AppBaseURL)
 	}
 	orderService := service.NewOrderService(orderRepo, productRepo, promoService, statusNotifier)
+	var subscriptionService *service.SubscriptionService
+	if cfg.WAGatewayURL != "" { // pengingat langganan hanya lewat WA
+		subscriptionService = service.NewSubscriptionService(repository.NewSubscriptionRepository(db), orderRepo, waService, cfg.AppBaseURL)
+		scheduler.RunDaily("Pengingat langganan", 17, subscriptionService.RemindDue) // sehari sebelum hari antar
+	}
+	subscriptionHandler := handler.NewSubscriptionHandler(subscriptionService)
 	partnerService := service.NewPartnerService(partnerRepo)
 	settingService := service.NewSettingService(settingRepo)
 	reportService := service.NewReportService(db)
@@ -151,6 +157,13 @@ func main() {
 		apiV1.POST("/payments/doku/notify", paymentHandler.Notify)
 		apiV1.POST("/orders/hajatan", orderWriteLimit, optionalAuth, orderHandler.CreateHajatanOrder)
 		apiV1.GET("/account/orders", middleware.AuthMiddleware(cfg, authService.SessionValid), orderHandler.GetMyOrders)
+		account := apiV1.Group("/account/subscriptions", middleware.AuthMiddleware(cfg, authService.SessionValid))
+		{
+			account.GET("", subscriptionHandler.List)
+			account.POST("", middleware.RateLimit(20, 10*time.Minute), subscriptionHandler.Create)
+			account.PATCH("/:id", subscriptionHandler.SetActive)
+			account.DELETE("/:id", subscriptionHandler.Delete)
+		}
 		apiV1.GET("/orders/hajatan/:id", trackLimit, orderHandler.GetHajatanOrderByID)
 
 		// === PROMOS (PUBLIC) ===

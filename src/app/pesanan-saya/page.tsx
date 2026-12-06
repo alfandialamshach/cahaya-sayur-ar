@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import SafeImage from '@/src/components/SafeImage';
@@ -13,6 +13,7 @@ import { formatRupiah } from '@/src/utils/format';
 import { canPayOnline } from '@/src/utils/payment';
 import { fetchMyOrders, fetchProductsFromBackend, startDokuPayment } from '@/src/services/api';
 import { useHydrated } from '@/src/hooks/useHydrated';
+import SubscriptionPanel from './_components/SubscriptionPanel';
 import InvoiceModal, { InvoiceData } from '@/src/components/InvoiceModal';
 import { storeWhatsappUrl } from '@/src/utils/contact';
 import {
@@ -61,6 +62,62 @@ export default function PesananSayaPage() {
     }
   }, [isHydrated, isAuthenticated, loadOrders]);
 
+  // Isi keranjang dari pesanan lama memakai harga & stok terbaru; produk yang hilang/habis dilewati.
+  const handleReorder = useCallback(
+    async (order: OrderRecord) => {
+      const items = order.checkoutData?.items ?? [];
+      setBusyOrderId(order.id);
+      try {
+        const products = await fetchProductsFromBackend();
+        const byId = new Map(products.map((p) => [p.id, p]));
+        let added = 0;
+        let skipped = 0;
+        for (const item of items) {
+          const product = item.productId ? byId.get(item.productId) : undefined;
+          const variant = item.variantId ? product?.variants?.find((v) => v.id === item.variantId) : undefined;
+          if (!product || (item.variantId && !variant)) {
+            skipped++;
+            continue;
+          }
+          const stock = availableStock(product, variant);
+          if (stock < 1) {
+            skipped++;
+            continue;
+          }
+          addItem(product, Math.min(item.quantity, stock), variant);
+          added++;
+        }
+        if (added === 0) {
+          showToast('Produk pada pesanan ini sudah tidak tersedia.', 'warning');
+          return;
+        }
+        showToast(
+          skipped > 0 ? `${added} produk masuk keranjang, ${skipped} tidak tersedia.` : 'Semua produk masuk keranjang.',
+          skipped > 0 ? 'warning' : 'success',
+        );
+        router.push('/keranjang');
+      } catch {
+        showToast('Gagal memuat produk. Coba lagi.', 'error');
+      } finally {
+        setBusyOrderId(null);
+      }
+    },
+    [addItem, router, showToast],
+  );
+
+  // Tautan pengingat langganan (/pesanan-saya?pesan-lagi=<id>): isi keranjang dari pesanan itu sekali saja.
+  const reorderHandled = useRef(false);
+  useEffect(() => {
+    if (loadState !== 'ready' || reorderHandled.current) return;
+    const id = new URLSearchParams(window.location.search).get('pesan-lagi');
+    if (!id) return;
+    reorderHandled.current = true;
+    const order = customerOrders.find((o) => o.id === id && o.type === 'checkout');
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sekali saja, dari tautan pengingat WA
+    if (order) void handleReorder(order);
+    else showToast('Pesanan langganan tidak ditemukan di akun ini.', 'warning');
+  }, [loadState, customerOrders, handleReorder, showToast]);
+
   if (!isHydrated) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center text-slate-500 font-semibold">
@@ -99,46 +156,6 @@ export default function PesananSayaPage() {
             {ORDER_STATUS_LABELS.DIBATALKAN}
           </span>
         );
-    }
-  };
-
-  // Isi keranjang dari pesanan lama memakai harga & stok terbaru; produk yang hilang/habis dilewati.
-  const handleReorder = async (order: OrderRecord) => {
-    const items = order.checkoutData?.items ?? [];
-    setBusyOrderId(order.id);
-    try {
-      const products = await fetchProductsFromBackend();
-      const byId = new Map(products.map((p) => [p.id, p]));
-      let added = 0;
-      let skipped = 0;
-      for (const item of items) {
-        const product = item.productId ? byId.get(item.productId) : undefined;
-        const variant = item.variantId ? product?.variants?.find((v) => v.id === item.variantId) : undefined;
-        if (!product || (item.variantId && !variant)) {
-          skipped++;
-          continue;
-        }
-        const stock = availableStock(product, variant);
-        if (stock < 1) {
-          skipped++;
-          continue;
-        }
-        addItem(product, Math.min(item.quantity, stock), variant);
-        added++;
-      }
-      if (added === 0) {
-        showToast('Produk pada pesanan ini sudah tidak tersedia.', 'warning');
-        return;
-      }
-      showToast(
-        skipped > 0 ? `${added} produk masuk keranjang, ${skipped} tidak tersedia.` : 'Semua produk masuk keranjang.',
-        skipped > 0 ? 'warning' : 'success',
-      );
-      router.push('/keranjang');
-    } catch {
-      showToast('Gagal memuat produk. Coba lagi.', 'error');
-    } finally {
-      setBusyOrderId(null);
     }
   };
 
@@ -249,6 +266,8 @@ export default function PesananSayaPage() {
                 </Link>
               </div>
             </div>
+
+            {loadState === 'ready' && <SubscriptionPanel orders={customerOrders} />}
 
             {/* Orders Section */}
             <div className="space-y-4">

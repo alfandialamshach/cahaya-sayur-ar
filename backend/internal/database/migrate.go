@@ -153,6 +153,30 @@ var migrations = []migration{
 			return nil
 		},
 	},
+	{
+		// Pengingat belanja mingguan per akun. Pesanan sumber atau akun dihapus = langganannya ikut hilang.
+		ID: "0010_subscriptions",
+		Up: func(tx *gorm.DB) error {
+			for _, stmt := range []string{
+				`CREATE TABLE IF NOT EXISTS subscriptions (
+					id bigserial PRIMARY KEY,
+					user_id bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+					order_id varchar(50) NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+					weekday smallint NOT NULL CHECK (weekday BETWEEN 0 AND 6),
+					active boolean NOT NULL DEFAULT true,
+					last_reminded_at timestamptz,
+					created_at timestamptz NOT NULL
+				)`,
+				"CREATE INDEX IF NOT EXISTS idx_subscriptions_user ON subscriptions (user_id)",
+				"CREATE INDEX IF NOT EXISTS idx_subscriptions_due ON subscriptions (weekday) WHERE active",
+			} {
+				if err := tx.Exec(stmt).Error; err != nil {
+					return err
+				}
+			}
+			return nil
+		},
+	},
 }
 
 // normalizeUserPhones: idempoten; hanya mengubah kolom phone (updated_at tidak disentuh).

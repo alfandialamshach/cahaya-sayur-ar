@@ -423,6 +423,46 @@ export async function fetchMyOrders(): Promise<OrderRecord[]> {
   return sortNewestFirst([...(data.orders || []).map(toCheckoutRecord), ...(data.hajatan || []).map(toHajatanRecord)]);
 }
 
+export interface Subscription {
+  id: number;
+  orderId: string;
+  /** Hari antar: 0 = Minggu ... 6 = Sabtu. */
+  weekday: number;
+  active: boolean;
+}
+
+/** Langganan mingguan akun ini; enabled=false bila backend tidak bisa mengirim WhatsApp. */
+export async function fetchMySubscriptions(): Promise<{ enabled: boolean; items: Subscription[] }> {
+  const res = await apiFetch(`${API_BASE_URL}/account/subscriptions`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('Gagal memuat langganan');
+  const data = (await res.json()).data || {};
+  return { enabled: Boolean(data.enabled), items: data.items || [] };
+}
+
+export async function createSubscription(orderId: string, weekday: number): Promise<Subscription> {
+  const res = await apiFetch(`${API_BASE_URL}/account/subscriptions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ orderId, weekday }),
+  });
+  await throwIfNotOk(res, 'Gagal membuat langganan');
+  return (await res.json()).data;
+}
+
+export async function setSubscriptionActive(id: number, active: boolean): Promise<void> {
+  const res = await apiFetch(`${API_BASE_URL}/account/subscriptions/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ active }),
+  });
+  await throwIfNotOk(res, 'Gagal mengubah langganan');
+}
+
+export async function deleteSubscription(id: number): Promise<void> {
+  const res = await apiFetch(`${API_BASE_URL}/account/subscriptions/${id}`, { method: 'DELETE' });
+  await throwIfNotOk(res, 'Gagal menghapus langganan');
+}
+
 /** Lempar Error berisi pesan server bila respons gagal (mis. 409 perpindahan status tidak diizinkan). */
 async function throwIfNotOk(res: Response, fallback: string): Promise<void> {
   if (res.ok) return;
