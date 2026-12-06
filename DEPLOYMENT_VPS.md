@@ -214,7 +214,9 @@ dan menyalin ke luar VPS bila `BACKUP_REMOTE` diisi.
 
 Enkripsi memakai sepasang kunci: **public key** di VPS (hanya bisa mengunci), **private key** disimpan di luar VPS
 (hanya ini yang bisa membuka). Jadi bila VPS atau Google Drive bocor, isi backup tetap tidak terbaca.
-Skrip menolak mengirim ke remote tanpa enkripsi.
+Skrip menolak mengirim ke remote tanpa enkripsi. Bila backup gagal di langkah mana pun dan `WA_GATEWAY_URL` +
+`OWNER_WA_NUMBER` diisi di `.env`, pemilik dikirimi WhatsApp peringatan (butuh `curl`); detail ada di
+`/var/log/cahaya-backup.log`.
 
 Retensi di remote: `daily/` 14 hari (semua backup), `weekly/` 8 minggu (backup hari Minggu),
 `monthly/` 12 bulan (backup tanggal 1). Ubah lewat `BACKUP_REMOTE_KEEP_DAILY|WEEKLY|MONTHLY` (mis. `30d`).
