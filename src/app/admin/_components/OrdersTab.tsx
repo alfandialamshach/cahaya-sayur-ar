@@ -13,6 +13,7 @@ import { ordersToCsv, downloadCsv } from '@/src/utils/csv';
 import { isDokuPayment } from '@/src/utils/payment';
 import { adminUpdateOrderStatus, adminDeleteOrder } from '@/src/services/api';
 import { formatRupiah } from '@/src/utils/format';
+import PrepListPanel from './PrepListPanel';
 
 export default function OrdersTab({
   orders,
@@ -102,6 +103,8 @@ export default function OrdersTab({
   return (
     <>
       <div className="space-y-6">
+        <PrepListPanel orders={orders} />
+
         {/* ORDERS CONTROLS BAR */}
         <div className="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
