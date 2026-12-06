@@ -46,7 +46,11 @@ func main() {
 	authService := service.NewAuthService(userRepo, cfg, service.NewSMTPMailer(cfg))
 	productService := service.NewProductService(productRepo, categoryRepo)
 	promoService := service.NewPromoService(promoRepo)
-	orderService := service.NewOrderService(orderRepo, productRepo, promoService)
+	var statusNotifier *service.StatusNotifier
+	if cfg.WAGatewayURL != "" { // tanpa gateway, pembeli tidak dikabari (tidak ada pengiriman simulasi)
+		statusNotifier = service.NewStatusNotifier(waService, cfg.AppBaseURL)
+	}
+	orderService := service.NewOrderService(orderRepo, productRepo, promoService, statusNotifier)
 	partnerService := service.NewPartnerService(partnerRepo)
 	settingService := service.NewSettingService(settingRepo)
 	reportService := service.NewReportService(db)

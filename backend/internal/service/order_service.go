@@ -37,10 +37,11 @@ type orderService struct {
 	orderRepo repository.OrderRepository
 	prodRepo  repository.ProductRepository
 	promo     PromoService
+	notifier  *StatusNotifier // nil = pembeli tidak dikabari lewat WA
 }
 
-func NewOrderService(orderRepo repository.OrderRepository, prodRepo repository.ProductRepository, promo PromoService) OrderService {
-	return &orderService{orderRepo: orderRepo, prodRepo: prodRepo, promo: promo}
+func NewOrderService(orderRepo repository.OrderRepository, prodRepo repository.ProductRepository, promo PromoService, notifier *StatusNotifier) OrderService {
+	return &orderService{orderRepo: orderRepo, prodRepo: prodRepo, promo: promo, notifier: notifier}
 }
 
 // newOrderID membuat ID acak (50 bit). shortcut: tabrakan dianggap mustahil, bila terjadi
@@ -194,7 +195,15 @@ func samePhone(a, b string) bool {
 }
 
 func (s *orderService) UpdateOrderStatus(id string, status model.OrderStatus) error {
-	return s.orderRepo.UpdateOrderStatus(id, status)
+	if err := s.orderRepo.UpdateOrderStatus(id, status); err != nil {
+		return err
+	}
+	if s.notifier != nil {
+		if o, err := s.orderRepo.FindOrderByID(id); err == nil && o != nil {
+			s.notifier.notify(o.WhatsApp, o.FullName, o.ID, status, o.DeliveryTime)
+		}
+	}
+	return nil
 }
 
 func (s *orderService) DeleteOrder(id string) error {
@@ -234,7 +243,15 @@ func (s *orderService) TrackHajatanOrder(id, whatsapp string) (*model.HajatanOrd
 }
 
 func (s *orderService) UpdateHajatanOrderStatus(id string, status model.OrderStatus) error {
-	return s.orderRepo.UpdateHajatanOrderStatus(id, status)
+	if err := s.orderRepo.UpdateHajatanOrderStatus(id, status); err != nil {
+		return err
+	}
+	if s.notifier != nil {
+		if o, err := s.orderRepo.FindHajatanOrderByID(id); err == nil && o != nil {
+			s.notifier.notify(o.WhatsApp, o.FullName, o.ID, status, "")
+		}
+	}
+	return nil
 }
 
 func (s *orderService) DeleteHajatanOrder(id string) error {

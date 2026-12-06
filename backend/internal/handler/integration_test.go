@@ -39,7 +39,7 @@ func newStack(t *testing.T) *stack {
 	productRepo := repository.NewProductRepository(db)
 	promoRepo := repository.NewPromoRepository(db)
 	promoSvc := service.NewPromoService(promoRepo)
-	orderH := NewOrderHandler(service.NewOrderService(repository.NewOrderRepository(db), productRepo, promoSvc))
+	orderH := NewOrderHandler(service.NewOrderService(repository.NewOrderRepository(db), productRepo, promoSvc, nil))
 	productH := NewProductHandler(service.NewProductService(productRepo, repository.NewCategoryRepository(db)))
 	partnerH := NewPartnerHandler(service.NewPartnerService(repository.NewPartnerRepository(db)))
 	promoH := NewPromoHandler(promoSvc)
