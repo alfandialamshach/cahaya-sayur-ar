@@ -27,7 +27,6 @@ import {
   FileText,
   PhoneCall,
   Search,
-  Sparkles,
   RefreshCw,
   CreditCard,
 } from 'lucide-react';
@@ -191,13 +190,13 @@ export default function PesananSayaPage() {
 
         {/* Case 1: NOT LOGGED IN */}
         {!isAuthenticated || !customer ? (
-          <div className="bg-white rounded-3xl p-8 sm:p-12 text-center shadow-sm border border-slate-200 max-w-xl mx-auto space-y-6">
-            <div className="w-20 h-20 bg-emerald-50 rounded-3xl mx-auto flex items-center justify-center text-emerald-700 shadow-inner">
+          <div className="bg-white rounded-2xl p-8 sm:p-12 text-center shadow-sm border border-slate-200 max-w-xl mx-auto space-y-6">
+            <div className="w-20 h-20 bg-emerald-50 rounded-2xl mx-auto flex items-center justify-center text-emerald-700 shadow-inner">
               <Package className="w-10 h-10" />
             </div>
 
             <div className="space-y-2">
-              <h1 className="text-2xl font-black text-slate-900">Masuk untuk Melihat Riwayat Pesanan</h1>
+              <h1 className="text-2xl font-bold text-slate-900">Masuk untuk Melihat Riwayat Pesanan</h1>
               <p className="text-sm text-slate-600 leading-relaxed">
                 Masuk dengan akun Anda untuk melihat status kirim sayur hari ini, cetak invoice nota, dan kemudahan
                 belanja selanjutnya.
@@ -226,7 +225,7 @@ export default function PesananSayaPage() {
           /* Case 2: LOGGED IN */
           <div className="space-y-8">
             {/* Customer Profile Banner */}
-            <div className="bg-gradient-to-r from-emerald-800 to-teal-900 rounded-3xl p-6 sm:p-8 text-white shadow-lg flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div className="bg-emerald-800 rounded-2xl p-6 sm:p-8 text-white flex flex-col sm:flex-row items-center justify-between gap-6">
               <div className="flex items-center gap-4">
                 <div className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-emerald-400 bg-white shadow-md shrink-0">
                   {customer.avatar ? (
@@ -239,19 +238,13 @@ export default function PesananSayaPage() {
                       unoptimized
                     />
                   ) : (
-                    <div className="w-full h-full bg-emerald-700 text-white text-2xl font-black flex items-center justify-center">
+                    <div className="w-full h-full bg-emerald-700 text-white text-2xl font-bold flex items-center justify-center">
                       {customer.fullName.charAt(0).toUpperCase()}
                     </div>
                   )}
                 </div>
                 <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-500/30 text-emerald-200 px-2.5 py-0.5 rounded-full border border-emerald-400/30 flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-amber-300" />
-                      Akun Terdaftar
-                    </span>
-                  </div>
-                  <h1 className="text-2xl font-black">{customer.fullName}</h1>
+                  <h1 className="text-2xl font-bold">{customer.fullName}</h1>
                   <p className="text-xs text-emerald-200">{customer.email}</p>
                 </div>
               </div>
@@ -259,7 +252,7 @@ export default function PesananSayaPage() {
               <div className="flex items-center gap-3">
                 <Link
                   href="/produk"
-                  className="bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black px-4 py-2.5 rounded-xl shadow transition-colors flex items-center gap-1.5"
+                  className="bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold px-4 py-2.5 rounded-xl shadow transition-colors flex items-center gap-1.5"
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>Belanja Lagi</span>
@@ -273,7 +266,7 @@ export default function PesananSayaPage() {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-xl font-black text-slate-900">Daftar Pesanan Belanja</h2>
+                  <h2 className="text-xl font-bold text-slate-900">Daftar Pesanan Belanja</h2>
                   <p className="text-xs text-slate-500">Semua pesanan sayur segar Anda yang tercatat di toko</p>
                 </div>
                 <span className="text-xs font-bold text-slate-500 bg-white px-3 py-1.5 whitespace-nowrap shrink-0 rounded-xl border border-slate-200 shadow-sm">
@@ -284,12 +277,12 @@ export default function PesananSayaPage() {
               {loadState === 'loading' ? (
                 <div
                   role="status"
-                  className="bg-white rounded-3xl p-10 text-center border border-slate-200 text-sm font-semibold text-slate-500"
+                  className="bg-white rounded-2xl p-10 text-center border border-slate-200 text-sm font-semibold text-slate-500"
                 >
                   Memuat riwayat pesanan...
                 </div>
               ) : loadState === 'error' ? (
-                <div role="alert" className="bg-white rounded-3xl p-10 text-center border border-rose-200 space-y-3">
+                <div role="alert" className="bg-white rounded-2xl p-10 text-center border border-rose-200 space-y-3">
                   <h3 className="text-base font-bold text-slate-800">Riwayat Pesanan Gagal Dimuat</h3>
                   <p className="text-xs text-slate-500">Periksa koneksi internet Anda lalu coba lagi.</p>
                   <button
@@ -302,7 +295,7 @@ export default function PesananSayaPage() {
                 </div>
               ) : customerOrders.length === 0 ? (
                 /* Empty state */
-                <div className="bg-white rounded-3xl p-10 text-center border border-slate-200 space-y-4">
+                <div className="bg-white rounded-2xl p-10 text-center border border-slate-200 space-y-4">
                   <div className="w-16 h-16 bg-emerald-50 rounded-2xl mx-auto flex items-center justify-center text-emerald-700">
                     <ShoppingBag className="w-8 h-8" />
                   </div>
@@ -328,19 +321,19 @@ export default function PesananSayaPage() {
                     return (
                       <div
                         key={order.id}
-                        className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-4"
+                        className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-4"
                       >
                         {/* Top Bar of Card */}
                         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
                           <div className="flex items-center gap-3">
-                            <span className="font-mono font-black text-sm text-slate-900 bg-slate-100 px-3 py-1 rounded-xl">
+                            <span className="font-mono font-bold text-sm text-slate-900 bg-slate-100 px-3 py-1 rounded-xl">
                               {order.id}
                             </span>
                             <span className="text-xs text-slate-500 font-medium">{data.date}</span>
                           </div>
                           <div className="flex flex-wrap items-center gap-2">
                             {data.paymentStatus === 'PAID' && (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-600 text-white">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white">
                                 <CheckCircle2 className="w-3 h-3" />
                                 Lunas
                               </span>
@@ -351,9 +344,7 @@ export default function PesananSayaPage() {
 
                         {/* Items Preview */}
                         <div className="space-y-2">
-                          <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                            Rincian Produk Belanja:
-                          </div>
+                          <div className="text-xs font-bold text-slate-500">Rincian Produk Belanja:</div>
                           <div className="divide-y divide-slate-100">
                             {data.items.slice(0, 3).map((item, idx) => (
                               <div key={idx} className="py-1.5 flex items-center justify-between text-xs">
@@ -366,7 +357,7 @@ export default function PesananSayaPage() {
                               </div>
                             ))}
                             {data.items.length > 3 && (
-                              <div className="pt-1 text-[11px] text-slate-500 italic">
+                              <div className="pt-1 text-xs text-slate-500 italic">
                                 + {data.items.length - 3} produk segar lainnya...
                               </div>
                             )}
@@ -376,11 +367,11 @@ export default function PesananSayaPage() {
                         {/* Order Summary & Actions */}
                         <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
                           <div>
-                            <div className="text-[11px] text-slate-500 font-medium">
+                            <div className="text-xs text-slate-500 font-medium">
                               Waktu Antar: <strong className="text-slate-700">{data.deliveryTime}</strong> | Pembayaran:{' '}
                               <strong className="text-slate-700 uppercase">{data.paymentMethod}</strong>
                             </div>
-                            <div className="text-base font-black text-emerald-700 font-mono">
+                            <div className="text-base font-bold text-emerald-700 font-mono">
                               Total: {formatRupiah(data.grandTotal)}
                             </div>
                           </div>

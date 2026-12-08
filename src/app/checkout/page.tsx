@@ -251,12 +251,12 @@ function CheckoutContent() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-28 lg:pb-10 space-y-8">
       {isClosed && (
-        <div className="bg-amber-500/10 border-2 border-amber-500/40 rounded-3xl p-6 text-amber-900 flex items-start gap-4 shadow-sm">
+        <div className="bg-amber-500/10 border-2 border-amber-500/40 rounded-2xl p-6 text-amber-900 flex items-start gap-4 shadow-sm">
           <div className="w-10 h-10 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 shadow-sm mt-0.5">
             <AlertTriangle className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="font-extrabold text-base text-amber-950">PEMBERITAHUAN TOKO LIBUR</h2>
+            <h2 className="font-bold text-base text-amber-950">Toko sedang libur</h2>
             <p className="text-xs text-amber-900 mt-1 leading-relaxed">
               {closedNotice ||
                 'Toko sedang libur sementara. Pesanan yang dibuat akan dicatat dan diproses ketika toko kembali buka.'}
@@ -274,7 +274,7 @@ function CheckoutContent() {
             <ArrowLeft className="w-4 h-4" />
             <span>Kembali ke Keranjang</span>
           </Link>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight">Checkout Pesanan</h1>
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Checkout Pesanan</h1>
           <p className="text-slate-500 text-sm mt-1">
             Lengkapi data pengiriman dan pilih metode pembayaran untuk menyelesaikan pesanan.
           </p>
@@ -310,8 +310,8 @@ function CheckoutContent() {
       {!currentInvoice && (
         <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
           <div>
-            <div className="text-[11px] font-semibold text-slate-500">Total Bayar</div>
-            <div className="text-lg font-black text-emerald-700 leading-tight">{formatRupiah(grandTotal)}</div>
+            <div className="text-xs font-semibold text-slate-500">Total Bayar</div>
+            <div className="text-lg font-bold text-emerald-700 leading-tight">{formatRupiah(grandTotal)}</div>
           </div>
           <Button
             type="submit"
@@ -319,7 +319,7 @@ function CheckoutContent() {
             variant="primary"
             size="md"
             disabled={loading}
-            className="font-extrabold"
+            className="font-bold"
           >
             {loading ? 'Memproses...' : 'Buat Pesanan'}
           </Button>

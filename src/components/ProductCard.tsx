@@ -59,7 +59,7 @@ export default function ProductCard({ product }: ProductCardProps) {
     : 0;
 
   return (
-    <div className="group bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:border-emerald-200 transition-all duration-300 flex flex-col h-full overflow-hidden relative">
+    <div className="group bg-white rounded-2xl border border-slate-100 shadow-sm hover:border-emerald-200 transition-all duration-300 flex flex-col h-full overflow-hidden relative">
       {/* Top Image Container */}
       <Link
         href={`/produk/${product.slug}`}
@@ -84,19 +84,17 @@ export default function ProductCard({ product }: ProductCardProps) {
         {/* Badges */}
         <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 flex flex-col gap-1.5 z-10">
           {stock <= 0 && (
-            <span className="bg-slate-900/90 text-rose-300 border border-rose-500/40 text-[11px] font-black px-2 py-0.5 rounded-md shadow-sm">
+            <span className="bg-slate-900/90 text-rose-300 border border-rose-500/40 text-xs font-bold px-2 py-0.5 rounded-md shadow-sm">
               Stok Habis
             </span>
           )}
           {stock > 0 && discountPercent > 0 && (
-            <span className="bg-rose-600 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-md shadow-sm">
+            <span className="bg-rose-600 text-white text-xs font-bold px-2 py-0.5 rounded-md shadow-sm">
               -{discountPercent}%
             </span>
           )}
           {stock > 0 && product.isNew && (
-            <span className="bg-emerald-700 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-md shadow-sm">
-              Baru
-            </span>
+            <span className="bg-emerald-700 text-white text-xs font-bold px-2 py-0.5 rounded-md shadow-sm">Baru</span>
           )}
         </div>
 
@@ -104,9 +102,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         <button
           onClick={handleToggleFavorite}
           className={`absolute top-2 right-2 sm:top-2.5 sm:right-2.5 p-2 rounded-full backdrop-blur-md transition-all duration-200 z-10 focus:outline-none ${
-            fav
-              ? 'bg-rose-600 text-white shadow-md shadow-rose-500/30'
-              : 'bg-white/80 text-slate-600 hover:text-rose-500 hover:bg-white'
+            fav ? 'bg-rose-600 text-white shadow-md' : 'bg-white/80 text-slate-600 hover:text-rose-500 hover:bg-white'
           }`}
           aria-label="Tambah ke Favorit"
         >
@@ -122,7 +118,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             <span className="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md truncate">
               {product.categoryName}
             </span>
-            <span className="font-medium text-[11px] shrink-0">{currentUnit}</span>
+            <span className="font-medium text-xs shrink-0">{currentUnit}</span>
           </div>
 
           {/* Title */}
@@ -147,7 +143,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                       e.stopPropagation();
                       setSelectedVariant(v);
                     }}
-                    className={`px-2 py-0.5 text-[11px] font-bold rounded-lg border transition-all cursor-pointer ${
+                    className={`px-2 py-0.5 text-xs font-bold rounded-lg border transition-all cursor-pointer ${
                       isSel
                         ? 'bg-emerald-700 text-white border-emerald-600 shadow-xs'
                         : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-emerald-300'
@@ -178,7 +174,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           <div>
             <div className="hidden sm:block text-xs text-slate-500 font-medium">Harga</div>
             <div className="flex items-baseline gap-1.5 flex-wrap">
-              <span className="font-extrabold text-slate-900 text-sm sm:text-lg">{formatRupiah(currentPrice)}</span>
+              <span className="font-bold text-slate-900 text-sm sm:text-lg">{formatRupiah(currentPrice)}</span>
               {currentOriginalPrice && (
                 <span className="text-xs text-slate-500 line-through">{formatRupiah(currentOriginalPrice)}</span>
               )}
@@ -193,8 +189,8 @@ export default function ProductCard({ product }: ProductCardProps) {
               stock <= 0
                 ? 'bg-slate-200 text-slate-500 cursor-not-allowed border border-slate-300'
                 : added
-                  ? 'bg-emerald-700 text-white shadow-md shadow-emerald-700/20 cursor-pointer'
-                  : 'bg-emerald-700 hover:bg-emerald-800 text-white shadow-md shadow-emerald-600/20 hover:shadow-lg cursor-pointer'
+                  ? 'bg-emerald-700 text-white shadow-md cursor-pointer'
+                  : 'bg-emerald-700 hover:bg-emerald-800 text-white shadow-md cursor-pointer'
             }`}
             aria-label={stock <= 0 ? `${product.name} stok habis` : `Tambah ${product.name} ke keranjang`}
             title={stock <= 0 ? 'Stok Habis' : 'Tambah ke keranjang'}
@@ -202,7 +198,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             {added ? (
               <Check className="w-5 h-5 animate-bounce" />
             ) : stock <= 0 ? (
-              <span className="text-[10px] font-extrabold uppercase px-1">Habis</span>
+              <span className="text-xs font-bold px-1">Habis</span>
             ) : (
               <ShoppingBag className="w-5 h-5" />
             )}

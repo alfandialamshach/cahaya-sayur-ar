@@ -65,7 +65,7 @@ export default function AdminLogin({ onAuthenticated }: { onAuthenticated: () =>
               <button
                 type="button"
                 onClick={() => logoutCustomer()}
-                className="text-amber-400/80 hover:text-amber-300 underline font-medium text-[11px] cursor-pointer"
+                className="text-amber-400/80 hover:text-amber-300 underline font-medium text-xs cursor-pointer"
               >
                 Keluar Akun Pembeli
               </button>
@@ -75,10 +75,7 @@ export default function AdminLogin({ onAuthenticated }: { onAuthenticated: () =>
 
         <form onSubmit={handleLogin} className="space-y-4 pt-2">
           <div>
-            <label
-              htmlFor="admin-username"
-              className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2"
-            >
+            <label htmlFor="admin-username" className="block text-xs font-bold text-slate-300 mb-2">
               Username
             </label>
             <div className="relative">
@@ -96,10 +93,7 @@ export default function AdminLogin({ onAuthenticated }: { onAuthenticated: () =>
           </div>
 
           <div>
-            <label
-              htmlFor="admin-password"
-              className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2"
-            >
+            <label htmlFor="admin-password" className="block text-xs font-bold text-slate-300 mb-2">
               Kata sandi
             </label>
             <div className="relative">
@@ -117,10 +111,7 @@ export default function AdminLogin({ onAuthenticated }: { onAuthenticated: () =>
           </div>
 
           <div>
-            <label
-              htmlFor="admin-code"
-              className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2"
-            >
+            <label htmlFor="admin-code" className="block text-xs font-bold text-slate-300 mb-2">
               Kode autentikator{' '}
               <span className="normal-case font-normal text-slate-500">(6 digit, bila diaktifkan)</span>
             </label>

@@ -47,8 +47,8 @@ export default function CustomersTab({ orders, customers }: { orders: OrderRecor
             <span>Total Pelanggan Terdata</span>
             <Users className="w-4 h-4 text-emerald-400" />
           </div>
-          <div className="text-2xl font-black text-white">{customers.length} Pemesan</div>
-          <p className="text-[11px] text-emerald-400 font-medium">Berdasarkan riwayat transaksi</p>
+          <div className="text-2xl font-bold text-white">{customers.length} Pemesan</div>
+          <p className="text-xs text-emerald-400 font-medium">Berdasarkan riwayat transaksi</p>
         </div>
 
         <div className="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-5 space-y-1 shadow-sm">
@@ -56,8 +56,8 @@ export default function CustomersTab({ orders, customers }: { orders: OrderRecor
             <span>Total Riwayat Pesanan</span>
             <FileText className="w-4 h-4 text-teal-400" />
           </div>
-          <div className="text-2xl font-black text-white">{isHydrated ? orders.length : 0} Transaksi</div>
-          <p className="text-[11px] text-slate-400 font-medium">Checkout Web &amp; Borongan Hajatan</p>
+          <div className="text-2xl font-bold text-white">{isHydrated ? orders.length : 0} Transaksi</div>
+          <p className="text-xs text-slate-400 font-medium">Checkout Web &amp; Borongan Hajatan</p>
         </div>
 
         <div className="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-5 space-y-1 shadow-sm">
@@ -68,7 +68,7 @@ export default function CustomersTab({ orders, customers }: { orders: OrderRecor
           <div className="pt-1">
             <button
               onClick={handleExportCustomersCSV}
-              className="w-full bg-emerald-700 hover:bg-emerald-500 text-white font-extrabold text-xs py-2.5 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full bg-emerald-700 hover:bg-emerald-500 text-white font-bold text-xs py-2.5 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>Download File Excel (CSV)</span>
@@ -78,10 +78,10 @@ export default function CustomersTab({ orders, customers }: { orders: OrderRecor
       </div>
 
       {/* TABLE & SEARCH CARD */}
-      <div className="bg-slate-800/90 border border-slate-700/80 rounded-3xl p-6 shadow-xl space-y-6">
+      <div className="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-6 space-y-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-700 pb-4">
           <div>
-            <h2 className="text-lg font-black text-white flex items-center gap-2">
+            <h2 className="text-lg font-bold text-white flex items-center gap-2">
               <Users className="w-5 h-5 text-emerald-400" />
               <span>Buku Alamat &amp; Data Pelanggan ({filteredCustomers.length})</span>
             </h2>
@@ -112,7 +112,7 @@ export default function CustomersTab({ orders, customers }: { orders: OrderRecor
           <div className="overflow-x-auto rounded-2xl border border-slate-700">
             <table className="w-full text-left border-collapse text-xs block md:table">
               <thead className="hidden md:table-header-group">
-                <tr className="bg-slate-900/80 text-slate-400 font-extrabold border-b border-slate-700 uppercase tracking-wider text-[10px]">
+                <tr className="bg-slate-900/80 text-slate-400 font-bold border-b border-slate-700 text-xs">
                   <th className="p-4">Pelanggan</th>
                   <th className="p-4">Nomor WhatsApp</th>
                   <th className="p-4">Alamat &amp; Area</th>
@@ -135,47 +135,47 @@ export default function CustomersTab({ orders, customers }: { orders: OrderRecor
                     >
                       <td
                         data-label="Pelanggan"
-                        className="block md:table-cell py-1.5 md:py-0 md:p-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                        className="block md:table-cell py-1.5 md:py-0 md:p-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-xs before:font-bold before:text-slate-500 before:mb-0.5"
                       >
                         <div className="font-bold text-white text-sm">{c.name}</div>
-                        <div className="text-[10px] text-slate-400">Terakhir: {c.lastOrderDate}</div>
+                        <div className="text-xs text-slate-400">Terakhir: {c.lastOrderDate}</div>
                       </td>
                       <td
                         data-label="WhatsApp"
-                        className="block md:table-cell py-1.5 md:py-0 md:p-4 font-mono font-bold text-emerald-400 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                        className="block md:table-cell py-1.5 md:py-0 md:p-4 font-mono font-bold text-emerald-400 before:content-[attr(data-label)] before:block md:before:hidden before:text-xs before:font-bold before:text-slate-500 before:mb-0.5"
                       >
                         {c.whatsapp}
                       </td>
                       <td
                         data-label="Alamat"
-                        className="block md:table-cell py-1.5 md:py-0 md:p-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                        className="block md:table-cell py-1.5 md:py-0 md:p-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-xs before:font-bold before:text-slate-500 before:mb-0.5"
                       >
                         <div className="text-slate-200">{c.address}</div>
-                        <div className="text-[10px] text-emerald-400 font-semibold">{c.subDistrict}</div>
+                        <div className="text-xs text-emerald-400 font-semibold">{c.subDistrict}</div>
                       </td>
                       <td
                         data-label="Frekuensi Order"
-                        className="block md:table-cell py-1.5 md:py-0 md:p-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                        className="block md:table-cell py-1.5 md:py-0 md:p-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-xs before:font-bold before:text-slate-500 before:mb-0.5"
                       >
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold text-[11px]">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold text-xs">
                           {c.orderCount}x Pesanan
                         </span>
                       </td>
                       <td
                         data-label="Total Belanja"
-                        className="block md:table-cell py-1.5 md:py-0 md:p-4 font-bold text-white text-sm before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                        className="block md:table-cell py-1.5 md:py-0 md:p-4 font-bold text-white text-sm before:content-[attr(data-label)] before:block md:before:hidden before:text-xs before:font-bold before:text-slate-500 before:mb-0.5"
                       >
                         {c.totalSpent > 0 ? formatRupiah(c.totalSpent) : 'Request Borongan'}
                       </td>
                       <td
                         data-label="Aksi"
-                        className="block md:table-cell py-1.5 md:py-0 md:p-4 md:text-right before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                        className="block md:table-cell py-1.5 md:py-0 md:p-4 md:text-right before:content-[attr(data-label)] before:block md:before:hidden before:text-xs before:font-bold before:text-slate-500 before:mb-0.5"
                       >
                         <a
                           href={waLink}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-md transition-all"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-500 text-white font-bold text-xs shadow-md transition-all"
                         >
                           <PhoneCall className="w-3.5 h-3.5" />
                           <span>Sapa via WA</span>

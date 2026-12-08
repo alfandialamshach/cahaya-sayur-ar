@@ -41,7 +41,7 @@ export default function PrepListPanel({ orders }: { orders: OrderRecord[] }) {
           <>
             <div className="overflow-x-auto rounded-xl border border-slate-700">
               <table className="w-full text-xs text-left">
-                <thead className="bg-slate-900 text-slate-400 uppercase">
+                <thead className="bg-slate-900 text-slate-400">
                   <tr>
                     <th scope="col" className="px-3 py-2 font-bold">
                       Barang
@@ -63,7 +63,7 @@ export default function PrepListPanel({ orders }: { orders: OrderRecord[] }) {
                         <span className="font-semibold text-white">{r.name}</span>{' '}
                         <span className="text-slate-400">({r.unit})</span>
                       </td>
-                      <td className="px-3 py-2 text-right font-black text-emerald-400">{r.total}</td>
+                      <td className="px-3 py-2 text-right font-bold text-emerald-400">{r.total}</td>
                       {list.slots.map((s) => (
                         <td key={s} className="px-3 py-2 text-right">
                           {r.bySlot[s] ?? '–'}
@@ -75,7 +75,7 @@ export default function PrepListPanel({ orders }: { orders: OrderRecord[] }) {
               </table>
             </div>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs text-slate-400">
                 Dihitung dari pesanan PENDING dan DIPROSES.
                 {list.hajatanCount > 0 &&
                   ` ${list.hajatanCount} request hajatan aktif tidak dijumlahkan (rinciannya teks bebas).`}

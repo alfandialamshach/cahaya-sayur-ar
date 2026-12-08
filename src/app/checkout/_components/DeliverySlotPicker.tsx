@@ -39,8 +39,8 @@ export default function DeliverySlotPicker({
   onChange: (slot: DeliverySlot) => void;
 }) {
   return (
-    <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
-      <h2 className="font-extrabold text-slate-900 text-lg border-b border-slate-100 pb-3 flex items-center gap-2">
+    <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h2 className="font-bold text-slate-900 text-lg border-b border-slate-100 pb-3 flex items-center gap-2">
         <Clock className="w-5 h-5 text-emerald-700" />
         <span>Pilihan Slot Jam Pengantaran</span>
       </h2>
@@ -59,9 +59,7 @@ export default function DeliverySlotPicker({
               <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 shadow-sm ${iconBox}`}>
                 <Icon className="w-4 h-4" />
               </div>
-              <span className={`text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md ${badgeCls}`}>
-                {badge}
-              </span>
+              <span className={`text-xs font-bold px-2 py-0.5 rounded-md ${badgeCls}`}>{badge}</span>
             </div>
             <input
               type="radio"
@@ -72,8 +70,8 @@ export default function DeliverySlotPicker({
               className="sr-only"
             />
             <div>
-              <div className="font-extrabold text-slate-900 text-sm">{time}</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">{desc}</div>
+              <div className="font-bold text-slate-900 text-sm">{time}</div>
+              <div className="text-xs text-slate-500 mt-0.5">{desc}</div>
             </div>
           </label>
         ))}

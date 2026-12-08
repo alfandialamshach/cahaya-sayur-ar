@@ -28,19 +28,12 @@ export default function PromoSection() {
   };
 
   return (
-    <section className="bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white rounded-3xl p-6 sm:p-10 shadow-2xl border border-emerald-700/50 relative overflow-hidden my-12">
-      <div className="absolute top-0 right-0 -mr-16 -mt-16 w-72 h-72 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
-
+    <section className="bg-emerald-900 text-white rounded-2xl p-6 sm:p-10">
       <div className="relative z-10 space-y-6">
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-emerald-800/80 pb-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-black text-xs shadow-md">
-              <span>VOUCHER PROMO &amp; DISKON HARI INI</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight pt-1">
-              Klaim Kode Voucher hemat belanja Anda
-            </h2>
+            <h2 className="text-2xl sm:text-3xl font-bold text-white">Kode voucher</h2>
             <p className="text-emerald-200 text-xs sm:text-sm">
               Salin kode promo di bawah dan tempelkan pada kolom voucher saat checkout di keranjang belanja.
             </p>
@@ -48,7 +41,7 @@ export default function PromoSection() {
 
           <Link
             href="/keranjang"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition-all shadow-md shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-all shrink-0"
           >
             <span>Pakai di Keranjang</span>
             <ArrowRight className="w-4 h-4" />
@@ -60,16 +53,16 @@ export default function PromoSection() {
           {activePromos.map((promo) => (
             <div
               key={promo.id}
-              className="bg-slate-950/70 border border-emerald-700/60 hover:border-emerald-500 rounded-2xl p-5 space-y-4 shadow-xl transition-all hover:scale-[1.02] flex flex-col justify-between"
+              className="bg-slate-950/70 border border-emerald-700/60 hover:border-emerald-500 rounded-2xl p-5 space-y-4 transition-colors flex flex-col justify-between"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="px-3 py-1 rounded-xl bg-amber-400/20 text-amber-300 border border-amber-400/40 font-mono font-black text-base tracking-widest flex items-center gap-1.5">
+                  <div className="px-3 py-1 rounded-xl bg-amber-400/20 text-amber-300 border border-amber-400/40 font-mono font-bold text-base tracking-widest flex items-center gap-1.5">
                     <Tag className="w-4 h-4 text-amber-300" />
                     <span>{promo.code}</span>
                   </div>
 
-                  <span className="px-2.5 py-1 rounded-full bg-emerald-500 text-slate-950 font-black text-[11px] shadow-sm">
+                  <span className="px-2.5 py-1 rounded-full bg-emerald-500 text-slate-950 font-bold text-xs">
                     {promo.discountType === 'percentage'
                       ? `${promo.discountValue}% OFF`
                       : `${formatRupiah(promo.discountValue)} OFF`}
@@ -79,7 +72,7 @@ export default function PromoSection() {
                 <p className="text-xs text-slate-300 font-medium leading-relaxed pt-1">{promo.description}</p>
 
                 {/* Scope Info */}
-                <div className="text-[11px] text-emerald-300 font-semibold pt-0.5">
+                <div className="text-xs text-emerald-300 font-semibold pt-0.5">
                   {promo.applicableScope === 'product' ? (
                     <span>
                       Khusus: <strong>{promo.applicableProductName || 'Produk Tertentu'}</strong>
@@ -97,9 +90,9 @@ export default function PromoSection() {
 
               <button
                 onClick={() => handleCopyCode(promo.code, promo.id)}
-                className={`w-full py-2.5 px-4 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md ${
+                className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
                   copiedId === promo.id
-                    ? 'bg-emerald-500 text-slate-950 shadow-emerald-500/30'
+                    ? 'bg-emerald-500 text-slate-950'
                     : 'bg-emerald-800/80 hover:bg-emerald-700 text-white border border-emerald-600'
                 }`}
               >

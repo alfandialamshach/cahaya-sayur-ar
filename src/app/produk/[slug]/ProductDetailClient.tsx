@@ -76,14 +76,14 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
       </div>
 
       {/* Main Product Info Section */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 lg:p-10 border border-slate-200 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div className="bg-white rounded-2xl p-6 sm:p-8 lg:p-10 border border-slate-200 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-10">
         {/* Left Column: Image Gallery */}
         <div className="lg:col-span-6 space-y-4">
           <div className="relative aspect-4/3 sm:aspect-square w-full rounded-2xl bg-emerald-50 overflow-hidden border border-slate-100 shadow-inner">
             {imgError ? (
               <div className="w-full h-full flex flex-col items-center justify-center p-6 text-emerald-800 text-center">
                 <Sparkles className="w-12 h-12 text-emerald-700 mb-2" />
-                <span className="font-extrabold text-lg">{product.name}</span>
+                <span className="font-bold text-lg">{product.name}</span>
               </div>
             ) : (
               <SafeImage
@@ -100,12 +100,12 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
             {/* Badges */}
             <div className="absolute top-4 left-4 flex flex-col gap-2 z-10">
               {discountPercent > 0 && (
-                <span className="bg-rose-600 text-white font-black text-xs px-3 py-1 rounded-lg shadow-md">
+                <span className="bg-rose-600 text-white font-bold text-xs px-3 py-1 rounded-lg shadow-md">
                   DISKON {discountPercent}%
                 </span>
               )}
               {product.isNew && (
-                <span className="bg-emerald-700 text-white font-black text-xs px-3 py-1 rounded-lg shadow-md">
+                <span className="bg-emerald-700 text-white font-bold text-xs px-3 py-1 rounded-lg shadow-md">
                   PANEN BARU
                 </span>
               )}
@@ -139,7 +139,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
             </div>
 
             {/* Title */}
-            <h1 className="text-3xl sm:text-4xl font-black text-slate-900 leading-tight">{product.name}</h1>
+            <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 leading-tight">{product.name}</h1>
 
             {/* Rating & Stock */}
             <div className="flex items-center gap-4 text-xs text-slate-600 border-b border-slate-100 pb-4">
@@ -147,13 +147,13 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
                 {product.reviewsCount > 0 && (
                   <>
                     <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-                    <span className="font-extrabold text-sm">{product.rating}</span>
+                    <span className="font-bold text-sm">{product.rating}</span>
                   </>
                 )}
               </div>
               <div className="h-4 w-px bg-slate-200" />
               {stock <= 0 ? (
-                <div className="flex items-center gap-1 text-rose-600 font-extrabold bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200">
+                <div className="flex items-center gap-1 text-rose-600 font-bold bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200">
                   <span>Stok habis / belum dipanen</span>
                 </div>
               ) : (
@@ -169,9 +169,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
             {/* Variant options if available */}
             {product.variants && product.variants.length > 0 && (
               <div className="space-y-2 py-1">
-                <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
-                  Pilih Ukuran / Varian Berat:
-                </label>
+                <label className="block text-xs font-bold text-slate-800">Pilih Ukuran / Varian Berat:</label>
                 <div className="flex flex-wrap gap-2">
                   {product.variants.map((v) => {
                     const isSelected = selectedVariant?.id === v.id;
@@ -183,16 +181,14 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
                           setSelectedVariant(v);
                           setQuantity(1);
                         }}
-                        className={`px-4 py-2.5 rounded-xl text-xs font-extrabold border transition-all flex items-center gap-2 cursor-pointer ${
+                        className={`px-4 py-2.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-2 cursor-pointer ${
                           isSelected
-                            ? 'bg-emerald-700 text-white border-emerald-600 shadow-md shadow-emerald-600/20 ring-2 ring-emerald-600/30'
+                            ? 'bg-emerald-700 text-white border-emerald-600 shadow-md ring-2 ring-emerald-600/30'
                             : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50'
                         }`}
                       >
                         <span>{v.name}</span>
-                        <span
-                          className={`text-[11px] font-bold ${isSelected ? 'text-emerald-100' : 'text-emerald-700'}`}
-                        >
+                        <span className={`text-xs font-bold ${isSelected ? 'text-emerald-100' : 'text-emerald-700'}`}>
                           ({formatRupiah(v.price)})
                         </span>
                       </button>
@@ -204,7 +200,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
 
             {/* Price Box */}
             <div className="bg-emerald-50/70 rounded-2xl p-4 border border-emerald-100/80 flex items-baseline gap-3">
-              <span className="text-3xl font-black text-emerald-800">{formatRupiah(currentPrice)}</span>
+              <span className="text-3xl font-bold text-emerald-800">{formatRupiah(currentPrice)}</span>
               {currentOriginalPrice && (
                 <span className="text-base text-slate-500 line-through font-medium">
                   {formatRupiah(currentOriginalPrice)}
@@ -224,15 +220,15 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
               <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 grid grid-cols-3 gap-2 text-center text-xs">
                 <div>
                   <div className="text-slate-500 font-medium">Kalori</div>
-                  <div className="font-extrabold text-slate-800 mt-0.5">{product.nutrition.calories}</div>
+                  <div className="font-bold text-slate-800 mt-0.5">{product.nutrition.calories}</div>
                 </div>
                 <div className="border-x border-slate-200 px-2">
                   <div className="text-slate-500 font-medium">Nutrisi Utama</div>
-                  <div className="font-extrabold text-emerald-700 mt-0.5">{product.nutrition.vitamin}</div>
+                  <div className="font-bold text-emerald-700 mt-0.5">{product.nutrition.vitamin}</div>
                 </div>
                 <div>
                   <div className="text-slate-500 font-medium">Ketahanan</div>
-                  <div className="font-extrabold text-slate-800 mt-0.5">{product.nutrition.shelfLife}</div>
+                  <div className="font-bold text-slate-800 mt-0.5">{product.nutrition.shelfLife}</div>
                 </div>
               </div>
             )}
@@ -242,7 +238,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
           <div className="space-y-4 pt-4 border-t border-slate-100">
             {stock <= 0 ? (
               <div className="bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 text-center space-y-1">
-                <div className="font-extrabold text-sm">
+                <div className="font-bold text-sm">
                   {otherVariantInStock ? 'Varian Ini Sedang Habis' : 'Produk Ini Sedang Habis'}
                 </div>
                 <div className="text-xs text-rose-600">
@@ -291,7 +287,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
                 onClick={handleBuyNow}
                 disabled={stock <= 0}
                 fullWidth
-                className="font-extrabold bg-emerald-700 hover:bg-emerald-800 shadow-lg shadow-emerald-600/30 disabled:bg-slate-300 disabled:shadow-none"
+                className="font-bold bg-emerald-700 hover:bg-emerald-800 disabled:bg-slate-300 disabled:shadow-none"
               >
                 <span>{stock <= 0 ? 'Stok Habis' : 'Beli Sekarang'}</span>
               </Button>
@@ -315,7 +311,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
       {/* Related Products */}
       {relatedProducts.length > 0 && (
         <section className="space-y-6 pt-6">
-          <h2 className="text-2xl font-extrabold text-slate-900">Produk Terkait Dalam Kategori Ini</h2>
+          <h2 className="text-2xl font-bold text-slate-900">Produk Terkait Dalam Kategori Ini</h2>
           <ProductGrid products={relatedProducts} />
         </section>
       )}

@@ -25,8 +25,8 @@ export default function PaymentMethodPicker({
 }) {
   const methods = dokuEnabled ? [DOKU_METHOD, ...METHODS] : METHODS;
   return (
-    <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
-      <h2 className="font-extrabold text-slate-900 text-lg border-b border-slate-100 pb-3 flex items-center gap-2">
+    <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h2 className="font-bold text-slate-900 text-lg border-b border-slate-100 pb-3 flex items-center gap-2">
         <CreditCard className="w-5 h-5 text-emerald-700" />
         <span>Metode Pembayaran</span>
       </h2>
@@ -49,8 +49,8 @@ export default function PaymentMethodPicker({
             />
             <Icon className="w-7 h-7 text-emerald-700" />
             <div>
-              <div className="font-extrabold text-slate-900 text-xs">{title}</div>
-              <div className="text-[10px] text-slate-500">{desc}</div>
+              <div className="font-bold text-slate-900 text-xs">{title}</div>
+              <div className="text-xs text-slate-500">{desc}</div>
             </div>
           </label>
         ))}

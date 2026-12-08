@@ -47,7 +47,7 @@ export default function ConfirmHost() {
             <button
               type="button"
               onClick={() => answer(true)}
-              className={`px-4 py-2 rounded-xl text-white text-xs font-extrabold cursor-pointer ${
+              className={`px-4 py-2 rounded-xl text-white text-xs font-bold cursor-pointer ${
                 request.danger ? 'bg-rose-600 hover:bg-rose-500' : 'bg-emerald-600 hover:bg-emerald-500'
               }`}
             >

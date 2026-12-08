@@ -58,9 +58,9 @@ export default function SubscriptionPanel({ orders }: { orders: OrderRecord[] })
   const selectedOrder = orderId || checkoutOrders[0].id;
 
   return (
-    <section className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+    <section className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
       <div>
-        <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
+        <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
           <CalendarClock className="w-5 h-5 text-emerald-700" /> Langganan Belanja Mingguan
         </h2>
         <p className="text-xs text-slate-500">

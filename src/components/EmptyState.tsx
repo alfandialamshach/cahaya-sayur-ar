@@ -24,7 +24,7 @@ export default function EmptyState({
 }: EmptyStateProps) {
   const Heading = `h${headingLevel}` as const;
   return (
-    <div className="py-16 px-4 text-center flex flex-col items-center justify-center bg-slate-50/70 border border-dashed border-slate-200 rounded-3xl my-6">
+    <div className="py-16 px-4 text-center flex flex-col items-center justify-center bg-slate-50/70 border border-dashed border-slate-200 rounded-2xl my-6">
       <div className="w-20 h-20 bg-emerald-100/70 rounded-full flex items-center justify-center text-emerald-700 mb-4 shadow-sm">
         {icon || <ShoppingBag className="w-10 h-10" />}
       </div>

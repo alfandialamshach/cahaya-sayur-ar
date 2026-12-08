@@ -59,11 +59,11 @@ export default function CartItem({ item }: CartItemProps) {
 
         <div className="space-y-1 min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+            <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
               {product.categoryName}
             </span>
             {selectedVariant && (
-              <span className="text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md border border-amber-200">
+              <span className="text-xs font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md border border-amber-200">
                 Varian: {selectedVariant.name}
               </span>
             )}
@@ -101,8 +101,8 @@ export default function CartItem({ item }: CartItemProps) {
         />
 
         <div className="text-right sm:min-w-[90px]">
-          <div className="text-[11px] text-slate-500 font-medium">Subtotal</div>
-          <div className="font-extrabold text-emerald-700 text-base">{formatRupiah(price * quantity)}</div>
+          <div className="text-xs text-slate-500 font-medium">Subtotal</div>
+          <div className="font-bold text-emerald-700 text-base">{formatRupiah(price * quantity)}</div>
         </div>
 
         {/* Delete Button / Confirm */}

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { usePartnerStore } from '@/src/store/partnerStore';
 import { useHydrated } from '@/src/hooks/useHydrated';
-import { Handshake, Building2, UtensilsCrossed, Sprout } from 'lucide-react';
+import { Building2, UtensilsCrossed, Sprout } from 'lucide-react';
 
 export default function PartnerSection() {
   const isHydrated = useHydrated();
@@ -35,15 +35,9 @@ export default function PartnerSection() {
   };
 
   return (
-    <div className="bg-slate-50 rounded-3xl p-8 sm:p-12 border border-slate-200/90 space-y-8 shadow-sm">
+    <div className="bg-slate-50 rounded-2xl p-6 sm:p-10 border border-slate-200 space-y-8">
       <div className="text-center max-w-2xl mx-auto space-y-2">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
-          <Handshake className="w-4 h-4 text-emerald-700" />
-          <span>Mitra &amp; Kerjasama Kami</span>
-        </div>
-        <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-          Telah Bekerja Sama &amp; Dipercaya Oleh
-        </h2>
+        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Mitra kami</h2>
         <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
           Daftar usaha kuliner, catering, serta penyuplai, tengkulak pasar, &amp; petani yang bermitra dengan Cahaya
           Sayur AR.
@@ -84,12 +78,12 @@ export default function PartnerSection() {
             </div>
 
             <div className="space-y-1 min-w-0">
-              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded inline-block truncate max-w-full">
+              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded inline-block truncate max-w-full">
                 {partner.category}
               </span>
-              <h3 className="font-extrabold text-slate-900 text-sm truncate">{partner.name}</h3>
+              <h3 className="font-bold text-slate-900 text-sm truncate">{partner.name}</h3>
               {partner.description && (
-                <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">{partner.description}</p>
+                <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">{partner.description}</p>
               )}
             </div>
           </div>

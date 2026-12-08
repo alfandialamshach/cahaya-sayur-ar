@@ -32,14 +32,14 @@ export default function RecipientFormCard({
   });
   const error = (name: keyof RecipientForm) =>
     errors[name] ? (
-      <p id={`error-${name}`} role="alert" className="text-[11px] font-semibold text-rose-600">
+      <p id={`error-${name}`} role="alert" className="text-xs font-semibold text-rose-600">
         {errors[name]}
       </p>
     ) : null;
 
   return (
-    <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
-      <h2 className="font-extrabold text-slate-900 text-lg border-b border-slate-100 pb-3 flex items-center gap-2">
+    <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+      <h2 className="font-bold text-slate-900 text-lg border-b border-slate-100 pb-3 flex items-center gap-2">
         <Truck className="w-5 h-5 text-emerald-700" />
         <span>Alamat Pengiriman &amp; Penerima</span>
       </h2>
@@ -100,7 +100,7 @@ export default function RecipientFormCard({
         <p className="text-xs font-bold text-slate-800">
           {zone.name} · tarif normal {formatRupiah(zone.baseFee)}
         </p>
-        <p className="text-[11px] text-slate-500">{zone.description}</p>
+        <p className="text-xs text-slate-500">{zone.description}</p>
       </div>
 
       <div className="space-y-1.5">

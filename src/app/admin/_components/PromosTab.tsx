@@ -92,7 +92,7 @@ export default function PromosTab({ products }: { products: Product[] }) {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-800 p-4 sm:p-6 rounded-2xl border border-slate-700 shadow-sm">
           <div>
-            <h2 className="text-lg font-black text-white flex items-center gap-2">
+            <h2 className="text-lg font-bold text-white flex items-center gap-2">
               <Tag className="w-5 h-5 text-amber-400" />
               <span>Manajemen Kode Voucher &amp; Promo</span>
             </h2>
@@ -103,7 +103,7 @@ export default function PromosTab({ products }: { products: Product[] }) {
 
           <button
             onClick={handleOpenAddPromo}
-            className="bg-emerald-700 hover:bg-emerald-500 text-white text-xs font-extrabold px-4 py-3 rounded-2xl shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 cursor-pointer transition-all shrink-0"
+            className="bg-emerald-700 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-3 rounded-2xl flex items-center justify-center gap-2 cursor-pointer transition-all shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Tambah Voucher Baru</span>
@@ -120,13 +120,13 @@ export default function PromosTab({ products }: { products: Product[] }) {
           {promos.map((promo) => (
             <div
               key={promo.id}
-              className={`bg-slate-800 border rounded-3xl p-5 space-y-4 shadow-md transition-all relative overflow-hidden ${
+              className={`bg-slate-800 border rounded-2xl p-5 space-y-4 shadow-md transition-all relative overflow-hidden ${
                 promo.isActive ? 'border-slate-700' : 'border-slate-800 opacity-60'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="space-y-1.5">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono font-extrabold text-sm tracking-wider">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono font-bold text-sm tracking-wider">
                     <Tag className="w-3.5 h-3.5" />
                     <span>{promo.code}</span>
                   </div>
@@ -135,15 +135,15 @@ export default function PromosTab({ products }: { products: Product[] }) {
                   {/* Scope Badge */}
                   <div className="pt-1">
                     {promo.applicableScope === 'product' ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-teal-950 text-teal-300 border border-teal-700 px-2.5 py-0.5 rounded-full">
+                      <span className="inline-flex items-center gap-1 text-xs font-bold bg-teal-950 text-teal-300 border border-teal-700 px-2.5 py-0.5 rounded-full">
                         Khusus produk: {promo.applicableProductName || 'Spesifik'}
                       </span>
                     ) : promo.applicableScope === 'category' ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-indigo-950 text-indigo-300 border border-indigo-700 px-2.5 py-0.5 rounded-full">
+                      <span className="inline-flex items-center gap-1 text-xs font-bold bg-indigo-950 text-indigo-300 border border-indigo-700 px-2.5 py-0.5 rounded-full">
                         Khusus kategori: {promo.applicableCategory}
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-slate-700 text-slate-300 border border-slate-600 px-2.5 py-0.5 rounded-full">
+                      <span className="inline-flex items-center gap-1 text-xs font-bold bg-slate-700 text-slate-300 border border-slate-600 px-2.5 py-0.5 rounded-full">
                         Berlaku semua produk
                       </span>
                     )}
@@ -154,7 +154,7 @@ export default function PromosTab({ products }: { products: Product[] }) {
                   onClick={async () => {
                     if (await togglePromoStatus(promo.id)) showToast(`Status voucher "${promo.code}" diubah.`, 'info');
                   }}
-                  className={`px-3 py-1 rounded-full text-[10px] font-black uppercase border transition-colors shrink-0 cursor-pointer ${
+                  className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors shrink-0 cursor-pointer ${
                     promo.isActive
                       ? 'bg-emerald-950 text-emerald-300 border-emerald-700 hover:bg-emerald-900'
                       : 'bg-slate-900 text-slate-400 border-slate-700 hover:bg-slate-800'
@@ -167,7 +167,7 @@ export default function PromosTab({ products }: { products: Product[] }) {
               <div className="border-t border-slate-700/80 pt-3 flex items-center justify-between text-xs">
                 <div className="space-y-0.5">
                   <div className="text-slate-400 font-medium">Diskon:</div>
-                  <div className="font-extrabold text-emerald-400 text-sm">
+                  <div className="font-bold text-emerald-400 text-sm">
                     {promo.discountType === 'percentage'
                       ? `${promo.discountValue}%`
                       : formatRupiah(promo.discountValue)}
@@ -212,9 +212,9 @@ export default function PromosTab({ products }: { products: Product[] }) {
       </div>
       {isPromoModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-slate-800 border border-slate-700 rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl relative my-auto">
+          <div className="bg-slate-800 border border-slate-700 rounded-2xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl relative my-auto">
             <div className="flex items-center justify-between border-b border-slate-700 pb-4">
-              <h3 className="font-extrabold text-lg text-white flex items-center gap-2">
+              <h3 className="font-bold text-lg text-white flex items-center gap-2">
                 <Tag className="w-5 h-5 text-amber-400" />
                 <span>{editingPromo ? 'Edit Kode Voucher' : 'Tambah Voucher Baru'}</span>
               </h3>
@@ -225,7 +225,7 @@ export default function PromosTab({ products }: { products: Product[] }) {
 
             <form onSubmit={handleSavePromo} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Kode Voucher *</label>
+                <label className="block text-xs font-bold text-slate-300 mb-1">Kode Voucher *</label>
                 <input
                   type="text"
                   required
@@ -238,9 +238,7 @@ export default function PromosTab({ products }: { products: Product[] }) {
 
               {/* Target Scope Selection */}
               <div>
-                <label className="block text-xs font-bold text-slate-300 uppercase mb-1">
-                  Cakupan Berlaku Voucher *
-                </label>
+                <label className="block text-xs font-bold text-slate-300 mb-1">Cakupan Berlaku Voucher *</label>
                 <select
                   value={promoScopeInput}
                   onChange={(e) => setPromoScopeInput(e.target.value as 'all' | 'category' | 'product')}
@@ -255,9 +253,7 @@ export default function PromosTab({ products }: { products: Product[] }) {
               {/* Specific Product Picker */}
               {promoScopeInput === 'product' && (
                 <div className="bg-slate-900 p-3.5 rounded-2xl border border-slate-700 space-y-1.5 animate-in fade-in duration-200">
-                  <label className="block text-xs font-bold text-teal-300 uppercase">
-                    Pilih Produk Spesifik Target *
-                  </label>
+                  <label className="block text-xs font-bold text-teal-300">Pilih Produk Spesifik Target *</label>
                   <select
                     value={promoProductIdInput}
                     onChange={(e) => setPromoProductIdInput(Number(e.target.value))}
@@ -275,9 +271,7 @@ export default function PromosTab({ products }: { products: Product[] }) {
               {/* Specific Category Picker */}
               {promoScopeInput === 'category' && (
                 <div className="bg-slate-900 p-3.5 rounded-2xl border border-slate-700 space-y-1.5 animate-in fade-in duration-200">
-                  <label className="block text-xs font-bold text-indigo-300 uppercase">
-                    Pilih Kategori Produk Target *
-                  </label>
+                  <label className="block text-xs font-bold text-indigo-300">Pilih Kategori Produk Target *</label>
                   <select
                     value={promoCategoryInput}
                     onChange={(e) => setPromoCategoryInput(e.target.value)}
@@ -294,7 +288,7 @@ export default function PromosTab({ products }: { products: Product[] }) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Tipe Diskon *</label>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">Tipe Diskon *</label>
                   <select
                     value={promoTypeInput}
                     onChange={(e) => setPromoTypeInput(e.target.value as 'percentage' | 'fixed')}
@@ -306,7 +300,7 @@ export default function PromosTab({ products }: { products: Product[] }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">
+                  <label className="block text-xs font-bold text-slate-300 mb-1">
                     {promoTypeInput === 'percentage' ? 'Nilai Persen (%) *' : 'Nominal Potongan (Rp) *'}
                   </label>
                   <input
@@ -322,9 +316,7 @@ export default function PromosTab({ products }: { products: Product[] }) {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 uppercase mb-1">
-                  Minimal Belanja Subtotal (Rp)
-                </label>
+                <label className="block text-xs font-bold text-slate-300 mb-1">Minimal Belanja Subtotal (Rp)</label>
                 <input
                   type="number"
                   min={0}
@@ -336,7 +328,7 @@ export default function PromosTab({ products }: { products: Product[] }) {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Deskripsi Voucher</label>
+                <label className="block text-xs font-bold text-slate-300 mb-1">Deskripsi Voucher</label>
                 <input
                   type="text"
                   value={promoDescInput}
@@ -369,7 +361,7 @@ export default function PromosTab({ products }: { products: Product[] }) {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-emerald-700 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-lg shadow-emerald-600/30 transition-all cursor-pointer"
+                  className="px-5 py-2 bg-emerald-700 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-all cursor-pointer"
                 >
                   {editingPromo ? 'Simpan Perubahan' : 'Tambah Voucher'}
                 </button>

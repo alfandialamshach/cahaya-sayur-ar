@@ -84,7 +84,7 @@ function ProductCatalogContent() {
       {/* Header Title */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight">Katalog Produk Sayur &amp; Pangan</h1>
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Katalog produk</h1>
           <p className="text-slate-500 text-sm mt-1">
             Pilihan lengkap sayuran hidroponik, bumbu segar, dan kebutuhan harian.
           </p>
@@ -116,7 +116,7 @@ function ProductCatalogContent() {
               onClick={() => setSelectedCategory('semua')}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                 selectedCategory === 'semua'
-                  ? 'bg-emerald-700 text-white shadow-md shadow-emerald-600/20'
+                  ? 'bg-emerald-700 text-white shadow-md'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
@@ -130,7 +130,7 @@ function ProductCatalogContent() {
                   onClick={() => setSelectedCategory(cat.slug)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-emerald-700 text-white shadow-md shadow-emerald-600/20'
+                      ? 'bg-emerald-700 text-white shadow-md'
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                   }`}
                 >
@@ -153,7 +153,7 @@ function ProductCatalogContent() {
               <option value="rekomendasi">Rekomendasi Utama</option>
               <option value="harga-terendah">Harga: Terendah ke Tertinggi</option>
               <option value="harga-tertinggi">Harga: Tertinggi ke Terendah</option>
-              <option value="terbaru">Terbaru &amp; Baru Dipanen</option>
+              <option value="terbaru">Terbaru</option>
             </select>
           </div>
         </div>
@@ -185,7 +185,7 @@ function ProductCatalogContent() {
           loadError
             ? 'Produk belum dapat dimuat dari server. Silakan muat ulang halaman beberapa saat lagi.'
             : favOnly
-              ? 'Belum ada produk favorit. Klik ikon hati pada produk untuk meyakinkan produk kesukaan Anda!'
+              ? 'Belum ada produk favorit. Klik ikon hati pada produk untuk menandai produk kesukaan Anda.'
               : 'Tidak ada produk yang sesuai dengan kriteria pencarian atau filter Anda.'
         }
       />

@@ -10,18 +10,7 @@ import CartItem from '@/src/components/CartItem';
 import EmptyState from '@/src/components/EmptyState';
 import Button from '@/src/components/Button';
 import { calculateShipping, SHIPPING_ZONES, MAX_FREE_SHIPPING_SUBSIDY } from '@/src/utils/shipping';
-import {
-  ShoppingBag,
-  ArrowRight,
-  Trash2,
-  ShieldCheck,
-  Truck,
-  ArrowLeft,
-  Sparkles,
-  MapPin,
-  PartyPopper,
-  Info,
-} from 'lucide-react';
+import { ShoppingBag, ArrowRight, Trash2, ShieldCheck, Truck, ArrowLeft, Sparkles, MapPin, Info } from 'lucide-react';
 
 import { usePromoStore } from '@/src/store/promoStore';
 import { askConfirm } from '@/src/store/confirmStore';
@@ -103,7 +92,7 @@ export default function CartPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-3">
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight flex items-center gap-3">
             <span>Keranjang Belanja</span>
             <span className="text-sm font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">
               {getItemCount()} Item
@@ -124,26 +113,16 @@ export default function CartPage() {
       </div>
 
       {/* Special Banner: Hajatan & Borongan Request */}
-      <div className="bg-gradient-to-r from-amber-500 via-amber-600 to-emerald-700 text-slate-950 p-4 sm:p-5 rounded-2xl shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-slate-950 text-amber-400 flex items-center justify-center shrink-0 shadow-inner">
-            <PartyPopper className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="font-extrabold text-sm text-slate-950">
-              Butuh Sayuran Segar Jumlah Besar / Porsi Hajatan?
-            </div>
-            <div className="text-xs text-slate-900 font-medium">
-              Bisa pesan borongan &amp; request jenis sayur/bumbu khusus dengan harga terjangkau!
-            </div>
-          </div>
-        </div>
+      <div className="bg-amber-50 border border-amber-200 p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p className="text-sm text-slate-700">
+          Butuh jumlah besar untuk hajatan? Jenis dan kiloannya bisa Anda tentukan.
+        </p>
         <Link
           href="/pesanan-hajatan"
-          className="bg-slate-950 hover:bg-slate-900 text-amber-300 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-md transition-all shrink-0 flex items-center gap-1.5"
+          className="text-sm font-bold text-emerald-700 hover:text-emerald-800 shrink-0 flex items-center gap-1 py-1"
         >
-          <span>Request Hajatan</span>
-          <ArrowRight className="w-4 h-4 text-amber-400" />
+          <span>Pesanan hajatan</span>
+          <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
 
@@ -170,8 +149,8 @@ export default function CartPage() {
 
         {/* Right: Summary Card */}
         <div className="lg:col-span-4">
-          <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-6 lg:sticky lg:top-24">
-            <h2 className="font-extrabold text-slate-900 text-lg border-b border-slate-100 pb-3">Ringkasan Belanja</h2>
+          <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-6 lg:sticky lg:top-24">
+            <h2 className="font-bold text-slate-900 text-lg border-b border-slate-100 pb-3">Ringkasan Belanja</h2>
 
             {/* Shipping Zone Selector */}
             <div className="space-y-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
@@ -190,13 +169,13 @@ export default function CartPage() {
                   </option>
                 ))}
               </select>
-              <div className="text-[10px] text-slate-500 leading-tight">{shippingCalc.zone.description}</div>
+              <div className="text-xs text-slate-500 leading-tight">{shippingCalc.zone.description}</div>
             </div>
 
             {/* Active Promo Badges (1-Click Apply) */}
             {activePromos.length > 0 && (
               <div className="space-y-1.5 bg-amber-50/70 p-3 rounded-2xl border border-amber-200">
-                <div className="text-[11px] font-bold text-amber-900 flex items-center gap-1">
+                <div className="text-xs font-bold text-amber-900 flex items-center gap-1">
                   <Sparkles className="w-3.5 h-3.5 text-amber-600 fill-amber-500" />
                   <span>Voucher Aktif Hari Ini (Klik untuk Pasang):</span>
                 </div>
@@ -217,11 +196,11 @@ export default function CartPage() {
                           showToast(result.message, 'warning');
                         }
                       }}
-                      className="text-[10px] font-mono font-bold bg-white hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 border border-slate-300 hover:border-emerald-400 px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 cursor-pointer shadow-sm"
+                      className="text-xs font-mono font-bold bg-white hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 border border-slate-300 hover:border-emerald-400 px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 cursor-pointer shadow-sm"
                       title={p.description}
                     >
                       <span>{p.code}</span>
-                      <span className="text-[9px] text-emerald-700 font-extrabold">
+                      <span className="text-xs text-emerald-700 font-bold">
                         ({p.discountType === 'percentage' ? `${p.discountValue}%` : `-${formatRupiah(p.discountValue)}`}
                         )
                       </span>
@@ -240,7 +219,7 @@ export default function CartPage() {
                   placeholder="Contoh: SEGAR10"
                   value={promoCode}
                   onChange={(e) => setPromoCode(e.target.value)}
-                  className="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 text-xs font-semibold rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 uppercase"
+                  className="flex-1 min-w-0 px-3.5 py-2 bg-slate-50 border border-slate-200 text-xs font-semibold rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 uppercase"
                 />
                 <button
                   type="submit"
@@ -250,7 +229,7 @@ export default function CartPage() {
                 </button>
               </div>
               {promoApplied && (
-                <div className="text-[11px] font-bold text-emerald-700 flex items-center justify-between bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
+                <div className="text-xs font-bold text-emerald-700 flex items-center justify-between bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
                   <div className="flex items-center gap-1">
                     <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
                     <span>Kupon {appliedPromoName} Aktif</span>
@@ -292,14 +271,14 @@ export default function CartPage() {
               <div className="flex justify-between items-center pt-1 border-t border-dashed border-slate-200">
                 <span className="font-semibold text-slate-800">Ongkos Kirim Final</span>
                 {shippingCalc.netShippingFee === 0 ? (
-                  <span className="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-md">
+                  <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-md">
                     100% GRATIS ONGKIR
                   </span>
                 ) : (
                   <div className="text-right">
                     <span className="font-bold text-slate-900">{formatRupiah(shippingCalc.netShippingFee)}</span>
                     {shippingCalc.isEligibleForFreeShipping && (
-                      <div className="text-[10px] font-bold text-amber-700">
+                      <div className="text-xs font-bold text-amber-700">
                         (Kelebihan Jarak {shippingCalc.zone.distanceKm})
                       </div>
                     )}
@@ -309,7 +288,7 @@ export default function CartPage() {
 
               {/* Free Shipping Alert Box */}
               {!shippingCalc.isEligibleForFreeShipping ? (
-                <div className="text-[11px] text-amber-800 bg-amber-50 p-3 rounded-2xl border border-amber-200 space-y-1">
+                <div className="text-xs text-amber-800 bg-amber-50 p-3 rounded-2xl border border-amber-200 space-y-1">
                   <div className="font-bold flex items-center gap-1">
                     <Info className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                     <span>Belum Memenuhi Syarat Gratis Ongkir</span>
@@ -320,7 +299,7 @@ export default function CartPage() {
                   </div>
                 </div>
               ) : shippingCalc.excessShippingFee > 0 ? (
-                <div className="text-[11px] text-blue-900 bg-blue-50 p-3 rounded-2xl border border-blue-200 space-y-1">
+                <div className="text-xs text-blue-900 bg-blue-50 p-3 rounded-2xl border border-blue-200 space-y-1">
                   <div className="font-bold flex items-center gap-1 text-blue-800">
                     <Info className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                     <span>Potongan Subsidi Ongkir Dipasang</span>
@@ -332,14 +311,14 @@ export default function CartPage() {
                   </div>
                 </div>
               ) : (
-                <div className="text-[11px] text-emerald-900 bg-emerald-50 p-3 rounded-2xl border border-emerald-200 font-medium">
+                <div className="text-xs text-emerald-900 bg-emerald-50 p-3 rounded-2xl border border-emerald-200 font-medium">
                   Pesanan Anda memenuhi syarat <strong>100% GRATIS ONGKIR</strong>!
                 </div>
               )}
 
               <div className="border-t border-slate-200 pt-3 flex justify-between items-baseline">
                 <span className="font-bold text-slate-900 text-base">Total Bayar</span>
-                <span className="font-black text-emerald-700 text-2xl">{formatRupiah(grandTotal)}</span>
+                <span className="font-bold text-emerald-700 text-2xl">{formatRupiah(grandTotal)}</span>
               </div>
             </div>
 
@@ -348,12 +327,7 @@ export default function CartPage() {
               href={`/checkout?zone=${selectedZoneId}${promoApplied ? `&promo=${encodeURIComponent(appliedPromoName)}` : ''}`}
               className="block"
             >
-              <Button
-                variant="primary"
-                size="lg"
-                fullWidth
-                className="font-extrabold bg-emerald-700 hover:bg-emerald-800 shadow-lg shadow-emerald-600/30"
-              >
+              <Button variant="primary" size="lg" fullWidth className="font-bold bg-emerald-700 hover:bg-emerald-800">
                 <span>Lanjut ke Checkout</span>
                 <ArrowRight className="w-5 h-5" />
               </Button>
@@ -378,12 +352,12 @@ export default function CartPage() {
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-[11px] text-slate-500 font-medium">Total Bayar ({getItemCount()} item)</div>
-            <div className="font-black text-emerald-700 text-lg leading-tight truncate">{formatRupiah(grandTotal)}</div>
+            <div className="text-xs text-slate-500 font-medium">Total Bayar ({getItemCount()} item)</div>
+            <div className="font-bold text-emerald-700 text-lg leading-tight truncate">{formatRupiah(grandTotal)}</div>
           </div>
           <Link
             href={`/checkout?zone=${selectedZoneId}${promoApplied ? `&promo=${encodeURIComponent(appliedPromoName)}` : ''}`}
-            className="shrink-0 inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-sm px-5 py-3 rounded-xl shadow-lg shadow-emerald-600/30 transition-colors"
+            className="shrink-0 inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm px-5 py-3 rounded-xl transition-colors"
           >
             <span>Checkout</span>
             <ArrowRight className="w-4 h-4" />

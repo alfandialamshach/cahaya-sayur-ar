@@ -1,17 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import {
-  MapPin,
-  Phone,
-  Clock,
-  ShieldCheck,
-  Truck,
-  Heart,
-  Navigation,
-  ExternalLink,
-  Handshake,
-  Search,
-} from 'lucide-react';
+import { MapPin, Phone, Clock, Navigation, ExternalLink, Search } from 'lucide-react';
 
 export default function Footer() {
   const searchPlace = 'Cahaya Sayur AR, Kalipetung, Klapagading, Wangon, Banyumas';
@@ -37,7 +26,7 @@ export default function Footer() {
 
             {/* Layanan Pelanggan */}
             <div className="space-y-3">
-              <h2 className="text-white font-bold text-base tracking-wide">Layanan Pelanggan &amp; Kemitraan</h2>
+              <h2 className="text-white font-bold text-base">Layanan Pelanggan &amp; Kemitraan</h2>
               <ul className="space-y-3 text-sm text-slate-400">
                 <li className="flex items-start gap-2.5">
                   <MapPin className="w-4 h-4 text-emerald-400 shrink-0 mt-1" />
@@ -56,7 +45,7 @@ export default function Footer() {
 
             {/* Navigasi Cepat */}
             <div className="pt-2">
-              <p className="text-xs uppercase tracking-wider text-slate-400 font-bold mb-2">Navigasi Utama</p>
+              <p className="text-xs text-slate-400 font-bold mb-2">Navigasi Utama</p>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-400">
                 <Link href="/" className="inline-block py-1.5 hover:text-emerald-400 transition-colors">
                   Beranda
@@ -84,30 +73,12 @@ export default function Footer() {
                 </Link>
               </div>
             </div>
-
-            <div className="flex items-center gap-3 pt-1 flex-wrap">
-              <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-medium bg-emerald-950/60 px-3 py-1.5 rounded-full border border-emerald-800/50">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                <span>100% Segar &amp; Alami</span>
-              </div>
-              <div className="flex items-center gap-1.5 text-xs text-teal-400 font-medium bg-teal-950/60 px-3 py-1.5 rounded-full border border-teal-800/50">
-                <Truck className="w-4 h-4 text-teal-400" />
-                <span>Area Wangon &amp; Sekitarnya</span>
-              </div>
-              <Link
-                href="/tentang"
-                className="flex items-center gap-1.5 text-xs text-amber-300 font-medium bg-amber-950/60 px-3 py-1.5 rounded-full border border-amber-800/50 hover:bg-amber-900/60 transition-colors"
-              >
-                <Handshake className="w-4 h-4 text-amber-400" />
-                <span>Mitra Pemasok &amp; Kuliner</span>
-              </Link>
-            </div>
           </div>
 
           {/* Right Column: Maps Section */}
           <div className="lg:col-span-6 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-white font-bold text-base tracking-wide flex items-center gap-2">
+              <h2 className="text-white font-bold text-base flex items-center gap-2">
                 <Navigation className="w-4 h-4 text-emerald-400" />
                 <span>Lokasi Toko Cahaya Sayur AR</span>
               </h2>
@@ -122,7 +93,7 @@ export default function Footer() {
               </a>
             </div>
 
-            <div className="relative w-full h-56 sm:h-60 rounded-2xl overflow-hidden border border-slate-700 shadow-lg bg-slate-800">
+            <div className="relative w-full h-56 sm:h-60 rounded-2xl overflow-hidden border border-slate-700 bg-slate-800">
               <iframe
                 title="Peta Lokasi Cahaya Sayur AR Kalipetung Wangon"
                 src={mapEmbedUrl}
@@ -135,7 +106,7 @@ export default function Footer() {
                 className="w-full h-full grayscale-[20%] contrast-[105%] hover:grayscale-0 transition-all duration-300"
               />
             </div>
-            <p className="text-[11px] text-slate-400 font-medium flex items-center gap-1">
+            <p className="text-xs text-slate-400 font-medium flex items-center gap-1">
               <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
               <span>Lokasi: Kalipetung, Klapagading, Kec. Wangon, Banyumas</span>
             </p>
@@ -145,11 +116,6 @@ export default function Footer() {
         {/* Bottom copyright */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
           <p>&copy; {new Date().getFullYear()} Cahaya Sayur AR. Hak Cipta Dilindungi Undang-Undang.</p>
-          <div className="flex items-center gap-1">
-            <span>Dibuat dengan</span>
-            <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
-            <span>untuk keluarga sehat Wangon.</span>
-          </div>
         </div>
       </div>
     </footer>

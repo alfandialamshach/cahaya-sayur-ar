@@ -13,13 +13,13 @@ export default function Toast() {
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className={`pointer-events-auto flex items-center justify-between p-4 rounded-xl shadow-lg border backdrop-blur-md transition-all duration-300 transform translate-y-0 ${
+          className={`pointer-events-auto flex items-center justify-between p-4 rounded-xl border backdrop-blur-md transition-all duration-300 transform translate-y-0 ${
             toast.type === 'success'
-              ? 'bg-emerald-950/90 text-emerald-100 border-emerald-700/50 shadow-emerald-900/20'
+              ? 'bg-emerald-950/90 text-emerald-100 border-emerald-700/50'
               : toast.type === 'error'
-                ? 'bg-rose-950/90 text-rose-100 border-rose-700/50 shadow-rose-900/20'
+                ? 'bg-rose-950/90 text-rose-100 border-rose-700/50'
                 : toast.type === 'warning'
-                  ? 'bg-amber-950/90 text-amber-100 border-amber-700/50 shadow-amber-900/20'
+                  ? 'bg-amber-950/90 text-amber-100 border-amber-700/50'
                   : 'bg-slate-900/90 text-slate-100 border-slate-700/50'
           }`}
         >

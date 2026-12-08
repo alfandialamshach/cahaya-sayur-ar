@@ -146,7 +146,7 @@ export default function AdminPage() {
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div className="min-w-0">
-              <h1 className="font-extrabold text-base sm:text-xl text-white truncate">Dashboard Admin</h1>
+              <h1 className="font-bold text-base sm:text-xl text-white truncate">Dashboard Admin</h1>
               <p className="text-xs text-slate-400 truncate">Kelola produk, pesanan, promo, dan mitra toko</p>
             </div>
           </div>
@@ -206,9 +206,9 @@ export default function AdminPage() {
                     setActiveTab(tab.id);
                   }}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`shrink-0 px-4 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-colors cursor-pointer ${
+                  className={`shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-emerald-700 text-white shadow-lg shadow-emerald-600/30'
+                      ? 'bg-emerald-700 text-white'
                       : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white'
                   }`}
                 >
@@ -216,14 +216,14 @@ export default function AdminPage() {
                   <span>{tab.label}</span>
                   {tab.count !== null && (
                     <span
-                      className={`px-1.5 py-0.5 rounded-md text-[10px] font-black ${isActive ? 'bg-emerald-800/60' : 'bg-slate-700'}`}
+                      className={`px-1.5 py-0.5 rounded-md text-xs font-bold ${isActive ? 'bg-emerald-800/60' : 'bg-slate-700'}`}
                     >
                       {tab.count}
                     </span>
                   )}
                   {tab.alert > 0 && (
                     <span
-                      className="min-w-5 h-5 px-1 bg-amber-400 text-slate-950 font-black text-[10px] rounded-full flex items-center justify-center animate-pulse"
+                      className="min-w-5 h-5 px-1 bg-amber-400 text-slate-950 font-bold text-xs rounded-full flex items-center justify-center animate-pulse"
                       title="Pesanan menunggu"
                     >
                       {tab.alert}

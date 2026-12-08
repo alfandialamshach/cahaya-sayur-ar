@@ -17,11 +17,7 @@ export default function AboutPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
       {/* Hero Header */}
       <div className="text-center max-w-3xl mx-auto space-y-4">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
-          <Leaf className="w-4 h-4 text-emerald-700" />
-          <span>Satu Tempat untuk Dapur Anda</span>
-        </div>
-        <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
+        <h1 className="text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight leading-tight">
           Hadir Menyediakan Sayur Segar &amp; Bumbu Dapur Harian
         </h1>
         <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
@@ -31,10 +27,9 @@ export default function AboutPage() {
       </div>
 
       {/* Natural Story Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-sm">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center bg-white rounded-2xl p-8 sm:p-12 border border-slate-200 shadow-sm">
         <div className="space-y-5">
-          <span className="text-xs font-extrabold text-emerald-700 uppercase tracking-widest">Cerita Singkat Kami</span>
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 leading-snug">
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 leading-snug">
             Berawal dari Kemudahan Belanja Dapur untuk Tetangga &amp; Warga Sekitar
           </h2>
           <p className="text-slate-600 text-sm leading-relaxed">
@@ -85,7 +80,7 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <div className="relative aspect-4/3 rounded-2xl overflow-hidden shadow-lg border border-slate-100">
+        <div className="relative aspect-4/3 rounded-2xl overflow-hidden border border-slate-100">
           <Image
             src="https://images.unsplash.com/photo-1595974482597-4b8da8879bc5?auto=format&fit=crop&w=800&q=80"
             alt="Sayuran segar Cahaya Sayur AR Wangon"
@@ -140,18 +135,14 @@ export default function AboutPage() {
       <PartnerSection />
 
       {/* CTA section */}
-      <div className="bg-emerald-900 text-white rounded-3xl p-8 sm:p-12 text-center space-y-6 max-w-4xl mx-auto shadow-xl">
-        <h2 className="text-2xl sm:text-3xl font-black">Butuh Sayuran Segar untuk Masak Hari Ini?</h2>
+      <div className="bg-emerald-900 text-white rounded-2xl p-8 sm:p-12 text-center space-y-6 max-w-4xl mx-auto">
+        <h2 className="text-2xl sm:text-3xl font-bold">Butuh Sayuran Segar untuk Masak Hari Ini?</h2>
         <p className="text-emerald-200 text-sm max-w-xl mx-auto leading-relaxed">
           Silakan lihat pilihan produk segar kami atau hubungi kami untuk bertanya stok harian.
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
           <Link href="/produk">
-            <Button
-              variant="primary"
-              size="lg"
-              className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-8"
-            >
+            <Button variant="light" size="lg" className="px-8">
               <span>Lihat Produk Segar</span>
               <ArrowRight className="w-5 h-5" />
             </Button>

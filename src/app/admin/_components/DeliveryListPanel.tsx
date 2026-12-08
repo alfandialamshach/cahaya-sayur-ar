@@ -78,7 +78,7 @@ export default function DeliveryListPanel({ orders }: { orders: OrderRecord[] })
           <>
             {groups.map((g) => (
               <div key={g.slot} className="space-y-2">
-                <h3 className="text-xs font-black uppercase text-emerald-400">
+                <h3 className="text-xs font-bold text-emerald-400">
                   {g.slot} · {g.stops.length} antaran
                 </h3>
                 <ol className="space-y-2">

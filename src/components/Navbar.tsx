@@ -163,7 +163,7 @@ export default function Navbar() {
             >
               <Heart className="w-5 h-5" />
               {favoriteCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-rose-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center animate-pulse">
+                <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-rose-600 text-white text-xs font-bold rounded-full flex items-center justify-center animate-pulse">
                   {favoriteCount}
                 </span>
               )}
@@ -172,12 +172,12 @@ export default function Navbar() {
             {/* Cart Counter Button */}
             <Link
               href="/keranjang"
-              className="relative flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl shadow-md shadow-emerald-600/20 transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="relative flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl shadow-md transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             >
               <ShoppingBag className="w-5 h-5" />
               <span className="font-bold text-sm sr-only lg:not-sr-only">Keranjang</span>
               {itemCount > 0 && (
-                <span className="w-5 h-5 bg-white text-emerald-800 text-xs font-extrabold rounded-full flex items-center justify-center shadow-inner">
+                <span className="w-5 h-5 bg-white text-emerald-800 text-xs font-bold rounded-full flex items-center justify-center shadow-inner">
                   {itemCount}
                 </span>
               )}
@@ -217,11 +217,9 @@ export default function Navbar() {
 
                 {/* Dropdown Menu */}
                 {userDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50 animate-in fade-in duration-150">
+                  <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl border border-slate-100 py-2 z-50 animate-in fade-in duration-150">
                     <div className="px-4 py-3 border-b border-slate-100">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 mb-0.5">
-                        Akun Terverifikasi
-                      </div>
+                      <div className="text-xs font-bold text-emerald-700 mb-0.5">Akun Terverifikasi</div>
                       <p className="text-sm font-bold text-slate-900 truncate">{customer.fullName}</p>
                       <p className="text-xs text-slate-500 truncate">{customer.email}</p>
                     </div>
@@ -312,7 +310,7 @@ export default function Navbar() {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-slate-100 bg-white px-4 pt-3 pb-6 space-y-2 shadow-lg max-h-[calc(100dvh-7rem)] overflow-y-auto">
+        <div className="lg:hidden border-t border-slate-100 bg-white px-4 pt-3 pb-6 space-y-2 max-h-[calc(100dvh-7rem)] overflow-y-auto">
           {/* Status Pelanggan di Menu Mobile */}
           <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100 mb-2">
             {isCustomerLoggedIn && customer ? (
@@ -336,7 +334,7 @@ export default function Navbar() {
                   </div>
                   <div>
                     <p className="text-xs font-bold text-slate-900 leading-tight">{customer.fullName}</p>
-                    <p className="text-[10px] text-emerald-700 font-medium">Akun Terverifikasi</p>
+                    <p className="text-xs text-emerald-700 font-medium">Akun Terverifikasi</p>
                   </div>
                 </div>
                 <button

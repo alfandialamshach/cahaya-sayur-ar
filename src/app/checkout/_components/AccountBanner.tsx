@@ -30,7 +30,7 @@ export default function AccountBanner({ customer }: { customer: Customer | null 
             )}
           </div>
           <div>
-            <div className="text-[11px] font-bold text-emerald-800">Masuk sebagai</div>
+            <div className="text-xs font-bold text-emerald-800">Masuk sebagai</div>
             <div className="text-sm font-bold text-slate-900">{customer.fullName}</div>
             <div className="text-xs text-slate-500">{customer.email}</div>
           </div>
@@ -46,7 +46,7 @@ export default function AccountBanner({ customer }: { customer: Customer | null 
     <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
       <div>
         <p className="text-xs font-bold text-slate-800">Sudah punya akun?</p>
-        <p className="text-[11px] text-slate-500">
+        <p className="text-xs text-slate-500">
           Masuk untuk mengisi otomatis data penerima &amp; memantau status pesanan.
         </p>
       </div>

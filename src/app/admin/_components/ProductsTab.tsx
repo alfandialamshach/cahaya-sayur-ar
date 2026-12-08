@@ -202,8 +202,8 @@ export default function ProductsTab({
               <span>Total Produk</span>
               <Package className="w-4 h-4 text-emerald-400" />
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-white">{products.length}</div>
-            <div className="text-[11px] text-emerald-400 font-semibold">Tersedia di katalog</div>
+            <div className="text-2xl sm:text-3xl font-bold text-white">{products.length}</div>
+            <div className="text-xs text-emerald-400 font-semibold">Tersedia di katalog</div>
           </div>
 
           <div className="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-5 space-y-1 shadow-sm">
@@ -211,8 +211,8 @@ export default function ProductsTab({
               <span>Total Stok Tersebar</span>
               <Sparkles className="w-4 h-4 text-amber-400" />
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-white">{totalStock}</div>
-            <div className={`text-[11px] font-semibold ${lowStockCount > 0 ? 'text-rose-400' : 'text-amber-400'}`}>
+            <div className="text-2xl sm:text-3xl font-bold text-white">{totalStock}</div>
+            <div className={`text-xs font-semibold ${lowStockCount > 0 ? 'text-rose-400' : 'text-amber-400'}`}>
               {lowStockCount > 0 ? `${lowStockCount} produk stok menipis/habis` : 'Unit siap dipanen/jual'}
             </div>
           </div>
@@ -222,8 +222,8 @@ export default function ProductsTab({
               <span>Produk Unggulan</span>
               <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-white">{featuredCount}</div>
-            <div className="text-[11px] text-slate-400 font-semibold">Tampil di beranda</div>
+            <div className="text-2xl sm:text-3xl font-bold text-white">{featuredCount}</div>
+            <div className="text-xs text-slate-400 font-semibold">Tampil di beranda</div>
           </div>
 
           <div className="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-5 space-y-1 shadow-sm">
@@ -231,8 +231,8 @@ export default function ProductsTab({
               <span>Rata-Rata Harga</span>
               <Tag className="w-4 h-4 text-teal-400" />
             </div>
-            <div className="text-xl sm:text-2xl font-black text-white">{formatRupiah(avgPrice)}</div>
-            <div className="text-[11px] text-teal-400 font-semibold">Per item produk</div>
+            <div className="text-xl sm:text-2xl font-bold text-white">{formatRupiah(avgPrice)}</div>
+            <div className="text-xs text-teal-400 font-semibold">Per item produk</div>
           </div>
         </div>
 
@@ -267,7 +267,7 @@ export default function ProductsTab({
           <div className="flex items-center gap-2 flex-wrap">
             <button
               onClick={() => openModal()}
-              className="bg-emerald-700 hover:bg-emerald-500 text-white font-extrabold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-md shadow-emerald-600/30 transition-all cursor-pointer"
+              className="bg-emerald-700 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-md transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Tambah Produk Baru</span>
@@ -308,7 +308,7 @@ export default function ProductsTab({
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs block md:table">
-                <thead className="hidden md:table-header-group bg-slate-900/80 text-slate-300 uppercase font-extrabold border-b border-slate-700/80">
+                <thead className="hidden md:table-header-group bg-slate-900/80 text-slate-300 font-bold border-b border-slate-700/80">
                   <tr>
                     <th className="py-3.5 px-4">Produk</th>
                     <th className="py-3.5 px-4">Kategori</th>
@@ -326,7 +326,7 @@ export default function ProductsTab({
                     >
                       <td
                         data-label="Produk"
-                        className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                        className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-xs before:font-bold before:text-slate-500 before:mb-0.5"
                       >
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-xl overflow-hidden bg-slate-900 shrink-0 border border-slate-700 relative">
@@ -334,7 +334,7 @@ export default function ProductsTab({
                           </div>
                           <div>
                             <div className="font-bold text-white text-sm">{p.name}</div>
-                            <div className="text-[11px] text-slate-400">
+                            <div className="text-xs text-slate-400">
                               {p.unit} &bull; {p.origin || 'Lokal'}
                             </div>
                           </div>
@@ -342,24 +342,24 @@ export default function ProductsTab({
                       </td>
                       <td
                         data-label="Kategori"
-                        className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                        className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-xs before:font-bold before:text-slate-500 before:mb-0.5"
                       >
-                        <span className="bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg text-[11px] font-semibold">
+                        <span className="bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg text-xs font-semibold">
                           {p.categoryName}
                         </span>
                       </td>
                       <td
                         data-label="Harga Jual"
-                        className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                        className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-xs before:font-bold before:text-slate-500 before:mb-0.5"
                       >
                         <div className="font-bold text-emerald-400 text-sm">{formatRupiah(p.price)}</div>
                         {p.originalPrice && (
-                          <div className="text-[10px] text-slate-500 line-through">{formatRupiah(p.originalPrice)}</div>
+                          <div className="text-xs text-slate-500 line-through">{formatRupiah(p.originalPrice)}</div>
                         )}
                       </td>
                       <td
                         data-label="Stok"
-                        className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                        className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-xs before:font-bold before:text-slate-500 before:mb-0.5"
                       >
                         <span
                           className={`font-bold ${availableStock(p) <= LOW_STOCK ? 'text-rose-400' : 'text-slate-200'}`}
@@ -367,23 +367,23 @@ export default function ProductsTab({
                           {availableStock(p)} unit
                         </span>
                         {availableStock(p) <= LOW_STOCK && (
-                          <span className="ml-2 bg-rose-500/20 text-rose-300 border border-rose-500/30 px-2 py-0.5 rounded text-[10px] font-bold">
+                          <span className="ml-2 bg-rose-500/20 text-rose-300 border border-rose-500/30 px-2 py-0.5 rounded text-xs font-bold">
                             {availableStock(p) === 0 ? 'Habis' : 'Menipis'}
                           </span>
                         )}
                       </td>
                       <td
                         data-label="Status"
-                        className="block md:table-cell py-1.5 md:py-3 md:px-4 md:text-center before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                        className="block md:table-cell py-1.5 md:py-3 md:px-4 md:text-center before:content-[attr(data-label)] before:block md:before:hidden before:text-xs before:font-bold before:text-slate-500 before:mb-0.5"
                       >
                         <div className="flex items-center justify-center gap-1">
                           {p.featured && (
-                            <span className="bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded text-[10px] font-bold">
+                            <span className="bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded text-xs font-bold">
                               Unggulan
                             </span>
                           )}
                           {p.isNew && (
-                            <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded text-[10px] font-bold">
+                            <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded text-xs font-bold">
                               Baru
                             </span>
                           )}
@@ -391,7 +391,7 @@ export default function ProductsTab({
                       </td>
                       <td
                         data-label="Aksi"
-                        className="block md:table-cell py-1.5 md:py-3 md:px-4 md:text-right before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                        className="block md:table-cell py-1.5 md:py-3 md:px-4 md:text-right before:content-[attr(data-label)] before:block md:before:hidden before:text-xs before:font-bold before:text-slate-500 before:mb-0.5"
                       >
                         <div className="flex items-center md:justify-end gap-2">
                           <button
@@ -420,9 +420,9 @@ export default function ProductsTab({
       </div>
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-800 border border-slate-700 rounded-3xl max-w-xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+          <div className="bg-slate-800 border border-slate-700 rounded-2xl max-w-xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-700 pb-4">
-              <h3 className="font-extrabold text-lg text-white">
+              <h3 className="font-bold text-lg text-white">
                 {editingProduct ? 'Edit Data Produk' : 'Tambah Produk Baru'}
               </h3>
               <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-white">
@@ -432,7 +432,7 @@ export default function ProductsTab({
 
             <form onSubmit={handleSaveProduct} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Nama Produk *</label>
+                <label className="block text-xs font-bold text-slate-300 mb-1">Nama Produk *</label>
                 <input
                   type="text"
                   required
@@ -445,7 +445,7 @@ export default function ProductsTab({
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Kategori *</label>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">Kategori *</label>
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value as CategorySlug })}
@@ -460,7 +460,7 @@ export default function ProductsTab({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Satuan *</label>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">Satuan *</label>
                   <input
                     type="text"
                     required
@@ -474,7 +474,7 @@ export default function ProductsTab({
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Harga Jual (Rp) *</label>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">Harga Jual (Rp) *</label>
                   <input
                     type="number"
                     required
@@ -486,7 +486,7 @@ export default function ProductsTab({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Harga Asli (Diskon)</label>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">Harga Asli (Diskon)</label>
                   <input
                     type="number"
                     value={formData.originalPrice}
@@ -499,7 +499,7 @@ export default function ProductsTab({
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Jumlah Stok *</label>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">Jumlah Stok *</label>
                   <input
                     type="number"
                     required
@@ -511,7 +511,7 @@ export default function ProductsTab({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Asal Produk</label>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">Asal Produk</label>
                   <input
                     type="text"
                     value={formData.origin}
@@ -523,7 +523,7 @@ export default function ProductsTab({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 uppercase mb-1">URL Gambar Produk</label>
+                <label className="block text-xs font-bold text-slate-300 mb-1">URL Gambar Produk</label>
                 <input
                   type="text"
                   value={formData.image}
@@ -534,7 +534,7 @@ export default function ProductsTab({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Deskripsi Produk</label>
+                <label className="block text-xs font-bold text-slate-300 mb-1">Deskripsi Produk</label>
                 <textarea
                   rows={2}
                   value={formData.description}
@@ -576,7 +576,7 @@ export default function ProductsTab({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-lg shadow-emerald-600/30 transition-all cursor-pointer flex items-center gap-1.5"
+                  className="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
                 >
                   <Check className="w-4 h-4" />
                   <span>Simpan Produk</span>

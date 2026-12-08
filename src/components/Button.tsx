@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+  variant?: 'primary' | 'light' | 'secondary' | 'outline' | 'ghost' | 'danger';
   size?: 'sm' | 'md' | 'lg';
   fullWidth?: boolean;
   children: React.ReactNode;
@@ -19,12 +19,12 @@ export default function Button({
     'inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-[0.98]';
 
   const variants = {
-    primary:
-      'bg-emerald-700 hover:bg-emerald-800 text-white shadow-md shadow-emerald-600/20 hover:shadow-lg hover:shadow-emerald-600/30',
+    primary: 'bg-emerald-700 hover:bg-emerald-800 text-white shadow-md',
+    light: 'bg-white hover:bg-emerald-50 text-emerald-900',
     secondary: 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-semibold',
     outline: 'border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-semibold',
     ghost: 'text-slate-700 hover:bg-slate-100 font-medium',
-    danger: 'bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-600/20',
+    danger: 'bg-rose-600 hover:bg-rose-700 text-white shadow-md',
   };
 
   const sizes = {

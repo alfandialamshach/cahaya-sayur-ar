@@ -143,8 +143,8 @@ function LoginContent() {
   if (isHydrated && isAuthenticated && customer) {
     return (
       <div className="min-h-[75vh] flex items-center justify-center p-4 bg-slate-50">
-        <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-lg border border-slate-200 text-center space-y-6">
-          <div className="relative w-20 h-20 mx-auto rounded-3xl overflow-hidden border-2 border-emerald-500 shadow-md bg-white">
+        <div className="bg-white rounded-2xl p-8 max-w-md w-full border border-slate-200 text-center space-y-6">
+          <div className="relative w-20 h-20 mx-auto rounded-2xl overflow-hidden border-2 border-emerald-500 shadow-md bg-white">
             {customer.avatar ? (
               <Image
                 src={customer.avatar}
@@ -155,7 +155,7 @@ function LoginContent() {
                 unoptimized
               />
             ) : (
-              <div className="w-full h-full bg-emerald-700 text-white text-3xl font-black flex items-center justify-center">
+              <div className="w-full h-full bg-emerald-700 text-white text-3xl font-bold flex items-center justify-center">
                 {customer.fullName.charAt(0).toUpperCase()}
               </div>
             )}
@@ -163,10 +163,10 @@ function LoginContent() {
           </div>
 
           <div className="space-y-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">
+            <span className="text-xs font-bold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">
               Sesi Anda Sedang Aktif
             </span>
-            <h1 className="text-xl font-black text-slate-900 pt-2">{customer.fullName}</h1>
+            <h1 className="text-xl font-bold text-slate-900 pt-2">{customer.fullName}</h1>
             <p className="text-xs text-slate-500">{customer.email}</p>
           </div>
 
@@ -207,9 +207,9 @@ function LoginContent() {
   // 2. KONDISI BELUM LOGIN: Form Masuk / Daftar
   return (
     <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 bg-slate-50">
-      <div className="bg-white rounded-3xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div className="bg-white rounded-2xl max-w-md w-full border border-slate-200 overflow-hidden">
         {/* Header Decorator */}
-        <div className="bg-gradient-to-r from-emerald-800 to-teal-900 p-6 sm:p-8 text-white text-center">
+        <div className="bg-emerald-800 p-6 sm:p-8 text-white text-center">
           <Link href="/" className="inline-block mb-3">
             <Image
               src="/logo.png"
@@ -220,7 +220,7 @@ function LoginContent() {
               priority
             />
           </Link>
-          <h1 className="text-xl sm:text-2xl font-black">
+          <h1 className="text-xl sm:text-2xl font-bold">
             {activeTab === 'login' ? 'Masuk ke Akun Anda' : 'Daftar Akun Pembeli Baru'}
           </h1>
           <p className="text-xs text-emerald-100 mt-1">
@@ -304,7 +304,7 @@ function LoginContent() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-emerald-600/30 transition-all cursor-pointer text-xs sm:text-sm flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3.5 rounded-2xl transition-all cursor-pointer text-xs sm:text-sm flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 <span>{loading ? 'Memproses Masuk...' : 'Masuk Sekarang'}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -403,7 +403,7 @@ function LoginContent() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-emerald-600/30 transition-all cursor-pointer text-xs sm:text-sm flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3.5 rounded-2xl transition-all cursor-pointer text-xs sm:text-sm flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 <span>{loading ? 'Mendaftarkan Akun...' : 'Daftar Akun Baru'}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -423,7 +423,7 @@ function LoginContent() {
           )}
 
           {/* Privacy Note */}
-          <div className="pt-2 text-center text-[10px] text-slate-500 flex items-center justify-center gap-1.5">
+          <div className="pt-2 text-center text-xs text-slate-500 flex items-center justify-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
             <span>Data Anda disimpan aman untuk kemudahan belanja sayur di Wangon.</span>
           </div>

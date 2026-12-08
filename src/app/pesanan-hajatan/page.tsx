@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { PartyPopper, Truck, ShieldCheck, CheckCircle2, ArrowLeft, ChefHat, HelpCircle, FileText } from 'lucide-react';
+import { ShieldCheck, CheckCircle2, ArrowLeft, HelpCircle, FileText } from 'lucide-react';
 import { useToastStore } from '@/src/store/toastStore';
 import Button from '@/src/components/Button';
 import HajatanInvoiceModal, { HajatanInvoiceData } from '@/src/components/HajatanInvoiceModal';
@@ -87,39 +87,16 @@ export default function PesananHajatanPage() {
       </div>
 
       {/* Hero Header Section */}
-      <div className="bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-950 rounded-3xl p-8 sm:p-12 text-white shadow-2xl relative overflow-hidden">
-        <div className="absolute right-0 top-0 -mr-16 -mt-16 w-80 h-80 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="max-w-3xl space-y-5 relative z-10">
-          <div className="inline-flex items-center gap-2 text-xs font-extrabold bg-amber-400 text-slate-950 px-3.5 py-1.5 rounded-full shadow-md">
-            <PartyPopper className="w-4 h-4" />
-            <span>LAYANAN BORONGAN HAJATAN &amp; SYUKURAN</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
-            Pesan Sayur Segar Porsi Besar Bebas Request Sesuai Kebutuhan Acara Anda
+      <div className="bg-emerald-900 rounded-2xl p-6 sm:p-10 text-white">
+        <div className="max-w-3xl space-y-3">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
+            Pesanan hajatan, syukuran, dan katering
           </h1>
-
           <p className="text-emerald-100 text-sm sm:text-base leading-relaxed">
-            Menyediakan pasokan sayuran segar, bumbu dapur, dan bahan olahan porsi borongan untuk Pernikahan, Khitanan,
-            Syukuran, Catering, maupun Restoran di wilayah Wangon &amp; sekitarnya. Disediakan dari penyuplai, pasar,
-            &amp; petani lokal dengan harga terjangkau!
+            Sayur dan bumbu dapur dalam jumlah besar untuk wilayah Wangon &amp; sekitarnya. Jenis dan kiloannya bebas
+            Anda tentukan.
           </p>
-
-          <div className="pt-2 flex flex-wrap gap-4 text-xs font-bold text-emerald-200">
-            <div className="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-xl backdrop-blur-sm border border-white/10">
-              <Truck className="w-4 h-4 text-amber-300" />
-              <span>Bisa Antar Subuh Jam 05:00 WIB</span>
-            </div>
-            <div className="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-xl backdrop-blur-sm border border-white/10">
-              <ShieldCheck className="w-4 h-4 text-amber-300" />
-              <span>Sayur Dipilah Fresh</span>
-            </div>
-            <div className="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-xl backdrop-blur-sm border border-white/10">
-              <ChefHat className="w-4 h-4 text-amber-300" />
-              <span>Harga Borongan Khusus</span>
-            </div>
-          </div>
+          <p className="text-sm text-emerald-200">Bisa diantar subuh jam 05:00 WIB.</p>
         </div>
       </div>
 
@@ -130,9 +107,9 @@ export default function PesananHajatanPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left Column: Hajatan Request Form */}
         <div className="lg:col-span-8 space-y-8">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
             <div className="border-b border-slate-100 pb-4">
-              <h2 className="font-black text-slate-900 text-xl flex items-center gap-2">
+              <h2 className="font-bold text-slate-900 text-xl flex items-center gap-2">
                 <FileText className="w-6 h-6 text-emerald-700" />
                 <span>Formulir Request Pesanan Hajatan</span>
               </h2>
@@ -250,7 +227,7 @@ export default function PesananHajatanPage() {
                   <label className="text-xs font-bold text-slate-700">
                     Daftar Sayur, Bumbu, &amp; Jumlah yang Diinginkan *
                   </label>
-                  <span className="text-[10px] text-emerald-700 font-bold">Bebas Request Apapun!</span>
+                  <span className="text-xs text-emerald-700 font-bold">Bebas Request Apapun!</span>
                 </div>
                 <textarea
                   required
@@ -281,7 +258,7 @@ export default function PesananHajatanPage() {
                   variant="primary"
                   size="lg"
                   fullWidth
-                  className="bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-base py-4 rounded-2xl shadow-xl shadow-emerald-600/30 flex items-center justify-center gap-2"
+                  className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-base py-4 rounded-2xl flex items-center justify-center gap-2"
                 >
                   <FileText className="w-5 h-5" />
                   <span>Lihat &amp; Buat Nota Request Hajatan ➔</span>
@@ -294,8 +271,8 @@ export default function PesananHajatanPage() {
         {/* Right Column: Why Choose Us & FAQ */}
         <div className="lg:col-span-4 space-y-6">
           {/* Guarantee Card */}
-          <div className="bg-emerald-950 text-white rounded-3xl p-6 sm:p-8 space-y-5 border border-emerald-800 shadow-xl">
-            <h3 className="font-extrabold text-lg text-emerald-300 flex items-center gap-2 border-b border-emerald-800/80 pb-3">
+          <div className="bg-emerald-950 text-white rounded-2xl p-6 sm:p-8 space-y-5 border border-emerald-800">
+            <h3 className="font-bold text-lg text-emerald-300 flex items-center gap-2 border-b border-emerald-800/80 pb-3">
               <ShieldCheck className="w-5 h-5 text-emerald-400" />
               <span>Keunggulan Layanan Hajatan</span>
             </h3>
@@ -335,8 +312,8 @@ export default function PesananHajatanPage() {
           </div>
 
           {/* FAQ Card */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
-            <h3 className="font-extrabold text-slate-900 text-base flex items-center gap-2 border-b border-slate-100 pb-3">
+          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <h3 className="font-bold text-slate-900 text-base flex items-center gap-2 border-b border-slate-100 pb-3">
               <HelpCircle className="w-5 h-5 text-emerald-700" />
               <span>Tanya Jawab (FAQ)</span>
             </h3>

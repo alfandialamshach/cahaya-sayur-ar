@@ -161,7 +161,7 @@ export default function OrdersTab({
         </div>
 
         {orders.length >= 500 && (
-          <p className="text-[11px] text-amber-300 px-1">
+          <p className="text-xs text-amber-300 px-1">
             Menampilkan pesanan terbaru saja (maksimal 500 per jenis). Pesanan lama tidak ikut tampil.
           </p>
         )}
@@ -184,7 +184,7 @@ export default function OrdersTab({
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs block md:table">
-                <thead className="hidden md:table-header-group bg-slate-900/80 text-slate-300 uppercase font-extrabold border-b border-slate-700/80">
+                <thead className="hidden md:table-header-group bg-slate-900/80 text-slate-300 font-bold border-b border-slate-700/80">
                   <tr>
                     <th className="py-3.5 px-4">No. Referensi / Tipe</th>
                     <th className="py-3.5 px-4">Tanggal &amp; Pemesan</th>
@@ -213,17 +213,17 @@ export default function OrdersTab({
                       >
                         <td
                           data-label="No. Referensi / Tipe"
-                          className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                          className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-xs before:font-bold before:text-slate-500 before:mb-0.5"
                         >
-                          <div className="font-mono font-black text-white text-sm">{ord.id}</div>
+                          <div className="font-mono font-bold text-white text-sm">{ord.id}</div>
                           <div className="mt-1">
                             {isHajatan ? (
-                              <span className="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded text-[10px] font-extrabold inline-flex items-center gap-1">
+                              <span className="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded text-xs font-bold inline-flex items-center gap-1">
                                 <PartyPopper className="w-3 h-3" />
                                 <span>Request Hajatan</span>
                               </span>
                             ) : (
-                              <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-extrabold inline-flex items-center gap-1">
+                              <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded text-xs font-bold inline-flex items-center gap-1">
                                 <ShoppingBag className="w-3 h-3" />
                                 <span>Pesanan Toko</span>
                               </span>
@@ -233,33 +233,33 @@ export default function OrdersTab({
 
                         <td
                           data-label="Pemesan"
-                          className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                          className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-xs before:font-bold before:text-slate-500 before:mb-0.5"
                         >
                           <div className="font-bold text-white">{name || 'Pelanggan'}</div>
-                          <div className="text-[11px] text-slate-400">WA: {wa}</div>
-                          <div className="text-[10px] text-slate-500">
+                          <div className="text-xs text-slate-400">WA: {wa}</div>
+                          <div className="text-xs text-slate-500">
                             {(isHajatan ? ord.hajatanData?.date : ord.checkoutData?.date) || ord.createdAt}
                           </div>
                         </td>
 
                         <td
                           data-label="Ringkasan"
-                          className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                          className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-xs before:font-bold before:text-slate-500 before:mb-0.5"
                         >
                           <div className="font-semibold text-slate-200">{summary}</div>
-                          <div className="text-[10px] text-slate-400 line-clamp-1">
+                          <div className="text-xs text-slate-400 line-clamp-1">
                             {isHajatan ? ord.hajatanData?.address : ord.checkoutData?.shippingZoneName}
                           </div>
                         </td>
 
                         <td
                           data-label="Total / Budget"
-                          className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                          className="block md:table-cell py-1.5 md:py-3 md:px-4 before:content-[attr(data-label)] before:block md:before:hidden before:text-xs before:font-bold before:text-slate-500 before:mb-0.5"
                         >
-                          <div className="font-black text-emerald-400 text-sm">{totalStr}</div>
+                          <div className="font-bold text-emerald-400 text-sm">{totalStr}</div>
                           {!isHajatan && ord.checkoutData && isDokuPayment(ord.checkoutData.paymentMethod) && (
                             <span
-                              className={`mt-1 inline-block px-2 py-0.5 rounded text-[10px] font-extrabold border ${ord.checkoutData.paymentStatus === 'PAID' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-amber-500/20 text-amber-300 border-amber-500/40'}`}
+                              className={`mt-1 inline-block px-2 py-0.5 rounded text-xs font-bold border ${ord.checkoutData.paymentStatus === 'PAID' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-amber-500/20 text-amber-300 border-amber-500/40'}`}
                             >
                               {ord.checkoutData.paymentStatus === 'PAID' ? 'LUNAS (DOKU)' : 'BELUM DIBAYAR (DOKU)'}
                             </span>
@@ -268,7 +268,7 @@ export default function OrdersTab({
 
                         <td
                           data-label="Status"
-                          className="block md:table-cell py-1.5 md:py-3 md:px-4 md:text-center before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                          className="block md:table-cell py-1.5 md:py-3 md:px-4 md:text-center before:content-[attr(data-label)] before:block md:before:hidden before:text-xs before:font-bold before:text-slate-500 before:mb-0.5"
                         >
                           <select
                             value={ord.status}
@@ -277,7 +277,7 @@ export default function OrdersTab({
                             }
                             disabled={ORDER_TRANSITIONS[ord.status].length === 0}
                             aria-label={`Status pesanan ${ord.id}`}
-                            className={`px-2.5 py-1 rounded-xl text-xs font-black uppercase border cursor-pointer disabled:cursor-default ${
+                            className={`px-2.5 py-1 rounded-xl text-xs font-bold border cursor-pointer disabled:cursor-default ${
                               ord.status === 'SELESAI'
                                 ? 'bg-emerald-950 text-emerald-300 border-emerald-700'
                                 : ord.status === 'DIPROSES'
@@ -297,12 +297,12 @@ export default function OrdersTab({
 
                         <td
                           data-label="Aksi"
-                          className="block md:table-cell py-1.5 md:py-3 md:px-4 md:text-right before:content-[attr(data-label)] before:block md:before:hidden before:text-[10px] before:uppercase before:font-bold before:text-slate-500 before:mb-0.5"
+                          className="block md:table-cell py-1.5 md:py-3 md:px-4 md:text-right before:content-[attr(data-label)] before:block md:before:hidden before:text-xs before:font-bold before:text-slate-500 before:mb-0.5"
                         >
                           <div className="flex items-center md:justify-end gap-2">
                             <button
                               onClick={() => handleViewInvoice(ord)}
-                              className="bg-emerald-700 hover:bg-emerald-500 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                              className="bg-emerald-700 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
                               title="Lihat & Cetak Nota Resmi"
                             >
                               <Eye className="w-3.5 h-3.5" />

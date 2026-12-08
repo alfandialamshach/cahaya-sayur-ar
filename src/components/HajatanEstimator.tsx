@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { Calculator, Sparkles, Check, ArrowDownToLine, Users, Utensils } from 'lucide-react';
+import { Sparkles, Check, ArrowDownToLine, Users, Utensils } from 'lucide-react';
 import { formatRupiah } from '@/src/utils/format';
 
 interface MenuOption {
@@ -154,15 +154,11 @@ export default function HajatanEstimator({ onApply }: HajatanEstimatorProps) {
   };
 
   return (
-    <div className="bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950 rounded-3xl p-6 sm:p-8 text-white border border-emerald-800/80 shadow-2xl space-y-6">
+    <div className="bg-emerald-950 rounded-2xl p-6 sm:p-8 text-white border border-emerald-800/80 space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-emerald-800/60 pb-5">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-400 bg-amber-950/70 px-3 py-1 rounded-full border border-amber-600/40">
-            <Calculator className="w-3.5 h-3.5" />
-            <span>Kalkulator Cerdas Sayur Hajatan</span>
-          </div>
-          <h2 className="text-xl sm:text-2xl font-black text-white">
+          <h2 className="text-xl sm:text-2xl font-bold text-white">
             Hitung Kebutuhan Bahan Sayur &amp; Bumbu Otomatis
           </h2>
           <p className="text-xs text-emerald-200/80">
@@ -177,7 +173,7 @@ export default function HajatanEstimator({ onApply }: HajatanEstimatorProps) {
               <Users className="w-4 h-4 text-amber-300" />
               <span>Jumlah Tamu:</span>
             </span>
-            <span className="text-lg font-black text-amber-300">{guestCount} Porsi</span>
+            <span className="text-lg font-bold text-amber-300">{guestCount} Porsi</span>
           </div>
 
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -186,9 +182,9 @@ export default function HajatanEstimator({ onApply }: HajatanEstimatorProps) {
                 key={p}
                 type="button"
                 onClick={() => setGuestCount(p)}
-                className={`text-[11px] font-extrabold px-2.5 py-1 rounded-lg transition-all ${
+                className={`text-xs font-bold px-2.5 py-1 rounded-lg transition-all ${
                   guestCount === p
-                    ? 'bg-amber-400 text-slate-950 shadow-md font-black'
+                    ? 'bg-amber-400 text-slate-950 shadow-md font-bold'
                     : 'bg-emerald-950/80 text-emerald-200 hover:bg-emerald-800/80 border border-emerald-700/50'
                 }`}
               >
@@ -201,7 +197,7 @@ export default function HajatanEstimator({ onApply }: HajatanEstimatorProps) {
 
       {/* Menu Choices Grid */}
       <div className="space-y-3">
-        <label className="text-xs font-bold text-emerald-200 flex items-center gap-1.5 uppercase tracking-wide">
+        <label className="text-xs font-bold text-emerald-200 flex items-center gap-1.5">
           <Utensils className="w-3.5 h-3.5 text-amber-400" />
           <span>Pilih Menu Masakan Hajatan Anda:</span>
         </label>
@@ -230,7 +226,7 @@ export default function HajatanEstimator({ onApply }: HajatanEstimatorProps) {
 
                 <div className="space-y-0.5">
                   <div className="text-xs font-bold text-white">{menu.name}</div>
-                  <div className="text-[11px] text-emerald-200/70 leading-relaxed">{menu.description}</div>
+                  <div className="text-xs text-emerald-200/70 leading-relaxed">{menu.description}</div>
                 </div>
               </button>
             );
@@ -242,7 +238,7 @@ export default function HajatanEstimator({ onApply }: HajatanEstimatorProps) {
       <div className="bg-slate-950/70 rounded-2xl p-5 border border-emerald-700/50 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
           <div>
-            <span className="text-[10px] font-extrabold text-emerald-400 uppercase tracking-wider">
+            <span className="text-xs font-bold text-emerald-400">
               Hasil Simulasi Borongan Wangon ({guestCount} Porsi)
             </span>
             <div className="text-xs text-slate-300">
@@ -251,27 +247,27 @@ export default function HajatanEstimator({ onApply }: HajatanEstimatorProps) {
           </div>
 
           <div className="text-right sm:text-right">
-            <div className="text-[10px] uppercase font-bold text-slate-500">Perkiraan Biaya Bahan:</div>
-            <div className="text-xl sm:text-2xl font-black text-amber-300">{formatRupiah(calculation.totalCost)}</div>
+            <div className="text-xs font-bold text-slate-500">Perkiraan Biaya Bahan:</div>
+            <div className="text-xl sm:text-2xl font-bold text-amber-300">{formatRupiah(calculation.totalCost)}</div>
           </div>
         </div>
 
         {/* Commodity Chips */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-[11px]">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-xs">
           {calculation.items.map((item, idx) => (
             <div
               key={idx}
               className="bg-emerald-950/50 p-2.5 rounded-xl border border-emerald-800/40 flex justify-between items-center"
             >
               <span className="text-slate-200 truncate pr-1">{item.name}</span>
-              <span className="font-extrabold text-amber-300 shrink-0">{item.kg} kg</span>
+              <span className="font-bold text-amber-300 shrink-0">{item.kg} kg</span>
             </div>
           ))}
         </div>
 
         {/* Action Button */}
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-[11px] text-emerald-200/70 flex items-center gap-1.5">
+          <p className="text-xs text-emerald-200/70 flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
             <span>Klik tombol di samping untuk langsung mengisi formulir pemesanan di bawah.</span>
           </p>
@@ -279,7 +275,7 @@ export default function HajatanEstimator({ onApply }: HajatanEstimatorProps) {
           <button
             type="button"
             onClick={handleApplyToForm}
-            className="w-full sm:w-auto bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs px-5 py-3 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0"
+            className="w-full sm:w-auto bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs px-5 py-3 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0"
           >
             <ArrowDownToLine className="w-4 h-4" />
             <span>Terapkan Hasil ke Formulir ➔</span>
