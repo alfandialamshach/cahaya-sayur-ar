@@ -21,7 +21,7 @@ const NO_SLOT = 'Tanpa slot';
 /** Jumlah barang yang harus disiapkan dari pesanan yang belum selesai, per produk/varian dan per slot antar. */
 export function buildPrepList(orders: OrderRecord[]): PrepList {
   const rows = new Map<string, PrepRow>();
-  const slots = new Set<string>();
+  const slots = new Map<string, string>(); // label slot -> tanggal antar
   let orderCount = 0;
   let hajatanCount = 0;
 
@@ -34,7 +34,7 @@ export function buildPrepList(orders: OrderRecord[]): PrepList {
     if (!o.checkoutData) continue;
     orderCount++;
     const slot = o.checkoutData.deliveryTime || NO_SLOT;
-    slots.add(slot);
+    slots.set(slot, o.checkoutData.deliveryDate ?? '');
     for (const it of o.checkoutData.items ?? []) {
       // Varian (mis. 250 gram vs 1 kg) dihitung terpisah; nota lama tanpa productId memakai nama + satuan.
       const key = it.productId ? `${it.productId}:${it.variantId ?? ''}` : `${it.name}|${it.unit}`;
@@ -47,7 +47,7 @@ export function buildPrepList(orders: OrderRecord[]): PrepList {
 
   return {
     rows: [...rows.values()].sort((a, b) => a.name.localeCompare(b.name, 'id')),
-    slots: [...slots].sort(),
+    slots: [...slots].sort(([a, x], [b, y]) => x.localeCompare(y) || a.localeCompare(b)).map(([slot]) => slot),
     orderCount,
     hajatanCount,
   };

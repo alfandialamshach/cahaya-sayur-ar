@@ -5,6 +5,7 @@ import (
 	"encoding/base32"
 	"errors"
 	"fmt"
+	"log"
 	"strings"
 	"time"
 
@@ -37,11 +38,12 @@ type orderService struct {
 	orderRepo repository.OrderRepository
 	prodRepo  repository.ProductRepository
 	promo     PromoService
-	notifier  *StatusNotifier // nil = pembeli tidak dikabari lewat WA
+	notifier  *StatusNotifier              // nil = pembeli tidak dikabari lewat WA
+	settings  repository.SettingRepository // nil = pesanan tidak diberi tanggal antar
 }
 
-func NewOrderService(orderRepo repository.OrderRepository, prodRepo repository.ProductRepository, promo PromoService, notifier *StatusNotifier) OrderService {
-	return &orderService{orderRepo: orderRepo, prodRepo: prodRepo, promo: promo, notifier: notifier}
+func NewOrderService(orderRepo repository.OrderRepository, prodRepo repository.ProductRepository, promo PromoService, notifier *StatusNotifier, settings repository.SettingRepository) OrderService {
+	return &orderService{orderRepo: orderRepo, prodRepo: prodRepo, promo: promo, notifier: notifier, settings: settings}
 }
 
 // newOrderID membuat ID acak (50 bit). shortcut: tabrakan dianggap mustahil, bila terjadi
@@ -81,6 +83,14 @@ func (s *orderService) CreateOrder(req model.CreateOrderRequest) (*model.Order, 
 		Notes:            req.Notes,
 		UserID:           req.UserID,
 		CreatedAt:        time.Now(),
+	}
+	if s.settings != nil && req.DeliverySlot != "" {
+		// Gagal membaca pengaturan tidak boleh menggagalkan pesanan; tanggalnya saja yang kosong.
+		if st, err := s.settings.Get(); err != nil {
+			log.Printf("[order] pengaturan toko tidak terbaca, tanggal antar dikosongkan: %v", err)
+		} else if !st.IsClosed {
+			order.DeliveryDate = nextDeliveryDate(order.CreatedAt, st.DeliveryCutoffs[req.DeliverySlot])
+		}
 	}
 	if len(phone.Normalize(order.WhatsApp)) < 9 {
 		return nil, invalid("nomor WhatsApp tidak valid")
@@ -200,7 +210,11 @@ func (s *orderService) UpdateOrderStatus(id string, status model.OrderStatus) er
 	}
 	if s.notifier != nil {
 		if o, err := s.orderRepo.FindOrderByID(id); err == nil && o != nil {
-			s.notifier.notify(o.WhatsApp, o.FullName, o.ID, status, o.DeliveryTime)
+			slot := o.DeliveryTime
+			if d, err := time.Parse("2006-01-02", o.DeliveryDate); err == nil {
+				slot = d.Format("02/01/2006") + ", " + slot
+			}
+			s.notifier.notify(o.WhatsApp, o.FullName, o.ID, status, slot)
 		}
 	}
 	return nil

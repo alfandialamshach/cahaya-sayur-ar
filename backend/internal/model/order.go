@@ -20,25 +20,27 @@ const (
 )
 
 type Order struct {
-	ID                  string      `gorm:"primaryKey;size:50" json:"id"`
-	Type                string      `gorm:"size:20;default:'checkout'" json:"type"` // "checkout"
-	Status              OrderStatus `gorm:"size:20;default:'PENDING';index" json:"status"`
-	FullName            string      `gorm:"size:150;not null" json:"fullName"`
-	WhatsApp            string      `gorm:"size:50;not null;index" json:"whatsapp"`
-	Address             string      `gorm:"type:text;not null" json:"address"`
-	SubDistrict         string      `gorm:"size:100" json:"subDistrict"`
-	City                string      `gorm:"size:100" json:"city"`
-	DeliveryTime        string      `gorm:"size:100" json:"deliveryTime"`
-	PaymentMethod       string      `gorm:"size:50" json:"paymentMethod"`
-	ShippingZoneName    string      `gorm:"size:150" json:"shippingZoneName"`
-	BaseShippingFee     float64     `json:"baseShippingFee"`
-	FreeShippingSubsidy float64     `json:"freeShippingSubsidy"`
-	NetShippingFee      float64     `json:"netShippingFee"`
-	Subtotal            float64     `json:"subtotal"`
-	GrandTotal          float64     `json:"grandTotal"`
-	PromoCode           string      `gorm:"size:50" json:"promoCode,omitempty"`
-	PromoDiscount       float64     `json:"promoDiscount,omitempty"`
-	Notes               string      `gorm:"type:text" json:"notes"`
+	ID           string      `gorm:"primaryKey;size:50" json:"id"`
+	Type         string      `gorm:"size:20;default:'checkout'" json:"type"` // "checkout"
+	Status       OrderStatus `gorm:"size:20;default:'PENDING';index" json:"status"`
+	FullName     string      `gorm:"size:150;not null" json:"fullName"`
+	WhatsApp     string      `gorm:"size:50;not null;index" json:"whatsapp"`
+	Address      string      `gorm:"type:text;not null" json:"address"`
+	SubDistrict  string      `gorm:"size:100" json:"subDistrict"`
+	City         string      `gorm:"size:100" json:"city"`
+	DeliveryTime string      `gorm:"size:100" json:"deliveryTime"`
+	// DeliveryDate (YYYY-MM-DD, WIB) dihitung server dari batas jam pesan; kosong bila belum diatur.
+	DeliveryDate        string  `gorm:"size:10;not null;default:''" json:"deliveryDate,omitempty"`
+	PaymentMethod       string  `gorm:"size:50" json:"paymentMethod"`
+	ShippingZoneName    string  `gorm:"size:150" json:"shippingZoneName"`
+	BaseShippingFee     float64 `json:"baseShippingFee"`
+	FreeShippingSubsidy float64 `json:"freeShippingSubsidy"`
+	NetShippingFee      float64 `json:"netShippingFee"`
+	Subtotal            float64 `json:"subtotal"`
+	GrandTotal          float64 `json:"grandTotal"`
+	PromoCode           string  `gorm:"size:50" json:"promoCode,omitempty"`
+	PromoDiscount       float64 `json:"promoDiscount,omitempty"`
+	Notes               string  `gorm:"type:text" json:"notes"`
 	// Pembayaran online (DOKU). PaymentMethod "DOKU" = bayar lewat halaman DOKU; selain itu dikonfirmasi manual.
 	PaymentStatus    string     `gorm:"size:20;not null;default:'UNPAID'" json:"paymentStatus"`
 	PaidAt           *time.Time `json:"paidAt,omitempty"`
@@ -94,6 +96,7 @@ type CreateOrderRequest struct {
 	SubDistrict    string `json:"subDistrict" binding:"max=100"`
 	City           string `json:"city" binding:"max=100"`
 	DeliveryTime   string `json:"deliveryTime" binding:"max=100"`
+	DeliverySlot   string `json:"deliverySlot" binding:"omitempty,oneof=subuh pagi sore"`
 	PaymentMethod  string `json:"paymentMethod" binding:"max=50"`
 	ShippingZoneID string `json:"shippingZoneId" binding:"required,max=50"`
 	PromoCode      string `json:"promoCode" binding:"max=50"`

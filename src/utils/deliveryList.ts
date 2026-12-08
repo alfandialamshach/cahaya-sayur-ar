@@ -32,11 +32,13 @@ function paymentInstruction(method = '', paymentStatus: string | undefined, tota
 /** Daftar antar untuk kurir: pesanan DIPROSES, per slot, lalu urut zona agar satu arah. */
 export function buildDeliveryList(orders: OrderRecord[]): DeliveryGroup[] {
   const groups = new Map<string, DeliveryStop[]>();
+  const dates = new Map<string, string>();
   for (const o of orders) {
     const d = o.checkoutData;
     if (o.status !== 'DIPROSES' || o.type !== 'checkout' || !d) continue;
     const address = [d.address, d.subDistrict, d.city].filter(Boolean).join(', ');
     const slot = d.deliveryTime || NO_SLOT;
+    dates.set(slot, d.deliveryDate ?? '');
     const stop: DeliveryStop = {
       id: o.id,
       name: d.fullName ?? '',
@@ -50,7 +52,7 @@ export function buildDeliveryList(orders: OrderRecord[]): DeliveryGroup[] {
     groups.set(slot, [...(groups.get(slot) ?? []), stop]);
   }
   return [...groups.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([a], [b]) => (dates.get(a) ?? '').localeCompare(dates.get(b) ?? '') || a.localeCompare(b))
     .map(([slot, stops]) => ({
       slot,
       stops: stops.sort((a, b) => a.zone.localeCompare(b.zone) || a.address.localeCompare(b.address, 'id')),

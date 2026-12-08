@@ -84,7 +84,11 @@ function CheckoutContent() {
       .catch(() => {});
   }, [isHydrated, refreshFromServer]);
   const showToast = useToastStore((state) => state.showToast);
-  const { isClosed, closedNotice } = useStoreSettings();
+  const { isClosed, closedNotice, nextDeliveryDates, load: loadStoreSettings } = useStoreSettings();
+  // Muat ulang saat checkout dibuka: tanggal antar bergantung pada jam sekarang.
+  useEffect(() => {
+    loadStoreSettings();
+  }, [loadStoreSettings]);
 
   // Pratinjau diskon voucher dari keranjang; angka final tetap dihitung server saat pesanan dibuat.
   const [discountAmount, setDiscountAmount] = useState(0);
@@ -197,6 +201,7 @@ function CheckoutContent() {
         subDistrict,
         city,
         deliveryTime: DELIVERY_LABELS[deliveryTime],
+        deliverySlot: deliveryTime,
         paymentMethod: paymentMethod.toUpperCase(),
         shippingZoneId: form.zoneId,
         promoCode: promoCode || undefined,
@@ -290,7 +295,7 @@ function CheckoutContent() {
         <div className="lg:col-span-7 space-y-6">
           <AccountBanner customer={customer} />
           <RecipientFormCard form={form} errors={errors} onChange={setField} zone={shippingCalc.zone} />
-          <DeliverySlotPicker value={deliveryTime} onChange={setDeliveryTime} />
+          <DeliverySlotPicker value={deliveryTime} onChange={setDeliveryTime} dates={nextDeliveryDates} />
           <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} dokuEnabled={dokuEnabled} />
         </div>
 

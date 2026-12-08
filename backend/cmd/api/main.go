@@ -54,7 +54,7 @@ func main() {
 	if cfg.WAGatewayURL != "" { // tanpa gateway, pembeli tidak dikabari (tidak ada pengiriman simulasi)
 		statusNotifier = service.NewStatusNotifier(waService, cfg.AppBaseURL)
 	}
-	orderService := service.NewOrderService(orderRepo, productRepo, promoService, statusNotifier)
+	orderService := service.NewOrderService(orderRepo, productRepo, promoService, statusNotifier, settingRepo)
 	var subscriptionService *service.SubscriptionService
 	if cfg.WAGatewayURL != "" { // pengingat langganan hanya lewat WA
 		subscriptionService = service.NewSubscriptionService(repository.NewSubscriptionRepository(db), orderRepo, waService, cfg.AppBaseURL)

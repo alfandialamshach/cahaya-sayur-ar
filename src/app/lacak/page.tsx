@@ -20,6 +20,7 @@ import {
 import Button from '@/src/components/Button';
 import { formatRupiah } from '@/src/utils/format';
 import { storeWhatsappUrl } from '@/src/utils/contact';
+import { withDeliveryDate } from '@/src/utils/delivery';
 import { useUserProfileStore } from '@/src/store/userProfileStore';
 import { fetchTrackedOrder, startDokuPayment } from '@/src/services/api';
 import { formatOrderDate } from '@/src/utils/format';
@@ -78,7 +79,7 @@ function TrackingContent() {
         fullName: data.fullName,
         whatsapp: data.whatsapp,
         address: data.address,
-        deliveryTime: data.deliveryTime,
+        deliveryTime: data.deliveryTime && withDeliveryDate(data.deliveryTime, data.deliveryDate),
         paymentMethod: data.paymentMethod,
         paymentStatus: data.paymentStatus,
         subtotal: data.subtotal,

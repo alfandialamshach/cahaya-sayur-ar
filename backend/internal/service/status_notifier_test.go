@@ -46,7 +46,7 @@ func (r *statusRepo) FindHajatanOrderByID(id string) (*model.HajatanOrder, error
 func notifySvc(repo *statusRepo, wa *fakeWA) OrderService {
 	n := NewStatusNotifier(wa, "https://toko.test")
 	n.send = func(f func()) { f() } // sinkron agar tes deterministik
-	return NewOrderService(repo, nil, nil, n)
+	return NewOrderService(repo, nil, nil, n, nil)
 }
 
 func TestUpdateOrderStatusNotifiesBuyer(t *testing.T) {
@@ -111,7 +111,7 @@ func TestUpdateHajatanStatusNotifiesBuyer(t *testing.T) {
 }
 
 func TestNilNotifierSendsNothing(t *testing.T) {
-	if err := NewOrderService(&statusRepo{}, nil, nil, nil).UpdateOrderStatus("CS-AR-X1", model.StatusSelesai); err != nil {
+	if err := NewOrderService(&statusRepo{}, nil, nil, nil, nil).UpdateOrderStatus("CS-AR-X1", model.StatusSelesai); err != nil {
 		t.Fatal(err)
 	}
 }

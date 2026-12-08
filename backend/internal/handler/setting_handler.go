@@ -38,7 +38,7 @@ func (h *SettingHandler) UpdateStoreSettings(c *gin.Context) {
 
 	settings, err := h.settingService.UpdateStoreSettings(req)
 	if err != nil {
-		writeError(c, "Gagal update status toko", err)
+		serviceError(c, "Gagal update status toko", err)
 		return
 	}
 

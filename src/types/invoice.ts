@@ -18,6 +18,8 @@ export interface InvoiceData {
   subDistrict: string;
   city: string;
   deliveryTime: string;
+  /** YYYY-MM-DD; hanya ada bila batas jam pesan sudah diatur. */
+  deliveryDate?: string;
   paymentMethod: string;
   items: InvoiceItem[];
   subtotal: number;

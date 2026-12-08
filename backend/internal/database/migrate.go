@@ -177,6 +177,21 @@ var migrations = []migration{
 			return nil
 		},
 	},
+	{
+		// Tanggal antar: batas jam pesan per slot dan tanggal yang dijanjikan ke pembeli.
+		ID: "0011_delivery_date",
+		Up: func(tx *gorm.DB) error {
+			for _, stmt := range []string{
+				"ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS delivery_cutoffs text",
+				"ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_date varchar(10) NOT NULL DEFAULT ''",
+			} {
+				if err := tx.Exec(stmt).Error; err != nil {
+					return err
+				}
+			}
+			return nil
+		},
+	},
 }
 
 // normalizeUserPhones: idempoten; hanya mengubah kolom phone (updated_at tidak disentuh).

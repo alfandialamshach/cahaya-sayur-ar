@@ -1,5 +1,6 @@
 import { Sun, Clock, Truck } from 'lucide-react';
 import type { DeliverySlot } from './options';
+import { relativeDeliveryDate } from '@/src/utils/delivery';
 
 const SLOTS = [
   {
@@ -34,9 +35,12 @@ const SLOTS = [
 export default function DeliverySlotPicker({
   value,
   onChange,
+  dates = {},
 }: {
   value: DeliverySlot;
   onChange: (slot: DeliverySlot) => void;
+  /** Tanggal antar paling awal per slot; kosong bila toko belum mengatur batas jam. */
+  dates?: Record<string, string>;
 }) {
   return (
     <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
@@ -70,6 +74,7 @@ export default function DeliverySlotPicker({
               className="sr-only"
             />
             <div>
+              {dates[id] && <div className="text-xs font-bold text-emerald-700">{relativeDeliveryDate(dates[id])}</div>}
               <div className="font-bold text-slate-900 text-sm">{time}</div>
               <div className="text-xs text-slate-500 mt-0.5">{desc}</div>
             </div>

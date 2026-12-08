@@ -4,6 +4,7 @@ import type { PromoCode, PromoValidationResult } from '@/src/types/promo';
 import type { OrderRecord } from '@/src/types/order';
 import type { InvoiceData, HajatanInvoiceData } from '@/src/types/invoice';
 import { formatOrderDate } from '@/src/utils/format';
+import { withDeliveryDate } from '@/src/utils/delivery';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1';
 
@@ -81,6 +82,7 @@ interface CheckoutOrderPayload {
   subDistrict: string;
   city: string;
   deliveryTime: string;
+  deliverySlot?: string;
   paymentMethod: string;
   shippingZoneId: string;
   promoCode?: string;
@@ -113,7 +115,8 @@ export async function submitCheckoutOrderToBackend(payload: CheckoutOrderPayload
     address: data.address,
     subDistrict: data.subDistrict,
     city: data.city,
-    deliveryTime: data.deliveryTime,
+    deliveryTime: withDeliveryDate(data.deliveryTime, data.deliveryDate),
+    deliveryDate: data.deliveryDate,
     paymentMethod: data.paymentMethod,
     items: (data.items || []).map((i: { name: string; unit: string; price: number; quantity: number }) => ({
       name: i.name,
@@ -326,7 +329,8 @@ function toCheckoutRecord(item: any): OrderRecord {
       address: item.address,
       subDistrict: item.subDistrict,
       city: item.city,
-      deliveryTime: item.deliveryTime,
+      deliveryTime: withDeliveryDate(item.deliveryTime, item.deliveryDate),
+      deliveryDate: item.deliveryDate,
       paymentMethod: item.paymentMethod,
       shippingZoneName: item.shippingZoneName,
       baseShippingFee: item.baseShippingFee,
@@ -611,10 +615,18 @@ export const fetchCategories = () => getList<CategoryInfo>('/categories');
 export const fetchPromosFromBackend = () => getList<PromoCode>('/promos');
 export const fetchPartnersFromBackend = () => getList<Partner>('/partners');
 
+/** Pesanan untuk tanggal D diterima sampai jam `time` (WIB) pada hari D-daysBefore. */
+export interface SlotCutoff {
+  time: string;
+  daysBefore: number;
+}
+
 interface StoreSettingsData {
   isClosed: boolean;
   closedNotice: string;
   reopenDate: string;
+  deliveryCutoffs: Record<string, SlotCutoff> | null;
+  nextDeliveryDates?: Record<string, string>;
 }
 
 export async function fetchStoreSettingsFromBackend(): Promise<StoreSettingsData> {

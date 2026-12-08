@@ -79,7 +79,7 @@ func newTestOrders() (OrderService, *fakeOrderRepo) {
 		"SEGAR10": {Code: "SEGAR10", DiscountType: "percentage", DiscountValue: 10, IsActive: true, ApplicableScope: "all"},
 	}}
 	orders := &fakeOrderRepo{}
-	return NewOrderService(orders, prods, NewPromoService(promos), nil), orders
+	return NewOrderService(orders, prods, NewPromoService(promos), nil, nil), orders
 }
 
 func baseReq() model.CreateOrderRequest {

@@ -54,3 +54,13 @@ describe('buildDeliveryList', () => {
     expect(t).toContain('query=Jl.%20B%2C%20Wangon%2C%20Banyumas');
   });
 });
+
+describe('urutan tanggal antar', () => {
+  it('mengurutkan kelompok menurut tanggal, bukan abjad label', () => {
+    const groups = buildDeliveryList([
+      order('lusa', 'DIPROSES', { deliveryTime: 'Kam, 10 Des · Pagi', deliveryDate: '2026-12-10' }),
+      order('besok', 'DIPROSES', { deliveryTime: 'Rab, 9 Des · Subuh', deliveryDate: '2026-12-09' }),
+    ]);
+    expect(groups.map((g) => g.stops[0].id)).toEqual(['besok', 'lusa']);
+  });
+});

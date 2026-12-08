@@ -18,6 +18,7 @@ import {
 } from '@/src/services/api';
 import AdminLogin from './_components/AdminLogin';
 import StoreStatusForm from './_components/StoreStatusForm';
+import DeliveryCutoffForm from './_components/DeliveryCutoffForm';
 import ProductsTab from './_components/ProductsTab';
 import OrdersTab from './_components/OrdersTab';
 import PromosTab from './_components/PromosTab';
@@ -174,6 +175,7 @@ export default function AdminPage() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-5 sm:space-y-8">
         <StoreStatusForm />
+        <DeliveryCutoffForm />
 
         {/* NAVIGASI TAB: bisa digeser di layar kecil */}
         <nav

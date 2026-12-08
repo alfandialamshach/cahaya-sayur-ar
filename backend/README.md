@@ -92,7 +92,7 @@ dengan pesan jelas bila ada yang kosong atau `JWT_SECRET` < 32 karakter. Variabe
 | `GET` | `/api/v1/promos` | Ambil daftar voucher promo aktif |
 | `POST` | `/api/v1/promos/validate` | Validasi & kalkulasi diskon voucher promo |
 | `GET` | `/api/v1/partners` | Ambil daftar mitra usaha / pemasok |
-| `GET` | `/api/v1/settings/store` | Ambil status buka/tutup toko & pengumuman libur |
+| `GET` | `/api/v1/settings/store` | Ambil status toko, pengumuman libur, batas jam pesan, dan tanggal antar paling awal per slot |
 
 ### 2. Admin (wajib sesi: cookie `cs_session`, atau header `Authorization: Bearer <token>`)
 Request tulis (POST/PUT/PATCH/DELETE) yang memakai cookie wajib menyertakan header `X-Requested-With: XMLHttpRequest` (anti-CSRF).
@@ -117,5 +117,14 @@ tambah migrasi baru di akhir daftar, jangan ubah yang sudah dirilis).
 | `POST` | `/api/v1/admin/partners` | Tambah mitra baru |
 | `PUT` | `/api/v1/admin/partners/:id` | Update mitra |
 | `DELETE` | `/api/v1/admin/partners/:id` | Hapus mitra |
-| `PUT` | `/api/v1/admin/settings/store` | Atur status buka/tutup toko & pesan libur |
+| `PUT` | `/api/v1/admin/settings/store` | Atur status toko, pesan libur, dan batas jam pesan (`deliveryCutoffs`) |
 
+## Tanggal antar
+
+Admin mengatur batas jam pesan per slot (`subuh`, `pagi`, `sore`) di menu **Batas Jam Pesan**. Contoh nilai:
+
+```json
+{ "deliveryCutoffs": { "subuh": { "time": "21:00", "daysBefore": 1 } } }
+```
+
+Artinya pesanan untuk tanggal D diterima sampai pukul 21:00 WIB sehari sebelumnya. Server menghitung tanggal saat pesanan dibuat dan menyimpannya di `deliveryDate`. Slot tanpa batas jam, atau toko sedang libur, tidak diberi tanggal.
